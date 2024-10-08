@@ -1,9 +1,9 @@
 import { Component, Inject } from '@angular/core';
-import { DesignSystemModule } from '../design-system/design-system.module';
+import { DesignSystemModule } from '../../design-system/design-system.module';
 import {
   AUTHENTICATION_SERVICE,
   AuthenticationServiceInterface,
-} from '../services/authentication/authentication.service.interface';
+} from '../../services/authentication/authentication.service.interface';
 
 @Component({
   selector: 'app-login',
