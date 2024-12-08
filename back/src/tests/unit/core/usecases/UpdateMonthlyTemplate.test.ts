@@ -5,12 +5,16 @@ import {
   monthlyBudgetTemplateRepositoryStub,
   monthlyOutflowTemplateRepositoryStub,
   monthlyTemplateRepositoryStub,
+  resetStubs,
 } from "./test-helpers.js";
 import sinon from "sinon";
+import { afterEach } from "mocha";
 
 describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
-  // save
-  // return
+  afterEach(() => {
+    resetStubs();
+  });
+
   it("should return updated template", async () => {});
   describe("when template does not exist", () => {
     it("should throw an error", async () => {
@@ -32,7 +36,7 @@ describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
       );
     });
 
-    it("should updat the template and return it", async () => {
+    it("should update the template and return it", async () => {
       // given
       const command = { id: "id", name: "newName", isDefault: true };
       const templateGetByIdSpy = {
@@ -84,6 +88,10 @@ describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
       expect(
         monthlyBudgetTemplateRepositoryStub.getAllByTemplateId
       ).to.have.been.calledOnceWith(command.id);
+
+      expect(monthlyTemplateRepositoryStub.save).to.have.been.calledOnceWith(
+        templateGetByIdSpy
+      );
 
       expect(monthlyTemplate.budgets).to.be.equals(expectedTemplateBudgets);
       expect(monthlyTemplate.outflows).to.be.equals(expectedTemplateOutflows);
