@@ -1,0 +1,504 @@
+/**
+ * Écran « Vue d’ensemble » : projection de janvier à décembre du template par défaut et des sorties annuelles,
+ * total et solde (salaire moins total) par mois, bilan annuel.
+ * Simulation locale, jamais persistée : salaire, exclusions par mois ou sur tous les mois, lignes simulées.
+ */
+import type { TemplatesStore } from '../../application/template/templates-store.js';
+import type { YearlyOutflowsStore } from '../../application/yearly-outflows/yearly-outflows-store.js';
+import type { BuddjCalculatorDrawerElement } from '../organisms/buddj-calculator-drawer.js';
+import type { BuddjOverviewSimulationAddDrawerElement } from '../organisms/buddj-overview-simulation-add-drawer.js';
+import {
+  addSimulatedLine,
+  emptyOverviewSimulation,
+  excludeFromAllMonths,
+  isOverviewSimulating,
+  OVERVIEW_MONTH_COUNT,
+  projectOverview,
+  removeSimulatedLine,
+  removeSimulatedLineFromMonth,
+  resetOverviewSimulation,
+  setLineExcluded,
+  setOverviewSalary,
+  type OverviewLine,
+  type OverviewLineKind,
+  type OverviewLineSource,
+  type OverviewMonth,
+  type OverviewSimulation,
+} from '../../application/overview/overview-projection.js';
+import { formatEuros, parseEurosToNumber } from '../../shared/goal.js';
+import { escapeAttr, escapeHtml } from '../../shared/escape.js';
+import { splitLeadingEmoji } from '../../shared/emoji-label.js';
+import { PROJECTED_SIMULATION_RESET_ICON_SVG } from '../../shared/projected-simulation.js';
+import { getToast } from '../atoms/buddj-toast.js';
+import { MONTH_NAMES_FR, MONTH_SHORT_NAMES_FR } from '../../shared/month-names.js';
+
+const MONTH_NAMES = MONTH_NAMES_FR;
+const MONTH_SHORT_NAMES = MONTH_SHORT_NAMES_FR;
+
+const DEFAULT_ICON = '💰';
+
+const TAB_LABELS: Record<OverviewLineKind, string> = { charge: 'Charges', budget: 'Budgets' };
+
+function formatSignedEuros(value: number): string {
+  return value > 0 ? `+${formatEuros(value)}` : formatEuros(value);
+}
+
+function formatSignedShort(value: number): string {
+  const rounded = Math.round(value);
+  return rounded > 0 ? `+${rounded}` : String(rounded);
+}
+
+function balanceClass(value: number): string {
+  return value < 0 ? 'overview-balance overview-balance--negative' : 'overview-balance overview-balance--positive';
+}
+
+function scopeBadgeLabel(line: OverviewLine): string {
+  if (line.scope === undefined || line.scope === 'all') return 'Tous les mois';
+  return line.scope.length === 1 ? 'Ce mois' : `${line.scope.length} mois`;
+}
+
+function scopeTitle(line: OverviewLine): string {
+  if (line.scope === undefined || line.scope === 'all' || line.scope.length === 1) return '';
+  return ` title="${escapeAttr(line.scope.map((m) => MONTH_NAMES_FR[m]).join(', '))}"`;
+}
+
+function simulatedMenuItems(line: OverviewLine): string {
+  const singleMonth = line.scope !== undefined && line.scope !== 'all' && line.scope.length === 1;
+  if (singleMonth) return '<button type="button" slot="items" data-action="remove" data-variant="danger">Retirer</button>';
+  return `<button type="button" slot="items" data-action="exclude-all">Exclure de tous les mois</button>
+          <hr slot="items" class="dropdown-menu-separator" aria-hidden="true" />
+          <button type="button" slot="items" data-action="remove-month" data-variant="danger">Retirer de ce mois</button>
+          <button type="button" slot="items" data-action="remove" data-variant="danger">Retirer de tous les mois</button>`;
+}
+
+function linesTotal(lines: OverviewLine[]): number {
+  return lines.reduce((sum, l) => (l.included ? sum + l.amount : sum), 0);
+}
+
+export class BuddjScreenOverview extends HTMLElement {
+  static readonly tagName = 'buddj-screen-overview';
+
+  private _templatesStore?: TemplatesStore;
+  private _yearlyOutflowsStore?: YearlyOutflowsStore;
+  private _simulation: OverviewSimulation = emptyOverviewSimulation();
+  private _simulatedLineCounter = 0;
+  /** Onglet affiché par mois (charges par défaut), conservé entre les re-renders. */
+  private _activeTabByMonth = new Map<number, OverviewLineKind>();
+
+  init({
+    templatesStore,
+    yearlyOutflowsStore,
+  }: {
+    templatesStore: TemplatesStore;
+    yearlyOutflowsStore: YearlyOutflowsStore;
+  }): void {
+    this._templatesStore = templatesStore;
+    this._yearlyOutflowsStore = yearlyOutflowsStore;
+  }
+
+  connectedCallback(): void {
+    if (this.querySelector('#overview')) return;
+    const templatesStore = this._templatesStore;
+    const yearlyOutflowsStore = this._yearlyOutflowsStore;
+    if (!templatesStore || !yearlyOutflowsStore) return;
+
+    this._renderShell();
+    this._attachListeners();
+    templatesStore.addEventListener('templatesStateUpdated', this._onStore);
+    yearlyOutflowsStore.addEventListener('yearlyOutflowsStateUpdated', this._onStore);
+    if (templatesStore.getState().templates.length === 0) templatesStore.emitAction('loadTemplates');
+    yearlyOutflowsStore.emitAction('loadYearlyOutflows');
+    this._render();
+  }
+
+  disconnectedCallback(): void {
+    this._templatesStore?.removeEventListener('templatesStateUpdated', this._onStore);
+    this._yearlyOutflowsStore?.removeEventListener('yearlyOutflowsStateUpdated', this._onStore);
+  }
+
+  private _onStore = (): void => {
+    this._render();
+  };
+
+  private _setSimulation(simulation: OverviewSimulation): void {
+    this._simulation = simulation;
+    this._render();
+  }
+
+  private _renderShell(): void {
+    const main = document.createElement('main');
+    main.id = 'overview';
+    main.className = 'screen screen--overview';
+    main.innerHTML = `
+      <div class="screen-sticky-header-wrap annual-outflows-sticky-wrap overview-sticky-wrap">
+        <header class="new-month-header annual-outflows-header overview-header">
+          <div class="annual-outflows-header-row overview-header-row">
+            <h1 class="new-month-title">Vue d'ensemble</h1>
+            <buddj-toggle-all target-selector="details.overview-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
+          </div>
+        </header>
+        <div class="new-month-projected-sticky overview-salary-row">
+          <span class="new-month-projected-label">Salaire</span>
+          <button type="button" class="overview-salary-btn" data-overview-salary aria-label="Salaire (ouvrir la calculatrice)"></button>
+        </div>
+        <div class="new-month-projected-sticky overview-annual-row" data-overview-annual-sticky>
+          <span class="new-month-projected-label">Bilan annuel</span>
+          <div class="new-month-projected-sticky-end">
+            <span role="status" aria-label="Bilan annuel" data-overview-annual-balance></span>
+            <button type="button" class="btn projected-simulation-end" data-end-projected-simulation hidden aria-label="Terminer la simulation" title="Terminer la simulation">${PROJECTED_SIMULATION_RESET_ICON_SVG}</button>
+          </div>
+        </div>
+        <nav class="overview-strip" aria-label="Soldes par mois"></nav>
+      </div>
+      <p class="annual-outflows-loading overview-loading" hidden>Chargement…</p>
+      <p class="annual-outflows-error overview-error" role="alert" hidden></p>
+      <div class="overview-no-default" hidden>
+        <p class="overview-no-default-message">Aucun template par défaut : seules les sorties annuelles sont comptées.</p>
+        <a href="/templates" class="months-empty-placeholder__cta">Définir un template par défaut</a>
+      </div>
+      <section class="annual-outflows-sections overview-sections" aria-label="Mois de l’année"></section>
+    `;
+    this.appendChild(main);
+  }
+
+  private _attachListeners(): void {
+    this.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      if (target.closest('[data-overview-salary]')) {
+        this._openSalaryCalculator();
+        return;
+      }
+      if (target.closest('[data-end-projected-simulation]')) {
+        e.preventDefault();
+        this._setSimulation(resetOverviewSimulation(this._simulation));
+        return;
+      }
+      const tab = target.closest<HTMLElement>('[data-overview-tab]');
+      if (tab) {
+        this._selectTab({
+          monthIndex: Number(tab.dataset.overviewMonth),
+          kind: tab.dataset.overviewTab as OverviewLineKind,
+        });
+        return;
+      }
+      const stripButton = target.closest<HTMLElement>('[data-overview-strip-month]');
+      if (stripButton) {
+        this._focusMonth(Number(stripButton.dataset.overviewStripMonth));
+        return;
+      }
+      const addButton = target.closest<HTMLElement>('[data-overview-sim-add]');
+      if (addButton) {
+        const kind = addButton.dataset.overviewSimAdd as OverviewLineKind;
+        this._openSimulationDrawer({ kind, monthIndex: Number(addButton.dataset.overviewMonth) });
+      }
+    });
+
+    this.addEventListener('change', (e) => {
+      const input = e.target;
+      if (!(input instanceof HTMLInputElement) || !input.dataset.overviewId) return;
+      this._setSimulation(
+        setLineExcluded(this._simulation, {
+          monthIndex: Number(input.dataset.overviewMonth),
+          source: input.dataset.overviewSource as OverviewLineSource,
+          kind: input.dataset.overviewKind as OverviewLineKind,
+          id: input.dataset.overviewId,
+          excluded: input.checked,
+        }),
+      );
+    });
+
+    this.addEventListener('buddj-dropdown-action', (e) => {
+      const dropdown = e.target as HTMLElement;
+      const id = dropdown.dataset.overviewId;
+      if (!id) return;
+      e.stopPropagation();
+      const actionId = (e as CustomEvent<{ actionId: string }>).detail?.actionId;
+      if (actionId === 'exclude-all') {
+        this._setSimulation(
+          excludeFromAllMonths(this._simulation, {
+            source: dropdown.dataset.overviewSource as OverviewLineSource,
+            kind: dropdown.dataset.overviewKind as OverviewLineKind,
+            id,
+          }),
+        );
+      } else if (actionId === 'remove') {
+        this._setSimulation(removeSimulatedLine(this._simulation, { id }));
+        getToast()?.show({ message: 'Ligne simulée retirée' });
+      } else if (actionId === 'remove-month') {
+        this._setSimulation(
+          removeSimulatedLineFromMonth(this._simulation, { id, monthIndex: Number(dropdown.dataset.overviewMonth) }),
+        );
+        getToast()?.show({ message: 'Ligne simulée retirée de ce mois' });
+      }
+    });
+  }
+
+  private _openSalaryCalculator(): void {
+    const calculator = document.getElementById('calculator-drawer') as BuddjCalculatorDrawerElement | null;
+    const current = formatEuros(this._simulation.salary);
+    calculator?.open({
+      title: 'Salaire',
+      initialValue: current,
+      startWithInitialValue: this._simulation.salary > 0,
+      onValidate: (value: string) => {
+        this._setSimulation(setOverviewSalary(this._simulation, parseEurosToNumber(value)));
+      },
+      onCancel: () => {},
+    });
+  }
+
+  private _openSimulationDrawer({ kind, monthIndex }: { kind: OverviewLineKind; monthIndex: number }): void {
+    const drawer = document.getElementById('overview-simulation-add-drawer') as BuddjOverviewSimulationAddDrawerElement | null;
+    drawer?.open({
+      kind,
+      monthIndex,
+      onSubmit: ({ label, emoji, amount, months }) => {
+        this._simulatedLineCounter += 1;
+        this._setSimulation(
+          addSimulatedLine(this._simulation, {
+            id: `simulated-${this._simulatedLineCounter}`,
+            kind,
+            label: `${emoji || DEFAULT_ICON} ${label}`,
+            amount,
+            scope: months.length === OVERVIEW_MONTH_COUNT ? 'all' : months,
+          }),
+        );
+      },
+    });
+  }
+
+  private _selectTab({ monthIndex, kind }: { monthIndex: number; kind: OverviewLineKind }): void {
+    this._activeTabByMonth.set(monthIndex, kind);
+    const details = this.querySelector(`details.overview-month[data-month-index="${monthIndex}"]`);
+    if (!details) return;
+    details.querySelectorAll<HTMLElement>('[data-overview-tab]').forEach((t) => {
+      const active = t.dataset.overviewTab === kind;
+      t.classList.toggle('template-detail-tab--active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    details.querySelectorAll<HTMLElement>('[data-overview-panel]').forEach((panel) => {
+      const active = panel.dataset.overviewPanel === kind;
+      panel.hidden = !active;
+      panel.classList.toggle('template-detail-panel--hidden', !active);
+    });
+  }
+
+  private _focusMonth(monthIndex: number): void {
+    const details = this.querySelector<HTMLDetailsElement>(`details.overview-month[data-month-index="${monthIndex}"]`);
+    if (!details) return;
+    details.open = true;
+    details.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }
+
+  private _render(): void {
+    const templatesStore = this._templatesStore;
+    const yearlyOutflowsStore = this._yearlyOutflowsStore;
+    const main = this.querySelector('#overview');
+    if (!templatesStore || !yearlyOutflowsStore || !main) return;
+
+    const templatesState = templatesStore.getState();
+    const yearlyState = yearlyOutflowsStore.getState();
+    const isLoading = templatesState.isLoading || yearlyState.isLoading;
+    const errorMessage = templatesState.loadErrorMessage ?? yearlyState.loadErrorMessage;
+    const template = templatesState.templates.find((t) => t.isDefault) ?? null;
+
+    const loadingEl = main.querySelector<HTMLElement>('.overview-loading');
+    if (loadingEl) loadingEl.hidden = !isLoading;
+    const errorEl = main.querySelector<HTMLElement>('.overview-error');
+    if (errorEl) {
+      errorEl.hidden = !errorMessage || isLoading;
+      errorEl.textContent = errorMessage ?? '';
+    }
+    const noDefaultEl = main.querySelector<HTMLElement>('.overview-no-default');
+    if (noDefaultEl) noDefaultEl.hidden = isLoading || Boolean(errorMessage) || template !== null;
+
+    const projection = projectOverview({ template, yearly: yearlyState.view, simulation: this._simulation });
+    const simulating = isOverviewSimulating(this._simulation);
+
+    const salaryBtn = main.querySelector('[data-overview-salary]');
+    if (salaryBtn) salaryBtn.textContent = formatEuros(this._simulation.salary);
+    main.querySelector('[data-overview-annual-sticky]')?.classList.toggle('new-month-projected-sticky--simulating', simulating);
+    const annualEl = main.querySelector('[data-overview-annual-balance]');
+    if (annualEl) {
+      annualEl.className = `new-month-projected ${balanceClass(projection.annualBalance)}${simulating ? ' new-month-projected--simulating' : ''}`;
+      annualEl.textContent = formatSignedEuros(projection.annualBalance);
+    }
+    const endBtn = main.querySelector<HTMLElement>('[data-end-projected-simulation]');
+    if (endBtn) endBtn.hidden = !simulating;
+
+    const strip = main.querySelector('.overview-strip');
+    if (strip) {
+      strip.innerHTML = projection.months
+        .map((m) => {
+          const monthName = MONTH_NAMES[m.monthIndex]!;
+          return `<button type="button" class="overview-strip-month ${balanceClass(m.balance)}" data-overview-strip-month="${m.monthIndex}" aria-label="${escapeAttr(`${monthName} : ${formatSignedEuros(m.balance)}`)}">
+            <span class="overview-strip-month-name" aria-hidden="true">${MONTH_SHORT_NAMES[m.monthIndex]}</span>
+            <span class="overview-strip-month-balance" aria-hidden="true">${escapeHtml(formatSignedShort(m.balance))}</span>
+          </button>`;
+        })
+        .join('');
+    }
+
+    const sections = main.querySelector('.overview-sections');
+    if (!sections) return;
+    if (errorMessage && !isLoading) {
+      sections.innerHTML = '';
+      return;
+    }
+    const openMonths = new Set<string>();
+    sections.querySelectorAll<HTMLDetailsElement>('details.overview-month').forEach((d) => {
+      if (d.open && d.dataset.monthIndex) openMonths.add(d.dataset.monthIndex);
+    });
+    sections.innerHTML = projection.months
+      .map((m) => this._monthHtml({ month: m, templateName: template?.name ?? null, open: openMonths.has(String(m.monthIndex)) }))
+      .join('');
+  }
+
+  private _monthHtml({
+    month,
+    templateName,
+    open,
+  }: {
+    month: OverviewMonth;
+    templateName: string | null;
+    open: boolean;
+  }): string {
+    const monthName = MONTH_NAMES[month.monthIndex]!;
+    const activeTab = this._activeTabByMonth.get(month.monthIndex) ?? 'charge';
+    const tabs = (['charge', 'budget'] as const)
+      .map((kind) => {
+        const active = kind === activeTab;
+        return `<button type="button" class="template-detail-tab${active ? ' template-detail-tab--active' : ''}" role="tab" id="overview-tab-${month.monthIndex}-${kind}" aria-controls="overview-panel-${month.monthIndex}-${kind}" aria-selected="${active ? 'true' : 'false'}" data-overview-tab="${kind}" data-overview-month="${month.monthIndex}">${TAB_LABELS[kind]}</button>`;
+      })
+      .join('');
+    const panels = (['charge', 'budget'] as const)
+      .map((kind) => {
+        const active = kind === activeTab;
+        return `<div class="template-detail-panel overview-panel${active ? '' : ' template-detail-panel--hidden'}" role="tabpanel" id="overview-panel-${month.monthIndex}-${kind}" aria-labelledby="overview-tab-${month.monthIndex}-${kind}" data-overview-panel="${kind}"${active ? '' : ' hidden'}>
+          ${this._panelHtml({ month, kind, templateName })}
+        </div>`;
+      })
+      .join('');
+    return `
+      <details class="overview-month annual-outflows-month" data-month-index="${month.monthIndex}" aria-label="${escapeAttr(monthName)}"${open ? ' open' : ''}>
+        <summary class="annual-outflows-month-summary">
+          <span class="annual-outflows-month-toggle" aria-hidden="true">▼</span>
+          <div class="annual-outflows-month-summary-inner">
+            <div class="annual-outflows-month-summary-row annual-outflows-month-summary-row--title">${escapeHtml(monthName)}</div>
+            <div class="annual-outflows-month-summary-row annual-outflows-month-summary-row--recap">
+              <span>Sorties <span role="status" aria-label="${escapeAttr(`Total des sorties de ${monthName}`)}">${escapeHtml(formatEuros(month.total))}</span></span>
+              <span class="annual-outflows-recap-sep" aria-hidden="true"></span>
+              <span>Solde <span role="status" aria-label="${escapeAttr(`Solde de ${monthName}`)}" class="${balanceClass(month.balance)}">${escapeHtml(formatSignedEuros(month.balance))}</span></span>
+            </div>
+          </div>
+        </summary>
+        <div class="annual-outflows-month-content overview-month-content">
+          <div class="overview-tabs" role="tablist" aria-label="${escapeAttr(`Charges ou budgets de ${monthName}`)}">${tabs}</div>
+          ${panels}
+        </div>
+      </details>
+    `;
+  }
+
+  private _panelHtml({
+    month,
+    kind,
+    templateName,
+  }: {
+    month: OverviewMonth;
+    kind: OverviewLineKind;
+    templateName: string | null;
+  }): string {
+    const isCharge = kind === 'charge';
+    const ofKind = (lines: OverviewLine[]): OverviewLine[] => lines.filter((l) => l.kind === kind);
+    const templateBlock =
+      templateName !== null
+        ? this._blockHtml({
+            title: `Template « ${splitLeadingEmoji({ label: templateName, defaultIcon: '' }).text} »`,
+            month,
+            lines: isCharge ? month.templateCharges : month.templateBudgets,
+          })
+        : '';
+    const annualBlock = this._blockHtml({
+      title: 'Annuels',
+      month,
+      lines: isCharge ? month.annualCharges : month.annualBudgets,
+    });
+    const simulatedBlock = this._blockHtml({
+      title: 'Simulés',
+      month,
+      lines: ofKind(month.simulatedLines),
+      extraClass: 'overview-block--simulated',
+    });
+    const addLabel = isCharge ? 'Simuler une charge' : 'Simuler un budget';
+    const empty =
+      templateBlock + annualBlock + simulatedBlock === ''
+        ? `<p class="overview-empty">${isCharge ? 'Aucune charge ce mois-ci' : 'Aucun budget ce mois-ci'}</p>`
+        : '';
+    const addButton = `<div class="overview-month-actions">
+        <buddj-btn-add label="${addLabel}" title="${addLabel}" data-overview-sim-add="${kind}" data-overview-month="${month.monthIndex}"></buddj-btn-add>
+      </div>`;
+    return `
+      ${addButton}
+      ${templateBlock}
+      ${annualBlock}
+      ${simulatedBlock}
+      ${empty}
+      ${addButton}
+    `;
+  }
+
+  private _blockHtml({
+    title,
+    month,
+    lines,
+    extraClass = '',
+  }: {
+    title: string;
+    month: OverviewMonth;
+    lines: OverviewLine[];
+    extraClass?: string;
+  }): string {
+    if (lines.length === 0) return '';
+    const recap = `${lines.length} · ${formatEuros(linesTotal(lines))}`;
+    return `
+      <section class="overview-block ${extraClass}">
+        <div class="overview-block-header">
+          <h3 class="overview-block-title">${escapeHtml(title)}</h3>
+          <span class="overview-block-recap">${escapeHtml(recap)}</span>
+        </div>
+        <ul class="overview-list">${lines.map((l) => this._lineHtml({ month, line: l })).join('')}</ul>
+      </section>
+    `;
+  }
+
+  private _lineHtml({ month, line }: { month: OverviewMonth; line: OverviewLine }): string {
+    const { icon, text } = splitLeadingEmoji({ label: line.label, defaultIcon: DEFAULT_ICON });
+    const checkboxId = `overview-cb-${month.monthIndex}-${line.source}-${line.kind}-${line.id}`.replace(/[^\w-]/g, '_');
+    const dataAttrs = `data-overview-month="${month.monthIndex}" data-overview-source="${line.source}" data-overview-kind="${line.kind}" data-overview-id="${escapeAttr(line.id)}"`;
+    const menuItem =
+      line.source === 'template'
+        ? '<button type="button" slot="items" data-action="exclude-all">Exclure de tous les mois</button>'
+        : line.source === 'simulated'
+          ? simulatedMenuItems(line)
+          : '';
+    const scopeBadge =
+      line.source === 'simulated'
+        ? `<span class="overview-scope-badge" slot="actions"${scopeTitle(line)}>${escapeHtml(scopeBadgeLabel(line))}</span>`
+        : '';
+    const menu = menuItem
+      ? `<buddj-actions-dropdown class="line-actions-menu" slot="actions" position="right" ${dataAttrs}>
+          <button type="button" class="btn btn-menu-dots" slot="trigger" title="${escapeAttr(`Actions sur « ${text} »`)}" aria-label="${escapeAttr(`Actions sur « ${text} »`)}">⋮</button>
+          ${menuItem}
+        </buddj-actions-dropdown>`
+      : '';
+    return `<li class="overview-list__row">
+      <buddj-line-item class="overview-row overview-row--${line.kind}" checkable-for="${checkboxId}" icon="${escapeAttr(icon)}" label="${escapeAttr(text)}" amount="${line.amount}">
+        <input type="checkbox" slot="prefix" id="${checkboxId}" class="charge-taken" ${dataAttrs} aria-label="${escapeAttr(`Exclure « ${text} » du mois`)}" title="Exclure du total projeté"${line.included ? '' : ' checked'} />
+        ${scopeBadge}${menu}
+      </buddj-line-item>
+    </li>`;
+  }
+}
+
+customElements.define(BuddjScreenOverview.tagName, BuddjScreenOverview);

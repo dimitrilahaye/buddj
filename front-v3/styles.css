@@ -2311,12 +2311,14 @@ buddj-search-drawer.search-drawer--open .search-drawer-panel {
 
 /* ========== Drawer ajout charge ========== */
 buddj-charge-add-drawer,
-buddj-annual-charge-add-drawer {
+buddj-annual-charge-add-drawer,
+buddj-overview-simulation-add-drawer {
   display: contents;
 }
 
 buddj-charge-add-drawer.charge-add-drawer--open,
-buddj-annual-charge-add-drawer.charge-add-drawer--open {
+buddj-annual-charge-add-drawer.charge-add-drawer--open,
+buddj-overview-simulation-add-drawer.charge-add-drawer--open {
   display: block;
   position: fixed;
   inset: 0;
@@ -2327,7 +2329,9 @@ buddj-annual-charge-add-drawer.charge-add-drawer--open {
 buddj-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
 buddj-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel,
 buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
-buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel {
+buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel,
+buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
+buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-panel {
   pointer-events: auto;
 }
 
@@ -2345,7 +2349,8 @@ buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel 
 }
 
 buddj-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
-buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop {
+buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
+buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop {
   opacity: 1;
   visibility: visible;
 }
@@ -2368,7 +2373,8 @@ buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdr
 }
 
 buddj-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel,
-buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel {
+buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel,
+buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-panel {
   transform: translateY(0);
 }
 
@@ -3594,7 +3600,8 @@ body.route-savings-tracker .global-header buddj-summary-bar,
 body.route-savings .global-header buddj-summary-bar,
 body.route-reimbursements .global-header buddj-summary-bar,
 body.route-templates .global-header buddj-summary-bar,
-body.route-annual-outflows .global-header buddj-summary-bar {
+body.route-annual-outflows .global-header buddj-summary-bar,
+body.route-overview .global-header buddj-summary-bar {
   display: none;
 }
 
@@ -3607,7 +3614,8 @@ body.route-spending-tracker,
 body.route-savings-accounts,
 body.route-savings-tracker,
 body.route-templates,
-body.route-annual-outflows {
+body.route-annual-outflows,
+body.route-overview {
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -3624,7 +3632,8 @@ body.route-spending-tracker #screen-outlet,
 body.route-savings-accounts #screen-outlet,
 body.route-savings-tracker #screen-outlet,
 body.route-templates #screen-outlet,
-body.route-annual-outflows #screen-outlet {
+body.route-annual-outflows #screen-outlet,
+body.route-overview #screen-outlet {
   flex: 1;
   min-height: 0;
 }
@@ -3638,7 +3647,8 @@ body.route-savings-accounts buddj-screen-savings-accounts,
 body.route-savings-tracker buddj-screen-savings-tracker,
 body.route-templates buddj-screen-templates,
 body.route-templates buddj-screen-template-detail,
-body.route-annual-outflows buddj-screen-annual-outflows {
+body.route-annual-outflows buddj-screen-annual-outflows,
+body.route-overview buddj-screen-overview {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -3659,7 +3669,8 @@ body.route-savings-accounts buddj-screen-savings-accounts main.screen,
 body.route-savings-tracker buddj-screen-savings-tracker main.screen,
 body.route-templates buddj-screen-templates main.screen,
 body.route-templates buddj-screen-template-detail main.screen,
-body.route-annual-outflows buddj-screen-annual-outflows main.screen {
+body.route-annual-outflows buddj-screen-annual-outflows main.screen,
+body.route-overview buddj-screen-overview main.screen {
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -6080,6 +6091,224 @@ buddj-screen-annual-outflows {
 
 .annual-outflows-month-budgets .budget-group {
   margin-top: 0;
+}
+
+/* ========== Vue d'ensemble ========== */
+buddj-screen-overview {
+  display: none;
+}
+
+.overview-salary-btn {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.overview-salary-btn:hover {
+  border-color: var(--mint);
+}
+
+.annual-outflows-sticky-wrap .overview-salary-row {
+  position: static;
+  border-bottom: none;
+  padding-bottom: 0.25rem;
+}
+
+.overview-annual-row .new-month-projected {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.overview-annual-row .new-month-projected--simulating {
+  opacity: 0.55;
+}
+
+.overview-balance--positive {
+  color: var(--mint);
+}
+
+.overview-balance--negative {
+  color: var(--coral);
+}
+
+.overview-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.6rem 1.25rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg);
+}
+
+.overview-strip-month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.3rem 0.1rem;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-card);
+  cursor: pointer;
+  font-family: inherit;
+  min-width: 0;
+}
+
+.overview-strip-month.overview-balance--positive {
+  border-color: rgba(129, 178, 154, 0.35);
+}
+
+.overview-strip-month.overview-balance--negative {
+  border-color: var(--coral);
+  background: rgba(229, 83, 75, 0.12);
+}
+
+.overview-strip-month-name {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--navy-soft);
+}
+
+.overview-strip-month-balance {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: inherit;
+}
+
+.overview-no-default {
+  margin: 0.75rem 1.25rem 0;
+  text-align: center;
+  color: var(--navy-soft);
+  font-size: 0.85rem;
+}
+
+.overview-no-default[hidden] {
+  display: none;
+}
+
+.overview-block {
+  margin-top: 0.85rem;
+}
+
+.overview-block-title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.overview-tabs {
+  display: flex;
+  gap: 0;
+  margin-top: 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.overview-panel[hidden] {
+  display: none;
+}
+
+.overview-block-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.overview-block-header .overview-block-title {
+  margin: 0;
+}
+
+.overview-block-recap {
+  font-size: 0.75rem;
+  color: var(--navy-soft);
+  white-space: nowrap;
+}
+
+.overview-empty {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--navy-soft);
+  text-align: center;
+}
+
+.overview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.overview-block--simulated buddj-line-item {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.overview-scope-badge {
+  font-size: 0.7rem;
+  white-space: nowrap;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--navy-soft);
+}
+
+.overview-month-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.overview-panel > .overview-month-actions:first-child {
+  margin-top: 0;
+}
+
+.overview-simulation-scopes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.overview-scope-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.overview-scope-months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.overview-scope-month span {
+  width: 100%;
+  padding: 0.3rem 0;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.overview-simulation-scopes legend {
+  width: 100%;
+  margin-bottom: 0.35rem;
+  padding: 0;
 }
 
 /* ========== Écrans Économies / Remboursements ========== */
