@@ -12,6 +12,7 @@ import './components/screens/buddj-screen-template-detail.js';
 import './components/screens/buddj-screen-annual-outflows.js';
 import './components/screens/buddj-screen-archived.js';
 import './components/screens/buddj-screen-spending-tracker.js';
+import './components/screens/buddj-screen-overview.js';
 import './components/screens/buddj-screen-savings-accounts.js';
 import './components/screens/buddj-screen-savings-tracker.js';
 import type { DefaultRoute, RouteContext, RouteDef } from './router.js';
@@ -24,6 +25,7 @@ import type { TemplateService } from './application/template/template-service.js
 import type { BuddjScreenNewMonth } from './components/screens/buddj-screen-new-month.js';
 import type { BuddjScreenArchived } from './components/screens/buddj-screen-archived.js';
 import type { BuddjScreenSpendingTracker } from './components/screens/buddj-screen-spending-tracker.js';
+import type { BuddjScreenOverview } from './components/screens/buddj-screen-overview.js';
 import type { SpendingTrackerStore } from './application/spending-tracker/spending-tracker-store.js';
 import type { BuddjScreenSavingsAccounts } from './components/screens/buddj-screen-savings-accounts.js';
 import type { BuddjScreenSavingsTracker } from './components/screens/buddj-screen-savings-tracker.js';
@@ -110,6 +112,15 @@ export function createRoutes({
       handle: wrapGuard(authStore, redirectToHome, (ctx) => {
         const el = document.createElement('buddj-screen-spending-tracker') as BuddjScreenSpendingTracker;
         el.init({ spendingTrackerStore });
+        ctx.outlet.replaceChildren(el);
+      }),
+    },
+    {
+      name: 'overview',
+      pattern: '/overview',
+      handle: wrapGuard(authStore, redirectToHome, (ctx) => {
+        const el = document.createElement('buddj-screen-overview') as BuddjScreenOverview;
+        el.init({ templatesStore, yearlyOutflowsStore });
         ctx.outlet.replaceChildren(el);
       }),
     },

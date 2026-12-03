@@ -97,6 +97,7 @@ function isSpaInternalPath(pathname: string): boolean {
     pathname.startsWith('/budgets/') ||
     pathname === '/new-month' ||
     pathname === '/spending-tracker' ||
+    pathname === '/overview' ||
     pathname === '/savings-accounts' ||
     pathname === '/savings-tracker' ||
     pathname === '/archived' ||
@@ -116,6 +117,7 @@ const STANDALONE_ROUTE_NAMES = new Set([
   'home',
   'new-month',
   'spending-tracker',
+  'overview',
   'savings-tracker',
   'archived',
   'savings',
@@ -134,6 +136,7 @@ function getBodyClassToggles(match: { name: string }): Array<{ class: string; ac
     { class: 'route-annual-outflows', active: match.name === 'annual-outflows' },
     { class: 'route-new-month', active: match.name === 'new-month' },
     { class: 'route-spending-tracker', active: match.name === 'spending-tracker' },
+    { class: 'route-overview', active: match.name === 'overview' },
     { class: 'route-savings-accounts', active: match.name === 'savings-accounts' },
     { class: 'route-savings-tracker', active: match.name === 'savings-tracker' },
     { class: 'route-archived', active: match.name === 'archived' },
@@ -145,6 +148,7 @@ function getBodyClassToggles(match: { name: string }): Array<{ class: string; ac
 const BURGER_LINK_ACTIVE_BY_HREF: Record<string, string[]> = {
   '/savings-tracker': ['savings-tracker'],
   '/spending-tracker': ['spending-tracker'],
+  '/overview': ['overview'],
   '/new-month': ['new-month'],
   '/archived': ['archived'],
   '/templates': ['templates', 'template-detail'],

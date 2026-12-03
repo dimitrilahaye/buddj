@@ -29,6 +29,7 @@ describe('suivi des épargnes', () => {
     expect(within(firstSection!).getAllByRole('link').map((a) => a.textContent)).toEqual([
       'Suivi des épargnes',
       'Suivi des dépenses',
+      "Vue d'ensemble",
     ]);
 
     fireEvent.click(within(menu).getByRole('link', { name: 'Suivi des épargnes' }));
