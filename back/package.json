@@ -27,7 +27,7 @@
     "tf": "tsx src/tests/integration/run-with-testcontainer.ts mocha --timeout 7000"
   },
   "engines": {
-    "node": "^26.13.1"
+    "node": "^26.14.0"
   },
   "type": "module",
   "keywords": [],
