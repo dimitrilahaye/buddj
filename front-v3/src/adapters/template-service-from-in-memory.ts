@@ -3,6 +3,16 @@ import { emptyPendingDebits } from '../application/new-month/default-new-month-b
 import type { TemplateService } from '../application/template/template-service.js';
 import type { TemplateView } from '../application/template/template-view.js';
 
+const NEW_TEMPLATE_NAME = 'Nouveau template';
+
+/** Même règle que l’API : premier nom libre, sans tenir compte de la casse. */
+function nextFreeName(candidate: (index: number) => string, taken: string[]): string {
+  const normalized = new Set(taken.map((n) => n.trim().toLocaleLowerCase('fr')));
+  let index = 1;
+  while (normalized.has(candidate(index).trim().toLocaleLowerCase('fr'))) index += 1;
+  return candidate(index);
+}
+
 function deepClone<T>(x: T): T {
   return JSON.parse(JSON.stringify(x)) as T;
 }
@@ -41,6 +51,51 @@ export function createTemplateServiceFromInMemory({
 
     async getAllTemplates() {
       await tick();
+      return deepClone(templates);
+    },
+
+    async createTemplate() {
+      await tick();
+      const created: TemplateView = {
+        id: crypto.randomUUID(),
+        name: nextFreeName(
+          (i) => (i === 1 ? NEW_TEMPLATE_NAME : `${NEW_TEMPLATE_NAME} ${i}`),
+          templates.map((t) => t.name),
+        ),
+        isDefault: false,
+        month: new Date().toISOString(),
+        startingBalance: 0,
+        outflows: [],
+        budgets: [],
+      };
+      templates.push(created);
+      return deepClone(created);
+    },
+
+    async duplicateTemplate({ templateId }) {
+      await tick();
+      const source = templates.find((t) => t.id === templateId);
+      if (!source) throw new Error(`Template introuvable : ${templateId}`);
+      const copy: TemplateView = {
+        ...deepClone(source),
+        id: crypto.randomUUID(),
+        name: nextFreeName(
+          (i) => (i === 1 ? `${source.name} (copie)` : `${source.name} (copie ${i})`),
+          templates.map((t) => t.name),
+        ),
+        isDefault: false,
+        outflows: source.outflows.map((o) => ({ ...o, id: crypto.randomUUID() })),
+        budgets: source.budgets.map((b) => ({ ...b, id: crypto.randomUUID() })),
+      };
+      templates.push(copy);
+      return deepClone(copy);
+    },
+
+    async deleteTemplate({ templateId }) {
+      await tick();
+      const idx = templates.findIndex((t) => t.id === templateId);
+      if (idx < 0) throw new Error(`Template introuvable : ${templateId}`);
+      templates.splice(idx, 1);
       return deepClone(templates);
     },
 

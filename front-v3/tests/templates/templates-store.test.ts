@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { createTemplateServiceFromInMemory } from '../../src/adapters/template-service-from-in-memory.js';
 import { createLoadTemplates } from '../../src/application/template/load-templates.js';
+import { createCreateTemplate } from '../../src/application/template/create-template.js';
+import { createDuplicateTemplate } from '../../src/application/template/duplicate-template.js';
+import { createDeleteTemplate } from '../../src/application/template/delete-template.js';
 import { createUpdateTemplate } from '../../src/application/template/update-template.js';
 import { createAddTemplateOutflow } from '../../src/application/template/add-template-outflow.js';
 import { createDeleteTemplateOutflow } from '../../src/application/template/delete-template-outflow.js';
@@ -32,6 +35,9 @@ function createStore(initial: TemplateView[]) {
   const templateService = createTemplateServiceFromInMemory({ templates: initial, delayMs: 0 });
   return new TemplatesStore({
     loadTemplates: createLoadTemplates({ templateService }),
+    createTemplate: createCreateTemplate({ templateService }),
+    duplicateTemplate: createDuplicateTemplate({ templateService }),
+    deleteTemplate: createDeleteTemplate({ templateService }),
     updateTemplate: createUpdateTemplate({ templateService }),
     addTemplateOutflow: createAddTemplateOutflow({ templateService }),
     deleteTemplateOutflow: createDeleteTemplateOutflow({ templateService }),
@@ -116,5 +122,103 @@ describe('TemplatesStore + TemplateService in-memory', () => {
     store.emitAction('deleteTemplateBudget', { templateId: T1, budgetId: bid! });
     await delDone;
     expect(store.getTemplateById(T1)?.budgets.some((b) => b.name === 'Loisirs')).toBe(false);
+  });
+
+  async function loadedStore(initial: TemplateView[]) {
+    const store = createStore(initial);
+    const loaded = waitStoreEvent(store, 'templatesLoaded');
+    store.emitAction('loadTemplates');
+    await loaded;
+    return store;
+  }
+
+  it('crée un template vide, non par défaut, avec un nom provisoire', async () => {
+    const store = await loadedStore([baseTemplate()]);
+    let createdId = '';
+    store.addEventListener('templateCreateLoaded', (e) => {
+      createdId = (e as CustomEvent<{ templateId: string }>).detail.templateId;
+    });
+    const created = waitStoreEvent(store, 'templateCreateLoaded');
+    store.emitAction('createTemplate');
+    await created;
+
+    const template = store.getTemplateById(createdId);
+    expect(template?.name).toBe('Nouveau template');
+    expect(template?.isDefault).toBe(false);
+    expect(template?.outflows).toEqual([]);
+    expect(template?.budgets).toEqual([]);
+    expect(store.getState().templates).toHaveLength(2);
+  });
+
+  it('duplique un template avec ses lignes, sans le statut par défaut', async () => {
+    const store = await loadedStore([baseTemplate({ isDefault: true })]);
+    let copyId = '';
+    store.addEventListener('templateDuplicateLoaded', (e) => {
+      copyId = (e as CustomEvent<{ templateId: string }>).detail.templateId;
+    });
+    const duplicated = waitStoreEvent(store, 'templateDuplicateLoaded');
+    store.emitAction('duplicateTemplate', { templateId: T1 });
+    await duplicated;
+
+    const copy = store.getTemplateById(copyId);
+    expect(copy?.name).toBe('Modèle A (copie)');
+    expect(copy?.isDefault).toBe(false);
+    expect(copy?.outflows.map((o) => o.label)).toEqual(['Loyer']);
+    expect(copy?.budgets.map((b) => b.name)).toEqual(['Courses']);
+    expect(store.getTemplateById(T1)?.isDefault).toBe(true);
+  });
+
+  it('supprime un template', async () => {
+    const T2 = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+    const store = await loadedStore([baseTemplate(), baseTemplate({ id: T2, name: 'Modèle B' })]);
+    const deleted = waitStoreEvent(store, 'templateDeleteLoaded');
+    store.emitAction('deleteTemplate', { templateId: T1 });
+    await deleted;
+
+    expect(store.getState().templates.map((t) => t.id)).toEqual([T2]);
+  });
+
+  it('signale la perte du template par défaut quand on le décoche', async () => {
+    const store = await loadedStore([baseTemplate({ isDefault: true })]);
+    let cleared = false;
+    store.addEventListener('defaultTemplateCleared', () => {
+      cleared = true;
+    });
+    const updated = waitStoreEvent(store, 'templateUpdateLoaded');
+    store.emitAction('updateTemplate', { templateId: T1, name: 'Modèle A', isDefault: false });
+    await updated;
+
+    expect(cleared).toBe(true);
+  });
+
+  it('signale la perte du template par défaut quand on le supprime', async () => {
+    const store = await loadedStore([baseTemplate({ isDefault: true })]);
+    let cleared = false;
+    store.addEventListener('defaultTemplateCleared', () => {
+      cleared = true;
+    });
+    const deleted = waitStoreEvent(store, 'templateDeleteLoaded');
+    store.emitAction('deleteTemplate', { templateId: T1 });
+    await deleted;
+
+    expect(cleared).toBe(true);
+  });
+
+  it('ne signale rien quand un autre template devient par défaut', async () => {
+    const T2 = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+    const store = await loadedStore([
+      baseTemplate({ isDefault: true }),
+      baseTemplate({ id: T2, name: 'Modèle B' }),
+    ]);
+    let cleared = false;
+    store.addEventListener('defaultTemplateCleared', () => {
+      cleared = true;
+    });
+    const updated = waitStoreEvent(store, 'templateUpdateLoaded');
+    store.emitAction('updateTemplate', { templateId: T2, name: 'Modèle B', isDefault: true });
+    await updated;
+
+    expect(cleared).toBe(false);
+    expect(store.getTemplateById(T1)?.isDefault).toBe(false);
   });
 });
