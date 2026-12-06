@@ -15,6 +15,7 @@ export default class AddWeeklyExpense {
     const expense = this.weeklyExpenseFactory.create({
       label: command.label,
       amount: command.amount,
+      date: command.date,
     });
     const month = await this.monthRepository.getById(command.monthId);
 
