@@ -36,6 +36,7 @@ export class BuddjChargeItem extends HTMLElement {
 
     this.classList.add('charge-item');
     if (previous) this.classList.add('charge-item--previous');
+    if (this.hasAttribute('yearly')) this.classList.add('charge-item--yearly');
 
     const lineItem = document.createElement('buddj-line-item');
     lineItem.setAttribute('icon', icon);

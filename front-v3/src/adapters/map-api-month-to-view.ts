@@ -105,7 +105,7 @@ export function mapApiMonthPayloadToView(payload: ApiMonthPayload): MonthView {
     .map((w) => mapWeeklyBudgetToBudget({ wb: w, dashWeeks }));
   const yearlyBudgets = weekly
     .filter((w) => w.pendingFrom == null && w.isYearly === true)
-    .map((w) => mapWeeklyBudgetToBudget({ wb: w, dashWeeks }));
+    .map((w) => ({ ...mapWeeklyBudgetToBudget({ wb: w, dashWeeks }), yearly: true }));
   const currentBudgets = weekly
     .filter((w) => w.pendingFrom == null && w.isYearly !== true)
     .map((w) => mapWeeklyBudgetToBudget({ wb: w, dashWeeks }));
@@ -155,7 +155,7 @@ export function mapApiMonthPayloadToView(payload: ApiMonthPayload): MonthView {
   const previousOutflows = outflowsData.filter((o) => o.pendingFrom != null).map(toCharge);
   const yearlyOutflows = outflowsData
     .filter((o) => o.pendingFrom == null && yearlyOutflowIds.has(o.id))
-    .map(toCharge);
+    .map((o) => ({ ...toCharge(o), yearly: true }));
   const currentOutflows = outflowsData
     .filter((o) => o.pendingFrom == null && !yearlyOutflowIds.has(o.id))
     .map(toCharge);

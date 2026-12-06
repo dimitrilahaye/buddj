@@ -16,6 +16,7 @@ export class BuddjBudgetCard extends HTMLElement {
   static readonly tagName = 'buddj-budget-card';
 
   connectedCallback(): void {
+    this.classList.toggle('budget-card--yearly', this.hasAttribute('yearly'));
     const name = this.getAttribute('name') ?? 'Budget';
     const icon = this.getAttribute('icon') ?? '💰';
     const allocatedRaw = this.getAttribute('allocated') ?? '0';
