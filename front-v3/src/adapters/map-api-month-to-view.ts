@@ -174,15 +174,14 @@ export function mapApiMonthPayloadToView(payload: ApiMonthPayload): MonthView {
       charges: yearlyOutflows,
     });
   }
-  if (currentOutflows.length > 0) {
-    chargeGroups.push({
-      title: `Charges de ${displayLabel}`,
-      showAdd: true,
-      addLabel: 'Ajouter une charge',
-      addTitle: 'Ajouter une charge récurrente',
-      charges: currentOutflows,
-    });
-  }
+  // Toujours présent (même vide) : porte showAdd, donc le bouton d'ajout du header.
+  chargeGroups.push({
+    title: `Charges de ${displayLabel}`,
+    showAdd: true,
+    addLabel: 'Ajouter une charge',
+    addTitle: 'Ajouter une charge récurrente',
+    charges: currentOutflows,
+  });
 
   return {
     id: payload.id,
