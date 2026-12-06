@@ -3673,7 +3673,8 @@ body.route-savings-tracker buddj-screen-savings-tracker,
 body.route-templates buddj-screen-templates,
 body.route-templates buddj-screen-template-detail,
 body.route-annual-outflows buddj-screen-annual-outflows,
-body.route-overview buddj-screen-overview {
+body.route-overview buddj-screen-overview,
+body.route-overview buddj-screen-overview-simulations {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -3695,7 +3696,8 @@ body.route-savings-tracker buddj-screen-savings-tracker main.screen,
 body.route-templates buddj-screen-templates main.screen,
 body.route-templates buddj-screen-template-detail main.screen,
 body.route-annual-outflows buddj-screen-annual-outflows main.screen,
-body.route-overview buddj-screen-overview main.screen {
+body.route-overview buddj-screen-overview main.screen,
+body.route-overview buddj-screen-overview-simulations main.screen {
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -5519,7 +5521,9 @@ buddj-screen-template-detail {
 }
 
 main.screen--templates .templates-loading,
-main.screen--templates .templates-error {
+main.screen--templates .templates-error,
+main.screen--overview-simulations .templates-loading,
+main.screen--overview-simulations .templates-error {
   flex-shrink: 0;
   margin: 0;
   padding: 1rem 1.25rem 0;
