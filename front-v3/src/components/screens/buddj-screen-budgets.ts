@@ -59,9 +59,9 @@ export class BuddjScreenBudgets extends HTMLElement {
   private _onExpenseAddSubmit = (e: Event): void => {
     if (!this._monthStore) return;
     const ev = e as CustomEvent<CreateExpenseActionDetail>;
-    const { weeklyBudgetId, label, amount } = ev.detail ?? {};
+    const { weeklyBudgetId, label, amount, date } = ev.detail ?? {};
     if (!weeklyBudgetId || !label || amount === undefined) return;
-    this._monthStore.emitAction('createExpense', { weeklyBudgetId, label, amount });
+    this._monthStore.emitAction('createExpense', { weeklyBudgetId, label, amount, ...(date ? { date } : {}) });
   };
 
   private _onBudgetCreateSubmit = (e: Event): void => {
