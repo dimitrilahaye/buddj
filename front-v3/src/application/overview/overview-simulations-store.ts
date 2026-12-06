@@ -1,4 +1,5 @@
 import { Store } from '../store.js';
+import { copySimulationName } from '../../shared/overview-simulation-name.js';
 import type { OverviewSimulation } from './overview-projection.js';
 import type { OverviewSimulationView } from './overview-simulation-service.js';
 import type {
@@ -35,8 +36,9 @@ const DEFAULT_STATE: OverviewSimulationsState = {
 export type CreateOverviewSimulationAction = { simulation: OverviewSimulation };
 export type UpdateOverviewSimulationAction = { id: string; simulation: OverviewSimulation };
 export type DeleteOverviewSimulationAction = { id: string };
+export type DuplicateOverviewSimulationAction = { id: string };
 
-export type OverviewSimulationWriteAction = 'create' | 'update' | 'delete';
+export type OverviewSimulationWriteAction = 'create' | 'update' | 'duplicate' | 'delete';
 export type OverviewSimulationSaved = { action: OverviewSimulationWriteAction; simulation: OverviewSimulationView | null };
 export type OverviewSimulationFailed = { action: OverviewSimulationWriteAction; message: string };
 
@@ -84,6 +86,10 @@ export class OverviewSimulationsStore extends Store<OverviewSimulationsState> {
     this.addEventListener('updateOverviewSimulation', (e: Event) => {
       const d = (e as CustomEvent<UpdateOverviewSimulationAction>).detail;
       if (d) void this.handleUpdate(d);
+    });
+    this.addEventListener('duplicateOverviewSimulation', (e: Event) => {
+      const d = (e as CustomEvent<DuplicateOverviewSimulationAction>).detail;
+      if (d) void this.handleDuplicate(d);
     });
     this.addEventListener('deleteOverviewSimulation', (e: Event) => {
       const d = (e as CustomEvent<DeleteOverviewSimulationAction>).detail;
@@ -162,6 +168,27 @@ export class OverviewSimulationsStore extends Store<OverviewSimulationsState> {
         const updated = await this._update({ id, simulation });
         const simulations = (this.state.simulations ?? []).map((s) => (s.id === id ? updated : s));
         return { simulations, simulation: updated };
+      },
+    });
+  }
+
+  /** Nouvelle simulation au même contenu, nommée comme une copie de template. */
+  private handleDuplicate({ id }: DuplicateOverviewSimulationAction): Promise<void> {
+    return this.handleWrite({
+      action: 'duplicate',
+      run: async () => {
+        const source = this.getSimulationById(id);
+        if (!source) throw new Error("Aucune simulation trouvée pour l'id donné");
+        const simulations = this.state.simulations ?? [];
+        const { name, salary, templateName, lines, exclusions } = source;
+        const copy = await this._create({
+          name: copySimulationName({ sourceName: name, takenNames: simulations.map((s) => s.name) }),
+          salary,
+          templateName,
+          lines,
+          exclusions,
+        });
+        return { simulations: [copy, ...simulations], simulation: copy };
       },
     });
   }
