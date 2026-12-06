@@ -4,7 +4,24 @@
  * Slots : trigger (bouton), items (boutons avec data-action="id").
  * Attribut position : "center" (défaut) | "left" | "right" — alignement du panneau par rapport au trigger.
  * Attribut `open` reflété sur l’hôte tant que le panneau est ouvert (styles du parent).
+ * Si un conteneur à défilement (ex. résultats d’un drawer de recherche) couperait le panneau, celui-ci
+ * s’ouvre dans la top layer (Popover API), positionné sur le trigger, et se ferme au défilement.
  */
+
+/** Écart entre le trigger et le panneau flottant, et marge minimale avec les bords de l’écran (px). */
+const FLOATING_GAP = 4;
+const VIEWPORT_MARGIN = 8;
+const CLIPPING_OVERFLOWS = new Set(['auto', 'scroll', 'hidden', 'clip']);
+
+type PopoverCapable = HTMLElement & { showPopover: () => void; hidePopover: () => void };
+
+function canFloat(el: HTMLElement): el is PopoverCapable {
+  return typeof (el as Partial<PopoverCapable>).showPopover === 'function';
+}
+
+function isInside(inner: DOMRect, outer: DOMRect): boolean {
+  return inner.top >= outer.top && inner.bottom <= outer.bottom && inner.left >= outer.left && inner.right <= outer.right;
+}
 export class BuddjActionsDropdown extends HTMLElement {
   static readonly tagName = 'buddj-actions-dropdown';
 
@@ -14,6 +31,7 @@ export class BuddjActionsDropdown extends HTMLElement {
 
   private _panel: HTMLElement | null = null;
   private _boundCloseOnOutside = (e: Event) => this.closeOnOutside(e);
+  private _boundCloseOnViewportChange = () => this.close();
 
   connectedCallback(): void {
     if (this.shadowRoot) return;
@@ -62,6 +80,15 @@ export class BuddjActionsDropdown extends HTMLElement {
         }
         .dropdown-panel.dropdown-panel--upward.dropdown-panel--center {
           transform: translateX(-50%);
+        }
+        /* Top layer : coordonnées fixes calculées depuis le trigger (annule les styles UA de [popover]). */
+        .dropdown-panel.dropdown-panel--floating {
+          position: fixed;
+          inset: auto;
+          margin: 0;
+          transform: none;
+          color: inherit;
+          overflow: visible;
         }
         ::slotted([slot="items"]) {
           display: block;
@@ -125,6 +152,7 @@ export class BuddjActionsDropdown extends HTMLElement {
 
   disconnectedCallback(): void {
     document.removeEventListener('click', this._boundCloseOnOutside);
+    this.stopFloating();
   }
 
   attributeChangedCallback(name: string): void {
@@ -159,6 +187,7 @@ export class BuddjActionsDropdown extends HTMLElement {
 
   close(): void {
     if (!this._panel) return;
+    this.stopFloating();
     this._panel.classList.remove('dropdown-panel--open', 'dropdown-panel--upward');
     this._panel.setAttribute('aria-hidden', 'true');
     this.removeAttribute('open');
@@ -170,9 +199,72 @@ export class BuddjActionsDropdown extends HTMLElement {
     if (rect.bottom > window.innerHeight) {
       this._panel.classList.add('dropdown-panel--upward');
     }
+    const clipping = this.findScrollContainer();
+    if (clipping && canFloat(this._panel) && !isInside(this._panel.getBoundingClientRect(), clipping.getBoundingClientRect())) {
+      this.float(this._panel);
+      return;
+    }
     /* Dans une liste qui défile (ex. résultats de recherche), le panneau peut sortir de la zone visible :
        on fait défiler le conteneur juste assez pour l’afficher (sans effet s’il est déjà visible). */
     this._panel.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /** Premier ancêtre (en traversant les shadow roots) qui coupe ce qui dépasse de sa boîte. */
+  private findScrollContainer(): HTMLElement | null {
+    let node: Node | null = this.parentNode;
+    while (node && node !== document.body && node !== document.documentElement) {
+      if (node instanceof ShadowRoot) {
+        node = node.host;
+        continue;
+      }
+      if (node instanceof HTMLElement) {
+        const { overflowX, overflowY } = getComputedStyle(node);
+        if (CLIPPING_OVERFLOWS.has(overflowY) || CLIPPING_OVERFLOWS.has(overflowX)) return node;
+      }
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  private float(panel: PopoverCapable): void {
+    const trigger = this.shadowRoot?.querySelector('.dropdown-trigger')?.getBoundingClientRect();
+    if (!trigger) return;
+    panel.classList.remove('dropdown-panel--upward');
+    panel.classList.add('dropdown-panel--floating');
+    panel.setAttribute('popover', 'manual');
+    panel.showPopover();
+    const { width, height } = panel.getBoundingClientRect();
+    const below = trigger.bottom + FLOATING_GAP;
+    const above = trigger.top - FLOATING_GAP - height;
+    const top = below + height > window.innerHeight && above >= 0 ? above : below;
+    const pos = (this.getAttribute('position') ?? 'center').toLowerCase();
+    const preferredLeft =
+      pos === 'right' ? trigger.right - width : pos === 'left' ? trigger.left : trigger.left + (trigger.width - width) / 2;
+    const maxLeft = window.innerWidth - width - VIEWPORT_MARGIN;
+    const left = Math.max(VIEWPORT_MARGIN, Math.min(preferredLeft, maxLeft));
+    panel.style.top = `${top}px`;
+    panel.style.left = `${left}px`;
+    /* Le panneau ne suit pas la ligne : on le ferme si la liste ou la page défile, ou si l’écran change. */
+    window.addEventListener('scroll', this._boundCloseOnViewportChange, true);
+    window.addEventListener('resize', this._boundCloseOnViewportChange);
+  }
+
+  private stopFloating(): void {
+    window.removeEventListener('scroll', this._boundCloseOnViewportChange, true);
+    window.removeEventListener('resize', this._boundCloseOnViewportChange);
+    const panel = this._panel;
+    if (!panel?.classList.contains('dropdown-panel--floating')) return;
+    if (canFloat(panel)) {
+      try {
+        panel.hidePopover();
+      } catch {
+        /* Déjà masqué (ex. élément retiré du DOM). */
+      }
+    }
+    panel.removeAttribute('popover');
+    panel.classList.remove('dropdown-panel--floating');
+    panel.style.removeProperty('top');
+    panel.style.removeProperty('left');
   }
 
   private closeOnOutside(e: Event): void {
