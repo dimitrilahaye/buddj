@@ -1,7 +1,7 @@
 /**
  * Écran « Vue d’ensemble » : projection de janvier à décembre d’une copie du template par défaut et des sorties annuelles,
  * total et solde (salaire moins total) par mois, bilan annuel.
- * Simulation locale, jamais persistée : salaire, exclusions par mois ou sur tous les mois, lignes simulées.
+ * Simulation locale, jamais persistée : salaire, exclusions par mois ou sur tous les mois, lignes ajoutées.
  */
 import type { TemplatesStore } from '../../application/template/templates-store.js';
 import type { YearlyOutflowsStore } from '../../application/yearly-outflows/yearly-outflows-store.js';
@@ -236,11 +236,11 @@ export class BuddjScreenOverview extends HTMLElement {
         this._updateSimulation((simulation) => excludeFromAllMonths(simulation, { lineId }));
       } else if (actionId === 'remove') {
         this._updateSimulation((simulation) => removeLine(simulation, { lineId }));
-        getToast()?.show({ message: 'Ligne simulée retirée' });
+        getToast()?.show({ message: 'Ligne retirée' });
       } else if (actionId === 'remove-month') {
         const month = Number(dropdown.dataset.overviewMonth);
         this._updateSimulation((simulation) => removeLineFromMonth(simulation, { lineId, month }));
-        getToast()?.show({ message: 'Ligne simulée retirée de ce mois' });
+        getToast()?.show({ message: 'Ligne retirée de ce mois' });
       }
     });
   }
@@ -428,12 +428,12 @@ export class BuddjScreenOverview extends HTMLElement {
         : '';
     const annualBlock = this._blockHtml({ title: 'Annuels', month, lines: linesOf('annual') });
     const simulatedBlock = this._blockHtml({
-      title: 'Simulés',
+      title: 'Lignes ajoutées',
       month,
       lines: linesOf('added'),
       extraClass: 'overview-block--simulated',
     });
-    const addLabel = isCharge ? 'Simuler une charge' : 'Simuler un budget';
+    const addLabel = isCharge ? 'Ajouter une charge' : 'Ajouter un budget';
     const empty =
       templateBlock + annualBlock + simulatedBlock === ''
         ? `<p class="overview-empty">${isCharge ? 'Aucune charge ce mois-ci' : 'Aucun budget ce mois-ci'}</p>`

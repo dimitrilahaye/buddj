@@ -1,6 +1,6 @@
 /**
  * Écran « Vue d’ensemble » : projection annuelle du template par défaut et des sorties annuelles,
- * avec simulation locale (salaire, exclusions, lignes simulées), via bootstrap + services in-memory.
+ * avec simulation locale (salaire, exclusions, lignes ajoutées), via bootstrap + services in-memory.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/dom';
@@ -141,9 +141,9 @@ async function simulate({
   scope: 'Ce mois-ci' | 'Tous les mois';
 }): Promise<void> {
   selectTab({ section, tab: kind === 'charge' ? 'Charges' : 'Budgets' });
-  const [topAddButton] = within(section).getAllByRole('button', { name: kind === 'charge' ? 'Simuler une charge' : 'Simuler un budget' });
+  const [topAddButton] = within(section).getAllByRole('button', { name: kind === 'charge' ? 'Ajouter une charge' : 'Ajouter un budget' });
   fireEvent.click(topAddButton!);
-  const drawer = screen.getByRole('dialog', { name: kind === 'charge' ? 'Simuler une charge' : 'Simuler un budget' });
+  const drawer = screen.getByRole('dialog', { name: kind === 'charge' ? 'Ajouter une charge' : 'Ajouter un budget' });
   fireEvent.input(within(drawer).getByRole('textbox', { name: 'Libellé' }), { target: { value: label } });
   fireEvent.click(within(drawer).getByRole('radio', { name: scope }));
   fireEvent.click(within(drawer).getByRole('button', { name: 'Montant (ouvrir la calculatrice)' }));
@@ -192,8 +192,8 @@ describe('vue d’ensemble', () => {
     expect(exclusionCheckbox({ section: december, label: 'Loyer' })).toBeTruthy();
     expect(exclusionCheckbox({ section: december, label: 'Poubelles' })).toBeTruthy();
     expect(within(december).queryByRole('checkbox', { name: 'Exclure « Hebdo » du mois' })).toBeNull();
-    expect(within(december).getAllByRole('button', { name: 'Simuler une charge' })).toHaveLength(2);
-    expect(within(december).queryByRole('button', { name: 'Simuler un budget' })).toBeNull();
+    expect(within(december).getAllByRole('button', { name: 'Ajouter une charge' })).toHaveLength(2);
+    expect(within(december).queryByRole('button', { name: 'Ajouter un budget' })).toBeNull();
 
     selectTab({ section: december, tab: 'Budgets' });
 
@@ -201,7 +201,7 @@ describe('vue d’ensemble', () => {
     expect(exclusionCheckbox({ section: december, label: 'Hebdo' })).toBeTruthy();
     expect(within(december).queryByRole('checkbox', { name: 'Exclure « Loyer » du mois' })).toBeNull();
     expect(within(december).queryByRole('heading', { name: 'Annuels' })).toBeNull();
-    expect(within(december).getAllByRole('button', { name: 'Simuler un budget' })).toHaveLength(2);
+    expect(within(december).getAllByRole('button', { name: 'Ajouter un budget' })).toHaveLength(2);
   });
 
   it('garde l’onglet choisi de chaque mois quand les totaux changent', async () => {
@@ -260,18 +260,18 @@ describe('vue d’ensemble', () => {
     expect(within(december).queryByRole('button', { name: 'Actions sur « Poubelles »' })).toBeNull();
   });
 
-  it('propose le bouton de simulation en haut et en bas de la liste', async () => {
+  it('propose le bouton d’ajout en haut et en bas de la liste', async () => {
     const main = await mountOverview();
     const december = openMonth({ main, month: 'Décembre' });
     const panel = within(december).getByRole('tabpanel');
-    const buttons = within(panel).getAllByRole('button', { name: 'Simuler une charge' });
+    const buttons = within(panel).getAllByRole('button', { name: 'Ajouter une charge' });
     const rows = within(panel).getAllByRole('checkbox');
     expect(buttons).toHaveLength(2);
     expect(buttons[0]!.compareDocumentPosition(rows[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(buttons[1]!.compareDocumentPosition(rows[rows.length - 1]!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
-  it('simule une charge sur un seul mois', async () => {
+  it('ajoute une charge sur un seul mois', async () => {
     const main = await mountOverview();
     const may = openMonth({ main, month: 'Mai' });
     await simulate({ section: may, kind: 'charge', label: 'Cadeau', digits: ['8', '0'], scope: 'Ce mois-ci' });
@@ -280,16 +280,16 @@ describe('vue d’ensemble', () => {
     });
     expect(monthTotal({ main, month: 'Juin' })).toBe('1900,00 €');
     const maySection = monthSection({ main, month: 'Mai' });
-    expect(within(maySection).getByRole('heading', { name: 'Simulés' })).toBeTruthy();
+    expect(within(maySection).getByRole('heading', { name: 'Lignes ajoutées' })).toBeTruthy();
     expect(exclusionCheckbox({ section: maySection, label: 'Cadeau' })).toBeTruthy();
   });
 
-  it('simule une charge sur les mois choisis dans la portée', async () => {
+  it('ajoute une charge sur les mois choisis dans la portée', async () => {
     const main = await mountOverview();
     const may = openMonth({ main, month: 'Mai' });
-    const [addButton] = within(may).getAllByRole('button', { name: 'Simuler une charge' });
+    const [addButton] = within(may).getAllByRole('button', { name: 'Ajouter une charge' });
     fireEvent.click(addButton!);
-    const drawer = screen.getByRole('dialog', { name: 'Simuler une charge' });
+    const drawer = screen.getByRole('dialog', { name: 'Ajouter une charge' });
     const monthChip = (name: string) => within(drawer).getByRole('checkbox', { name }) as HTMLInputElement;
     const preset = (name: string) => within(drawer).getByRole('radio', { name }) as HTMLInputElement;
 
@@ -324,12 +324,12 @@ describe('vue d’ensemble', () => {
     expect(within(monthSection({ main, month: 'Mai' })).getByText('3 mois')).toBeTruthy();
   });
 
-  it('refuse une simulation sans aucun mois choisi', async () => {
+  it('refuse une ligne ajoutée sans aucun mois choisi', async () => {
     const main = await mountOverview();
     const may = openMonth({ main, month: 'Mai' });
-    const [addButton] = within(may).getAllByRole('button', { name: 'Simuler une charge' });
+    const [addButton] = within(may).getAllByRole('button', { name: 'Ajouter une charge' });
     fireEvent.click(addButton!);
-    const drawer = screen.getByRole('dialog', { name: 'Simuler une charge' });
+    const drawer = screen.getByRole('dialog', { name: 'Ajouter une charge' });
     fireEvent.click(within(drawer).getByRole('checkbox', { name: 'Mai' }));
     fireEvent.input(within(drawer).getByRole('textbox', { name: 'Libellé' }), { target: { value: 'Stage' } });
     fireEvent.click(within(drawer).getByRole('button', { name: 'Montant (ouvrir la calculatrice)' }));
@@ -340,7 +340,7 @@ describe('vue d’ensemble', () => {
     expect(monthTotal({ main, month: 'Mai' })).toBe('1900,00 €');
   });
 
-  it('simule un budget sur tous les mois puis l’exclut d’un mois et le retire', async () => {
+  it('ajoute un budget sur tous les mois puis l’exclut d’un mois et le retire', async () => {
     const main = await mountOverview();
     const may = openMonth({ main, month: 'Mai' });
     await simulate({ section: may, kind: 'budget', label: 'Sport', digits: ['3', '0'], scope: 'Tous les mois' });
@@ -371,10 +371,10 @@ describe('vue d’ensemble', () => {
     });
     expect(monthTotal({ main, month: 'Juillet' })).toBe('1900,00 €');
     expect(monthTotal({ main, month: 'Janvier' })).toBe('1900,00 €');
-    expect(within(monthSection({ main, month: 'Juin' })).queryByRole('heading', { name: 'Simulés' })).toBeNull();
+    expect(within(monthSection({ main, month: 'Juin' })).queryByRole('heading', { name: 'Lignes ajoutées' })).toBeNull();
   });
 
-  it('exclut une ligne simulée sur plusieurs mois de tous ses mois via le menu', async () => {
+  it('exclut une ligne ajoutée sur plusieurs mois de tous ses mois via le menu', async () => {
     const main = await mountOverview();
     await simulate({ section: openMonth({ main, month: 'Mai' }), kind: 'charge', label: 'Netflix', digits: ['1', '0'], scope: 'Tous les mois' });
     await waitFor(() => {
@@ -390,7 +390,7 @@ describe('vue d’ensemble', () => {
     expect(within(july).getByText('Tous les mois')).toBeTruthy();
   });
 
-  it('ne propose qu’un simple « Retirer » sur une ligne simulée d’un seul mois', async () => {
+  it('ne propose qu’un simple « Retirer » sur une ligne ajoutée d’un seul mois', async () => {
     const main = await mountOverview();
     await simulate({ section: openMonth({ main, month: 'Mai' }), kind: 'charge', label: 'Cadeau', digits: ['8', '0'], scope: 'Ce mois-ci' });
     await waitFor(() => {
