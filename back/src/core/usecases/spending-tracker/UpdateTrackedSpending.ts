@@ -10,7 +10,11 @@ export default class UpdateTrackedSpending {
     await this.trackedSpendingRepository.updateBySource(
       command.kind,
       command.sourceId,
-      { label: command.label, amount: command.amount }
+      {
+        label: command.label,
+        amount: command.amount,
+        ...(command.occurredAt ? { occurredAt: command.occurredAt } : {}),
+      }
     );
   }
 }

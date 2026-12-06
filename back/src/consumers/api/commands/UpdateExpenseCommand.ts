@@ -1,6 +1,7 @@
 import UpdateExpenseCommandInterface from "../../../core/commands/UpdateExpenseCommand.js";
 import Koi from "../validators/Koi.js";
 import UpdateExpenseCommandError from "../errors/UpdateExpenseCommandError.js";
+import ParisCalendar from "../../../core/models/spending-tracker/ParisCalendar.js";
 
 export default class UpdateExpenseCommand
   implements UpdateExpenseCommandInterface
@@ -11,6 +12,7 @@ export default class UpdateExpenseCommand
   expenseId: string;
   label: string;
   amount: number;
+  date?: string;
 
   constructor(props: {
     monthId: string;
@@ -19,6 +21,7 @@ export default class UpdateExpenseCommand
     expenseId: string;
     label: string;
     amount: number;
+    date?: string;
   }) {
     this.monthId = props.monthId;
     this.originalWeeklyId = props.originalWeeklyId;
@@ -26,6 +29,9 @@ export default class UpdateExpenseCommand
     this.expenseId = props.expenseId;
     this.label = props.label;
     this.amount = props.amount;
+    if (props.date !== undefined) {
+      this.date = props.date;
+    }
   }
 
   static toCommand(params: any, body: any): UpdateExpenseCommandInterface {
@@ -37,6 +43,12 @@ export default class UpdateExpenseCommand
       Koi.validate(body.newWeeklyId).uuid();
       Koi.validate(body.label).string();
       Koi.validate(body.amount).number();
+      if (
+        body.date !== undefined &&
+        !(typeof body.date === "string" && ParisCalendar.isCalendarDay(body.date))
+      ) {
+        throw new Error(`[${body.date}] is not a YYYY-MM-DD day`);
+      }
     } catch (e: any) {
       throw new UpdateExpenseCommandError(e.message);
     }
@@ -48,6 +60,7 @@ export default class UpdateExpenseCommand
       newWeeklyId: body.newWeeklyId,
       label: body.label,
       amount: body.amount,
+      date: body.date,
     });
   }
 }

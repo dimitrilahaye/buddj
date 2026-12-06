@@ -149,4 +149,34 @@ describe("Unit | Core | Models | Month | Account | WeeklyExpense", function () {
             expect(expense.label).to.be.equal('JODI');
         });
     });
+
+    describe("#moveToDay", function () {
+        it("should move the expense to the given Paris day keeping its time", function () {
+            // given 10:30 à Paris
+            const expense = new WeeklyExpense({
+                id: 'uuid',
+                label: 'JOW',
+                amount: 10,
+                date: new Date('2026-12-06T09:30:00.000Z'),
+            });
+
+            // when
+            expense.moveToDay('2026-12-01');
+
+            // then
+            expect(expense.date).to.deep.equal(new Date('2026-12-01T09:30:00.000Z'));
+        });
+
+        it("should keep the exact date when the day is unchanged", function () {
+            // given 00:30 à Paris le 6, soit le 5 en UTC
+            const date = new Date('2026-12-05T23:30:00.000Z');
+            const expense = new WeeklyExpense({id: 'uuid', label: 'JOW', amount: 10, date});
+
+            // when
+            expense.moveToDay('2026-12-06');
+
+            // then
+            expect(expense.date).to.equal(date);
+        });
+    });
 });

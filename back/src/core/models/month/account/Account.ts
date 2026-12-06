@@ -75,6 +75,19 @@ export default class Account {
     weekly.updateExpenseLabel(expenseId, label);
   }
 
+  moveExpenseToDayFromWeeklyBudget(
+    weeklyId: string,
+    expenseId: string,
+    day: string
+  ) {
+    const weekly = this.findWeeklyBudgetById(weeklyId);
+    weekly.moveExpenseToDay(expenseId, day);
+  }
+
+  findExpenseFromWeeklyBudget(weeklyId: string, expenseId: string) {
+    return this.findWeeklyBudgetById(weeklyId).findExpenseById(expenseId);
+  }
+
   checkExpense(weeklyId: string, expenseId: string) {
     const weekly = this.findWeeklyBudgetById(weeklyId);
     weekly.checkExpense(expenseId);

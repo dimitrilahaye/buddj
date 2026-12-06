@@ -28,6 +28,8 @@ export type ExpenseUpdatedEvent = {
   expenseId: string;
   label: string;
   amount: number;
+  /** Présent quand le jour de la dépense a été modifié */
+  occurredAt?: Date;
 };
 
 export type OutflowUpdatedEvent = {

@@ -55,6 +55,7 @@ function registerSubscriptions(
       sourceId: event.expenseId,
       label: event.label,
       amount: event.amount,
+      ...(event.occurredAt ? { occurredAt: event.occurredAt } : {}),
     })
   );
 

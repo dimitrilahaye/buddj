@@ -1,4 +1,5 @@
 import {WeeklyExpenseAmountError} from "../../../errors/WeeklyExpenseErrors.js";
+import ParisCalendar from "../../spending-tracker/ParisCalendar.js";
 
 export default class WeeklyExpense {
     id: string;
@@ -35,5 +36,13 @@ export default class WeeklyExpense {
 
     updateLabel(label: string) {
         this.label = label;
+    }
+
+    /** Déplace la dépense sur le jour donné (YYYY-MM-DD, heure de Paris) en gardant son heure. */
+    moveToDay(day: string) {
+        if (ParisCalendar.parisDayOf(this.date) === day) {
+            return;
+        }
+        this.date = ParisCalendar.atTimeOfDayOf(day, this.date);
     }
 }

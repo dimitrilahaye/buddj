@@ -5,4 +5,5 @@ export default interface UpdateTrackedSpendingCommand {
   sourceId: string;
   label: string;
   amount: number;
+  occurredAt?: Date;
 }
