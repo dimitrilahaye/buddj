@@ -6286,6 +6286,11 @@ buddj-screen-overview {
   color: var(--navy-soft);
 }
 
+.overview-amount-badge {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
 .overview-month-actions {
   display: flex;
   flex-wrap: wrap;
