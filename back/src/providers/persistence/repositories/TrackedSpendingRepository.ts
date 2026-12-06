@@ -26,11 +26,15 @@ export default class TypeormTrackedSpendingRepository
   async updateBySource(
     kind: TrackedSpendingKind,
     sourceId: string,
-    changes: { label: string; amount: number }
+    changes: { label: string; amount: number; occurredAt?: Date }
   ): Promise<void> {
     await TrackedSpendingDao.update(
       { kind, sourceId },
-      { label: changes.label, amount: changes.amount }
+      {
+        label: changes.label,
+        amount: changes.amount,
+        ...(changes.occurredAt ? { occurredAt: changes.occurredAt } : {}),
+      }
     );
   }
 

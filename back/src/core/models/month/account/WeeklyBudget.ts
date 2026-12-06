@@ -71,6 +71,11 @@ export default class WeeklyBudget {
     expense.updateLabel(label);
   }
 
+  moveExpenseToDay(expenseId: string, day: string) {
+    const expense = this.findExpenseById(expenseId);
+    expense.moveToDay(day);
+  }
+
   updateName(name: string) {
     if (name.length === 0) {
       throw new AccountBudgetNameCantBeEmptyError();

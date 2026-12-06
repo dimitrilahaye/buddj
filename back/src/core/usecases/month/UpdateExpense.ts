@@ -26,11 +26,26 @@ export default class UpdateExpense {
       command.expenseId,
       command.label
     );
+    if (command.date !== undefined) {
+      month.moveExpenseToDayFromWeeklyBudget(
+        command.originalWeeklyId,
+        command.expenseId,
+        command.date
+      );
+    }
     month.updateExpenseWeeklyBudget(
       command.originalWeeklyId,
       command.newWeeklyId,
       command.expenseId
     );
+
+    const occurredAt =
+      command.date !== undefined
+        ? month.findExpenseFromWeeklyBudget(
+            command.newWeeklyId,
+            command.expenseId
+          ).date
+        : undefined;
 
     const savedMonth = await this.monthRepository.save(month);
 
@@ -38,6 +53,7 @@ export default class UpdateExpense {
       expenseId: command.expenseId,
       label: command.label,
       amount: command.amount,
+      ...(occurredAt ? { occurredAt } : {}),
     });
 
     return savedMonth;

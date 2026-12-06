@@ -1,5 +1,6 @@
 import expect from "../../../test-helpers.js";
 import UpdateExpenseCommand from "../../../../consumers/api/commands/UpdateExpenseCommand.js";
+import UpdateExpenseCommandError from "../../../../consumers/api/errors/UpdateExpenseCommandError.js";
 
 describe("Unit | Consumers | Commands | UpdateExpenseCommand", function () {
     const params = {
@@ -19,5 +20,18 @@ describe("Unit | Consumers | Commands | UpdateExpenseCommand", function () {
 
         // then
         expect(command).instanceof(UpdateExpenseCommand);
+    });
+
+    it("should carry the given day", async function () {
+        // when
+        const command = UpdateExpenseCommand.toCommand(params, {...body, date: "2026-12-01"});
+
+        // then
+        expect(command.date).to.equal("2026-12-01");
+    });
+
+    it("should reject a date that is not a calendar day", async function () {
+        // when / then
+        expect(() => UpdateExpenseCommand.toCommand(params, {...body, date: "01/12/2026"})).to.throw(UpdateExpenseCommandError);
     });
 });
