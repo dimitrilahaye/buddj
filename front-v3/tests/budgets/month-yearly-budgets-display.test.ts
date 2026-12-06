@@ -72,7 +72,7 @@ describe('budgets annuels du mois', () => {
     expect(yearlyNames).toEqual(['Cadeaux de Noël']);
   });
 
-  it('les distingue visuellement des autres budgets', async () => {
+  it('les distingue par un contour sur chaque budget annuel, sans encadrer le groupe', async () => {
     shellDocument();
     const month = mapApiMonthPayloadToView(monthWithYearlyBudgets());
     bootstrap({
@@ -84,10 +84,10 @@ describe('budgets annuels du mois', () => {
       expect(screen.getByRole('heading', { name: 'Budgets annuels', level: 2 })).toBeTruthy();
     });
 
-    const groupOf = (title: string) =>
-      screen.getByRole('heading', { name: title, level: 2 }).closest('.budget-group');
-    expect(groupOf('Budgets annuels')?.classList.contains('budget-group--annual')).toBe(true);
-    expect(groupOf('Budgets des mois précédents')?.classList.contains('budget-group--annual')).toBe(false);
-    expect(groupOf('Budgets de Mars 2026')?.classList.contains('budget-group--annual')).toBe(false);
+    const yearlyCards = Array.from(document.querySelectorAll('buddj-budget-card.budget-card--yearly')).map((el) =>
+      el.getAttribute('name'),
+    );
+    expect(yearlyCards).toEqual(['Cadeaux de Noël']);
+    expect(document.querySelector('.budget-group--annual')).toBeNull();
   });
 });

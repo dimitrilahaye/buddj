@@ -76,7 +76,7 @@ describe('charges annuelles du mois', () => {
     expect(yearlyLabels).toEqual(['Taxe foncière']);
   });
 
-  it('les distingue visuellement des autres charges', async () => {
+  it('les distingue par un contour sur chaque charge annuelle, sans encadrer le groupe', async () => {
     shellDocument();
     const month = mapApiMonthPayloadToView(monthWithYearlyOutflows());
     bootstrap({
@@ -86,11 +86,11 @@ describe('charges annuelles du mois', () => {
 
     await openOutflowsScreen(month.id);
 
-    const groupOf = (title: string) =>
-      screen.getByRole('heading', { name: title, level: 2 }).closest('.charge-group');
-    expect(groupOf('Charges annuelles')?.classList.contains('charge-group--annual')).toBe(true);
-    expect(groupOf('Charges des mois précédents')?.classList.contains('charge-group--annual')).toBe(false);
-    expect(groupOf('Charges de Mars 2026')?.classList.contains('charge-group--annual')).toBe(false);
+    const yearlyItems = Array.from(document.querySelectorAll('buddj-charge-item.charge-item--yearly')).map((el) =>
+      el.getAttribute('label'),
+    );
+    expect(yearlyItems).toEqual(['Taxe foncière']);
+    expect(document.querySelector('.charge-group--annual')).toBeNull();
   });
 
   it('garde le bouton d’ajout de charge quand le mois n’a que des charges annuelles', async () => {

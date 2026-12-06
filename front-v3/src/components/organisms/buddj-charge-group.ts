@@ -29,6 +29,7 @@ export class BuddjChargeGroup extends HTMLElement {
     let groupClass = 'charge-group';
     if (previous) groupClass += ' charge-group--previous';
     if (annual) groupClass += ' charge-group--annual';
+    if (this.hasAttribute('yearly')) groupClass += ' charge-group--yearly';
     if (addAlignRight) groupClass += ' charge-group--add-right';
     const children = Array.from(this.childNodes);
     const div = document.createElement('div');
