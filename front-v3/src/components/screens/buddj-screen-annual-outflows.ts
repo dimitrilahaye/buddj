@@ -1,5 +1,6 @@
 /**
  * Écran Sorties annuelles : YearlyOutflowsStore + GET/POST/DELETE /yearly-outflows.
+ * Un mois à la fois, choisi dans la grille des mois (le mois en cours à l’ouverture).
  */
 import type { YearlyOutflowsStore } from '../../application/yearly-outflows/yearly-outflows-store.js';
 import type { YearlyOutflowsView } from '../../application/yearly-outflows/yearly-outflows-view.js';
@@ -19,6 +20,7 @@ import {
 } from '../../shared/projected-simulation.js';
 import { getToast } from '../atoms/buddj-toast.js';
 import { splitLeadingEmoji } from '../../shared/emoji-label.js';
+import { currentMonthIndex, monthGridHtml, setMonthPanelAttrs, showMonth } from '../../shared/month-grid.js';
 
 /** Libellés des mois (FR) — réutilisés par les tests pour les requêtes par rôle / nom accessible. */
 export const ANNUAL_OUTFLOWS_MONTH_LABELS_FR = [
@@ -27,6 +29,7 @@ export const ANNUAL_OUTFLOWS_MONTH_LABELS_FR = [
 ] as const;
 
 const DEFAULT_ANNUAL_ICON = '💰';
+const MONTH_GRID_ID = 'annual-outflows';
 
 export class BuddjScreenAnnualOutflows extends HTMLElement {
   static readonly tagName = 'buddj-screen-annual-outflows';
@@ -35,6 +38,8 @@ export class BuddjScreenAnnualOutflows extends HTMLElement {
   private _simulationIncluded = new Map<string, boolean>();
   private _projectedSimulationSession = false;
   private _simulationListenersAttached = false;
+  /** Mois affiché (0 = janvier), conservé entre les re-renders. */
+  private _selectedMonth = currentMonthIndex();
 
   init({ yearlyOutflowsStore }: { yearlyOutflowsStore: YearlyOutflowsStore }): void {
     this._store = yearlyOutflowsStore;
@@ -135,7 +140,6 @@ export class BuddjScreenAnnualOutflows extends HTMLElement {
             <h1 class="new-month-title">Sorties annuelles</h1>
             <div class="annual-outflows-header-actions">
               <buddj-icon-search class="annual-outflows-search" title="Rechercher" aria-label="Rechercher dans les sorties annuelles"></buddj-icon-search>
-              <buddj-toggle-all target-selector="details.annual-outflows-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
             </div>
           </div>
         </header>
@@ -146,10 +150,14 @@ export class BuddjScreenAnnualOutflows extends HTMLElement {
             <button type="button" class="btn projected-simulation-end" data-end-projected-simulation hidden aria-label="Terminer la simulation" title="Terminer la simulation">${PROJECTED_SIMULATION_RESET_ICON_SVG}</button>
           </div>
         </div>
+        <div class="month-grid-wrap">
+          <p class="month-grid-label" aria-hidden="true">Mois de l’année</p>
+          <div class="month-grid" role="tablist" aria-label="Mois de l’année" data-annual-month-grid></div>
+        </div>
       </div>
       <p class="annual-outflows-loading" hidden>Chargement…</p>
       <p class="annual-outflows-error" role="alert" hidden></p>
-      <section class="annual-outflows-sections" aria-label="Mois de l’année"></section>
+      <div class="annual-outflows-sections"></div>
     `;
     this.appendChild(main);
     this.attachListeners();
@@ -270,6 +278,11 @@ export class BuddjScreenAnnualOutflows extends HTMLElement {
         drawer?.open();
         return;
       }
+      const monthTab = target.closest<HTMLElement>('[data-month-grid-index]');
+      if (monthTab) {
+        this._selectedMonth = Number(monthTab.dataset.monthGridIndex);
+        showMonth({ root: this, monthIndex: this._selectedMonth });
+      }
     });
 
     this.addEventListener('buddj-charge-delete-confirmed', (e) => {
@@ -318,6 +331,18 @@ export class BuddjScreenAnnualOutflows extends HTMLElement {
     this._syncSimulationKeysFromView({ view });
     this._updateProjectedSimulationUi();
 
+    const grid = main.querySelector('[data-annual-month-grid]');
+    if (grid) {
+      grid.innerHTML = monthGridHtml({
+        idPrefix: MONTH_GRID_ID,
+        selectedMonth: this._selectedMonth,
+        cells: view.months.map((m, monthIndex) => ({
+          monthIndex,
+          filled: m.outflows.length > 0 || m.budgets.length > 0,
+        })),
+      });
+    }
+
     if (!sectionsEl) return;
     if (isLoading && view.months.every((m) => m.outflows.length === 0 && m.budgets.length === 0)) {
       sectionsEl.innerHTML = '';
@@ -327,15 +352,6 @@ export class BuddjScreenAnnualOutflows extends HTMLElement {
       sectionsEl.innerHTML = '';
       return;
     }
-
-    const openApiMonths = new Set<number>();
-    main.querySelectorAll('details.annual-outflows-month').forEach((node) => {
-      const el = node as HTMLDetailsElement;
-      if (el.open) {
-        const m = el.dataset.apiMonth;
-        if (m) openApiMonths.add(parseInt(m, 10));
-      }
-    });
 
     sectionsEl.innerHTML = '';
     for (let i = 0; i < 12; i++) {
@@ -347,22 +363,20 @@ export class BuddjScreenAnnualOutflows extends HTMLElement {
       const chargesRecap = `${data.outflows.length} charge${data.outflows.length !== 1 ? 's' : ''} — ${formatEuros(chargesTotal)}`;
       const budgetsRecap = `${data.budgets.length} budget${data.budgets.length !== 1 ? 's' : ''} — ${formatEuros(budgetsTotal)}`;
 
-      const details = document.createElement('details');
+      const details = document.createElement('section');
       details.className = 'annual-outflows-month';
       details.dataset.monthIndex = String(i);
       details.dataset.apiMonth = String(apiMonth);
+      setMonthPanelAttrs(details, { idPrefix: MONTH_GRID_ID, monthIndex: i, selectedMonth: this._selectedMonth });
       details.innerHTML = `
-        <summary class="annual-outflows-month-summary">
-          <span class="annual-outflows-month-toggle" aria-hidden="true">▼</span>
-          <div class="annual-outflows-month-summary-inner">
-            <div class="annual-outflows-month-summary-row annual-outflows-month-summary-row--title">${escapeHtml(monthName)}</div>
-            <div class="annual-outflows-month-summary-row annual-outflows-month-summary-row--recap">
-              <span class="annual-outflows-recap-charges" role="status" aria-label="${escapeAttr(`Récapitulatif des charges pour ${monthName}`)}">${escapeHtml(chargesRecap)}</span>
-              <span class="annual-outflows-recap-sep" aria-hidden="true"></span>
-              <span class="annual-outflows-recap-budgets" role="status" aria-label="${escapeAttr(`Récapitulatif des budgets pour ${monthName}`)}">${escapeHtml(budgetsRecap)}</span>
-            </div>
+        <header class="annual-outflows-month-header">
+          <h2 class="annual-outflows-month-summary-row annual-outflows-month-summary-row--title">${escapeHtml(monthName)}</h2>
+          <div class="annual-outflows-month-summary-row annual-outflows-month-summary-row--recap">
+            <span class="annual-outflows-recap-charges" role="status" aria-label="${escapeAttr(`Récapitulatif des charges pour ${monthName}`)}">${escapeHtml(chargesRecap)}</span>
+            <span class="annual-outflows-recap-sep" aria-hidden="true"></span>
+            <span class="annual-outflows-recap-budgets" role="status" aria-label="${escapeAttr(`Récapitulatif des budgets pour ${monthName}`)}">${escapeHtml(budgetsRecap)}</span>
           </div>
-        </summary>
+        </header>
         <div class="annual-outflows-month-content">
           <div class="annual-outflows-month-charges" data-month-charges="${i}"></div>
           <div class="annual-outflows-month-budgets" data-month-budgets="${i}"></div>
@@ -419,9 +433,6 @@ export class BuddjScreenAnnualOutflows extends HTMLElement {
       }
       budgetsContainer.appendChild(budgetGroup);
 
-      if (openApiMonths.has(apiMonth)) {
-        details.open = true;
-      }
       sectionsEl.appendChild(details);
     }
   }

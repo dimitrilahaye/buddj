@@ -6024,60 +6024,28 @@ buddj-screen-annual-outflows {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Bloc mois repliable (details/summary) */
+/* Mois affiché, choisi dans la grille des mois */
 .annual-outflows-month {
-  margin-bottom: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.02);
   overflow: hidden;
 }
 
-.annual-outflows-month:last-child {
-  margin-bottom: 0;
-}
-
-.annual-outflows-month summary.annual-outflows-month-summary {
-  list-style: none;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.65rem 1rem;
-  cursor: pointer;
-  user-select: none;
-  font-family: var(--font-head);
-  transition: background 0.15s ease;
-}
-
-.annual-outflows-month summary.annual-outflows-month-summary::-webkit-details-marker {
+.annual-outflows-month[hidden] {
   display: none;
 }
 
-.annual-outflows-month summary.annual-outflows-month-summary:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.annual-outflows-month .annual-outflows-month-toggle {
-  flex-shrink: 0;
-  font-size: 0.65rem;
-  color: var(--navy-soft);
-  transition: transform 0.2s ease;
-  margin-top: 0.35rem;
-}
-
-.annual-outflows-month[open] .annual-outflows-month-toggle {
-  transform: rotate(-180deg);
-}
-
-.annual-outflows-month-summary-inner {
-  flex: 1;
-  min-width: 0;
+.annual-outflows-month-header {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  padding: 0.65rem 1rem;
+  font-family: var(--font-head);
 }
 
 .annual-outflows-month-summary-row--title {
+  margin: 0;
   font-weight: 600;
   font-size: 0.9rem;
   color: var(--navy);
@@ -6128,6 +6096,79 @@ buddj-screen-annual-outflows {
 
 .annual-outflows-month-budgets .budget-group {
   margin-top: 0;
+}
+
+/* Grille des mois (6 × 2) : sorties annuelles et simulations */
+.month-grid-wrap {
+  padding: 0.6rem 1.25rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg);
+}
+
+.month-grid-label {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy-soft);
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.month-grid__month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: 0;
+  min-height: 2.1rem;
+  padding: 0.3rem 0.1rem;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-card);
+  color: var(--navy-soft);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.month-grid__month:hover {
+  background: var(--bg-card-hover);
+}
+
+.month-grid__month--filled {
+  color: var(--navy);
+  border-color: rgba(126, 184, 218, 0.45);
+}
+
+.month-grid__name {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.month-grid__detail {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.month-grid__month.month-grid__month--selected {
+  background: linear-gradient(135deg, var(--coral), #c96a52);
+  border-color: transparent;
+  color: var(--white);
+  box-shadow: 0 2px 12px var(--coral-glow);
+}
+
+.month-grid__month--selected .month-grid__detail {
+  color: var(--white);
 }
 
 /* ========== Vue d'ensemble ========== */
