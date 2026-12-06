@@ -34,6 +34,9 @@ import { createArchiveMonth } from './application/month/archive-month.js';
 import { createCreateMonth } from './application/month/create-month.js';
 import type { MonthService } from './application/month/month-service.js';
 import { createLoadTemplates } from './application/template/load-templates.js';
+import { createCreateTemplate } from './application/template/create-template.js';
+import { createDuplicateTemplate } from './application/template/duplicate-template.js';
+import { createDeleteTemplate } from './application/template/delete-template.js';
 import { createUpdateTemplate } from './application/template/update-template.js';
 import { createAddTemplateOutflow } from './application/template/add-template-outflow.js';
 import { createDeleteTemplateOutflow } from './application/template/delete-template-outflow.js';
@@ -232,6 +235,9 @@ export function bootstrap(options: BootstrapOptions): void {
   const updateTemplateBudget = createUpdateTemplateBudget({ templateService });
   const templatesStore = new TemplatesStore({
     loadTemplates,
+    createTemplate: createCreateTemplate({ templateService }),
+    duplicateTemplate: createDuplicateTemplate({ templateService }),
+    deleteTemplate: createDeleteTemplate({ templateService }),
     updateTemplate,
     addTemplateOutflow,
     deleteTemplateOutflow,

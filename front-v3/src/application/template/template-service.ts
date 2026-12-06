@@ -36,6 +36,10 @@ export type UpdateTemplateBudgetInput = {
 export interface TemplateService {
   getDefaultForNewMonth(): Promise<DefaultNewMonthBundle>;
   getAllTemplates(): Promise<TemplateView[]>;
+  createTemplate(): Promise<TemplateView>;
+  duplicateTemplate(input: { templateId: string }): Promise<TemplateView>;
+  /** Renvoie les templates restants. */
+  deleteTemplate(input: { templateId: string }): Promise<TemplateView[]>;
   updateTemplate(input: UpdateTemplateInput): Promise<TemplateView>;
   addTemplateOutflow(input: AddTemplateOutflowInput): Promise<TemplateView>;
   deleteTemplateOutflow(input: { templateId: string; outflowId: string }): Promise<TemplateView>;
