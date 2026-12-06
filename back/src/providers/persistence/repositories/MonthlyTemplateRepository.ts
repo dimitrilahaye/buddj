@@ -2,6 +2,8 @@ import MonthlyTemplate from "../../../core/models/monthly-template/MonthlyTempla
 import MonthlyTemplateRepository from "../../../core/ports/repositories/MonthlyTemplateRepository.js";
 import { Not } from "typeorm";
 import { MonthlyTemplateDao } from "../entities/MonthlyTemplate.js";
+import { MonthlyOutflowTemplateDao } from "../entities/MonthlyOutflowTemplate.js";
+import { MonthlyBudgetTemplateDao } from "../entities/MonthlyBudgetTemplate.js";
 
 export default class TypeOrmMonthlyTemplateRepository
   implements MonthlyTemplateRepository
@@ -68,7 +70,21 @@ export default class TypeOrmMonthlyTemplateRepository
   }
 
   async create(template: MonthlyTemplate): Promise<MonthlyTemplate> {
-    await MonthlyTemplateDao.save(MonthlyTemplateDao.fromDomain(template));
+    await MonthlyTemplateDao.getRepository().manager.transaction(
+      async (manager) => {
+        await manager.save(MonthlyTemplateDao.fromDomain(template));
+        await manager.save(
+          template.outflows.map((outflow) =>
+            MonthlyOutflowTemplateDao.fromDomain(template.id, outflow)
+          )
+        );
+        await manager.save(
+          template.budgets.map((budget) =>
+            MonthlyBudgetTemplateDao.fromDomain(template.id, budget)
+          )
+        );
+      }
+    );
     return template;
   }
 }

@@ -284,6 +284,12 @@ function buildApi(
     })
   );
   api.use(
+    routes.monthlyTemplate.duplicateMonthlyTemplate(router, {
+      usecase: dependencies.duplicateMonthlyTemplateUsecase,
+      deserializer: dependencies.duplicateMonthlyTemplateDeserializer,
+    })
+  );
+  api.use(
     routes.monthlyTemplate.deleteMonthlyTemplate(router, {
       usecase: dependencies.deleteMonthlyTemplateUsecase,
       deserializer: dependencies.deleteMonthlyTemplateDeserializer,

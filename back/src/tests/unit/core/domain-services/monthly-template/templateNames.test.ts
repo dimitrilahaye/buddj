@@ -2,6 +2,7 @@ import expect from "../../../../test-helpers.js";
 import {
   isSameTemplateName,
   nextAvailableTemplateName,
+  copyTemplateName,
 } from "../../../../../core/domain-services/monthly-template/templateNames.js";
 
 describe("Unit | Core | Domain services | templateNames", function () {
@@ -29,6 +30,18 @@ describe("Unit | Core | Domain services | templateNames", function () {
           "Nouveau template 2",
         ])
       ).to.equal("Nouveau template 3");
+    });
+  });
+
+  describe("#copyTemplateName", () => {
+    it("should suffix the name with (copie)", () => {
+      expect(copyTemplateName("Hiver", ["Hiver"])).to.equal("Hiver (copie)");
+    });
+
+    it("should number the copy when a copy already exists", () => {
+      expect(
+        copyTemplateName("Hiver", ["Hiver", "hiver (copie)", "Hiver (copie 2)"])
+      ).to.equal("Hiver (copie 3)");
     });
   });
 });
