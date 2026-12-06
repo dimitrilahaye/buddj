@@ -86,4 +86,28 @@ export default class MonthlyTemplate {
   addBudget(budget: MonthlyBudgetTemplate) {
     this.budgets.push(budget);
   }
+
+  duplicate(props: { name: string; newId: () => string }): MonthlyTemplate {
+    return new MonthlyTemplate({
+      id: props.newId(),
+      name: props.name,
+      isDefault: false,
+      outflows: this.outflows.map(
+        (outflow) =>
+          new MonthlyOutflowTemplate({
+            id: props.newId(),
+            label: outflow.label,
+            amount: outflow.amount,
+          })
+      ),
+      budgets: this.budgets.map(
+        (budget) =>
+          new MonthlyBudgetTemplate({
+            id: props.newId(),
+            name: budget.name,
+            initialBalance: budget.initialBalance,
+          })
+      ),
+    });
+  }
 }

@@ -21,3 +21,20 @@ export function nextAvailableTemplateName(
   }
   return `${baseName} ${index}`;
 }
+
+export function copyTemplateName(
+  sourceName: string,
+  takenNames: string[]
+): string {
+  const isTaken = (candidate: string) =>
+    takenNames.some((name) => isSameTemplateName(name, candidate));
+  const firstCopy = `${sourceName.trim()} (copie)`;
+  if (!isTaken(firstCopy)) {
+    return firstCopy;
+  }
+  let index = 2;
+  while (isTaken(`${sourceName.trim()} (copie ${index})`)) {
+    index += 1;
+  }
+  return `${sourceName.trim()} (copie ${index})`;
+}
