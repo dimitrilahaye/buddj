@@ -120,6 +120,28 @@ describe("Unit | IoC | Subscriptions", function () {
     });
   });
 
+  it("should move the tracked spending of an expense moved to another day", async function () {
+    const { handlers, updateTrackedSpendingUsecase } = setup();
+    const occurredAt = new Date("2026-12-01T09:30:00.000Z");
+
+    await handlers.get("expenseUpdated")!({
+      expenseId: "expense-id",
+      label: "Courses bio",
+      amount: 50,
+      occurredAt,
+    });
+
+    expect(
+      updateTrackedSpendingUsecase.execute
+    ).to.have.been.calledOnceWithExactly({
+      kind: "expense",
+      sourceId: "expense-id",
+      label: "Courses bio",
+      amount: 50,
+      occurredAt,
+    });
+  });
+
   it("should update the tracked spending of an updated outflow", async function () {
     const { handlers, updateTrackedSpendingUsecase } = setup();
 

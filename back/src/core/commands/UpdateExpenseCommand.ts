@@ -5,4 +5,6 @@ export default interface UpdateExpenseCommand {
   expenseId: string;
   label: string;
   amount: number;
+  /** Jour calendaire "YYYY-MM-DD" ; inchangé si absent */
+  date?: string;
 }

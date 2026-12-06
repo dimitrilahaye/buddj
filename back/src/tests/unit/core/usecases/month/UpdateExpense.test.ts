@@ -66,6 +66,49 @@ describe("Unit | Core | Usecases | UpdateExpense", function () {
       { expenseId: command.expenseId, label: command.label, amount: command.amount }
     );
   });
+  it("should move the expense to the given day and publish its new date", async function () {
+    // given
+    const command: UpdateExpenseCommand = {
+      monthId: "uuid",
+      originalWeeklyId: "original-weekly-id",
+      newWeeklyId: "new-weekly-id",
+      expenseId: "expense-id",
+      label: "JOW",
+      amount: 10,
+      date: "2026-12-01",
+    };
+    const movedDate = new Date("2026-12-01T09:30:00.000Z");
+    const foundMonth = {
+      updateExpenseAmountFromWeeklyBudget: sinon.stub(),
+      updateExpenseLabelFromWeeklyBudget: sinon.stub(),
+      moveExpenseToDayFromWeeklyBudget: sinon.stub(),
+      updateExpenseWeeklyBudget: sinon.stub(),
+      findExpenseFromWeeklyBudget: sinon.stub(),
+    };
+    foundMonth.findExpenseFromWeeklyBudget
+      .withArgs("new-weekly-id", "expense-id")
+      .returns({ date: movedDate });
+    monthRepositoryStub.getById.withArgs(command.monthId).resolves(foundMonth);
+    monthRepositoryStub.save.withArgs(foundMonth).resolves(Symbol("persistedMonth"));
+
+    const usecase = new UpdateExpense(monthRepositoryStub, eventPublisherStub);
+
+    // when
+    await usecase.execute(command);
+
+    // then
+    expect(
+      foundMonth.moveExpenseToDayFromWeeklyBudget
+    ).to.have.been.calledOnceWithExactly("original-weekly-id", "expense-id", "2026-12-01");
+    expect(foundMonth.moveExpenseToDayFromWeeklyBudget).to.have.been.calledBefore(
+      foundMonth.updateExpenseWeeklyBudget
+    );
+    expect(eventPublisherStub.publish).to.have.been.calledOnceWithExactly(
+      "expenseUpdated",
+      { expenseId: "expense-id", label: "JOW", amount: 10, occurredAt: movedDate }
+    );
+  });
+
   it("should throw an error if month does not exist", async function () {
     // given
     const command: UpdateExpenseCommand = {

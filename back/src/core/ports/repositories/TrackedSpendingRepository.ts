@@ -11,7 +11,7 @@ export default interface TrackedSpendingRepository {
   updateBySource(
     kind: TrackedSpendingKind,
     sourceId: string,
-    changes: { label: string; amount: number }
+    changes: { label: string; amount: number; occurredAt?: Date }
   ): Promise<void>;
 
   /** Entrées dont `occurredAt` est dans [from, to[ */

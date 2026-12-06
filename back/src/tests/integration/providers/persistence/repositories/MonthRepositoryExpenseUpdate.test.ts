@@ -48,5 +48,30 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
         weekly.currentBalance
       );
     });
+
+    it("should persist the expense moved to another day", async () => {
+      // given
+      const month = (await insertUnarchivedMonth()).toDomain();
+      const repository = new MonthRepository();
+      const weeklyId = month.account.weeklyBudgets[0].id;
+      const expense = new WeeklyExpenseFactory(idProvider).create({
+        amount: 10,
+        label: "JOW",
+      });
+      expense.date = new Date("2026-12-06T09:30:00.000Z");
+      month.addExpenseToWeeklyBudget(weeklyId, expense);
+      await repository.addExpenseToWeeklyBudget(month, weeklyId, expense);
+
+      month.moveExpenseToDayFromWeeklyBudget(weeklyId, expense.id, "2026-12-01");
+
+      // when
+      await repository.save(month);
+
+      // then
+      const persisted = await WeeklyExpenseDao.findOneByOrFail({
+        id: expense.id,
+      });
+      expect(persisted.date).to.deep.equal(new Date("2026-12-01T09:30:00.000Z"));
+    });
   });
 });

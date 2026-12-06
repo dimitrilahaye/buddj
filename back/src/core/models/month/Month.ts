@@ -94,6 +94,18 @@ export default class Month {
     this.account.updateExpenseLabelFromWeeklyBudget(weeklyId, expenseId, label);
   }
 
+  moveExpenseToDayFromWeeklyBudget(
+    weeklyId: string,
+    expenseId: string,
+    day: string
+  ) {
+    this.account.moveExpenseToDayFromWeeklyBudget(weeklyId, expenseId, day);
+  }
+
+  findExpenseFromWeeklyBudget(weeklyId: string, expenseId: string) {
+    return this.account.findExpenseFromWeeklyBudget(weeklyId, expenseId);
+  }
+
   checkExpense(weeklyId: string, expenseId: string) {
     this.account.checkExpense(weeklyId, expenseId);
   }

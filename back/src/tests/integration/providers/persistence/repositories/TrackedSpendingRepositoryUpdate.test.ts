@@ -57,6 +57,35 @@ describe("Integration | Providers | Persistence | Repositories | TrackedSpending
       expect(untouched).to.deep.equal(other);
     });
 
+    it("should move the entry when a new date is given", async () => {
+      // given
+      const repository = new TypeormTrackedSpendingRepository();
+      const sourceId = idProvider.get();
+      const tracked = new TrackedSpending({
+        id: idProvider.get(),
+        kind: "expense",
+        sourceId,
+        label: "Courses",
+        amount: 10,
+        occurredAt: new Date("2026-12-06T09:30:00.000Z"),
+      });
+      await repository.save(tracked);
+      const occurredAt = new Date("2026-12-01T09:30:00.000Z");
+
+      // when
+      await repository.updateBySource("expense", sourceId, {
+        label: "Courses",
+        amount: 10,
+        occurredAt,
+      });
+
+      // then
+      const persisted = (
+        await TrackedSpendingDao.findOneByOrFail({ id: tracked.id })
+      ).toDomain();
+      expect(persisted.occurredAt).to.deep.equal(occurredAt);
+    });
+
     it("should do nothing when the source is not tracked", async () => {
       const repository = new TypeormTrackedSpendingRepository();
 
