@@ -6139,9 +6139,45 @@ buddj-screen-overview {
   border-color: var(--mint);
 }
 
-.annual-outflows-sticky-wrap .overview-salary-row {
-  position: static;
-  border-bottom: none;
+/* Seuls le titre et la frise restent en haut : nom, salaire, bilan et sauvegarde défilent avec les mois. */
+.overview-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.overview-scroll .overview-sections {
+  flex: none;
+  min-height: auto;
+  overflow: visible;
+  padding-bottom: 0;
+}
+
+.overview-summary {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.overview-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.overview-summary-row[hidden] {
+  display: none;
+}
+
+.overview-summary .new-month-projected-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--navy-soft);
+}
+
+.overview-summary .overview-salary-row {
   padding-bottom: 0.25rem;
 }
 
@@ -6160,16 +6196,6 @@ buddj-screen-overview {
 
 .overview-balance--negative {
   color: var(--coral);
-}
-
-.overview-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.overview-strip[hidden] {
-  display: none;
 }
 
 .overview-strip {
@@ -6309,8 +6335,11 @@ buddj-screen-overview {
 .overview-save-row {
   display: flex;
   justify-content: center;
-  padding: 0.5rem 1.25rem;
-  background: var(--bg);
+  padding: 0.25rem 1.25rem 0.75rem;
+}
+
+.overview-save-row--bottom {
+  padding: 0.5rem 1.25rem 2rem;
 }
 
 .overview-save-btn {

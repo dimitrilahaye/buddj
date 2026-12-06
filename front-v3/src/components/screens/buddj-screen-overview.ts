@@ -307,39 +307,43 @@ export class BuddjScreenOverview extends HTMLElement {
           <a href="/overview" class="overview-back-link">← Toutes les simulations</a>
           <div class="annual-outflows-header-row overview-header-row">
             <h1 class="new-month-title">Vue d'ensemble</h1>
-            <div class="overview-header-actions">
-              <button type="button" class="btn btn--toggle-all" data-overview-strip-toggle aria-expanded="false" aria-controls="overview-strip" aria-label="Afficher les soldes par mois" title="Afficher les soldes par mois">Soldes</button>
-              <buddj-toggle-all target-selector="details.overview-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
-            </div>
+            <buddj-toggle-all target-selector="details.overview-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
           </div>
         </header>
-        <label class="new-month-projected-sticky overview-name-row" data-overview-name-row hidden>
-          <span class="new-month-projected-label">Nom</span>
-          <input type="text" class="charge-add-drawer-input overview-name-input" data-overview-name aria-label="Nom de la simulation" autocomplete="off">
-        </label>
-        <div class="new-month-projected-sticky overview-salary-row">
-          <span class="new-month-projected-label">Salaire</span>
-          <button type="button" class="overview-salary-btn" data-overview-salary aria-label="Salaire (ouvrir la calculatrice)"></button>
-        </div>
-        <div class="new-month-projected-sticky overview-annual-row" data-overview-annual-sticky>
-          <span class="new-month-projected-label">Bilan annuel</span>
-          <div class="new-month-projected-sticky-end">
-            <span role="status" aria-label="Bilan annuel" data-overview-annual-balance></span>
-            <button type="button" class="btn projected-simulation-end" data-end-projected-simulation hidden aria-label="Annuler les modifications" title="Annuler les modifications">${PROJECTED_SIMULATION_RESET_ICON_SVG}</button>
+        <nav class="overview-strip" aria-label="Soldes par mois"></nav>
+      </div>
+      <div class="overview-scroll">
+        <div class="overview-summary">
+          <label class="overview-summary-row overview-name-row" data-overview-name-row hidden>
+            <span class="new-month-projected-label">Nom</span>
+            <input type="text" class="charge-add-drawer-input overview-name-input" data-overview-name aria-label="Nom de la simulation" autocomplete="off">
+          </label>
+          <div class="overview-summary-row overview-salary-row">
+            <span class="new-month-projected-label">Salaire</span>
+            <button type="button" class="overview-salary-btn" data-overview-salary aria-label="Salaire (ouvrir la calculatrice)"></button>
+          </div>
+          <div class="overview-summary-row overview-annual-row" data-overview-annual-sticky>
+            <span class="new-month-projected-label">Bilan annuel</span>
+            <div class="new-month-projected-sticky-end">
+              <span role="status" aria-label="Bilan annuel" data-overview-annual-balance></span>
+              <button type="button" class="btn projected-simulation-end" data-end-projected-simulation hidden aria-label="Annuler les modifications" title="Annuler les modifications">${PROJECTED_SIMULATION_RESET_ICON_SVG}</button>
+            </div>
+          </div>
+          <div class="overview-save-row">
+            <button type="button" class="btn overview-save-btn" data-overview-save hidden></button>
           </div>
         </div>
-        <div class="overview-save-row">
+        <p class="annual-outflows-loading overview-loading" hidden>Chargement…</p>
+        <p class="annual-outflows-error overview-error" role="alert" hidden></p>
+        <div class="overview-no-default" hidden>
+          <p class="overview-no-default-message">Aucun template par défaut : seules les sorties annuelles sont comptées.</p>
+          <a href="/templates" class="months-empty-placeholder__cta">Définir un template par défaut</a>
+        </div>
+        <section class="annual-outflows-sections overview-sections" aria-label="Mois de l’année"></section>
+        <div class="overview-save-row overview-save-row--bottom">
           <button type="button" class="btn overview-save-btn" data-overview-save hidden></button>
         </div>
-        <nav class="overview-strip" id="overview-strip" aria-label="Soldes par mois" hidden></nav>
       </div>
-      <p class="annual-outflows-loading overview-loading" hidden>Chargement…</p>
-      <p class="annual-outflows-error overview-error" role="alert" hidden></p>
-      <div class="overview-no-default" hidden>
-        <p class="overview-no-default-message">Aucun template par défaut : seules les sorties annuelles sont comptées.</p>
-        <a href="/templates" class="months-empty-placeholder__cta">Définir un template par défaut</a>
-      </div>
-      <section class="annual-outflows-sections overview-sections" aria-label="Mois de l’année"></section>
     `;
     this.appendChild(main);
   }
@@ -357,11 +361,6 @@ export class BuddjScreenOverview extends HTMLElement {
           this._setSimulation(this._saved);
           this._syncNameInput();
         }
-        return;
-      }
-      const stripToggle = target.closest<HTMLButtonElement>('[data-overview-strip-toggle]');
-      if (stripToggle) {
-        this._toggleStrip(stripToggle);
         return;
       }
       if (target.closest('[data-overview-save]')) {
@@ -483,17 +482,6 @@ export class BuddjScreenOverview extends HTMLElement {
     });
   }
 
-  /** Frise des soldes repliée par défaut : elle prend de la place et « Déplier tout » ne la touche pas. */
-  private _toggleStrip(toggle: HTMLButtonElement): void {
-    const strip = this.querySelector<HTMLElement>('.overview-strip');
-    if (!strip) return;
-    strip.hidden = !strip.hidden;
-    const label = strip.hidden ? 'Afficher les soldes par mois' : 'Masquer les soldes par mois';
-    toggle.setAttribute('aria-expanded', String(!strip.hidden));
-    toggle.setAttribute('aria-label', label);
-    toggle.title = label;
-  }
-
   private _focusMonth(monthIndex: number): void {
     const details = this.querySelector<HTMLDetailsElement>(`details.overview-month[data-month-index="${monthIndex}"]`);
     if (!details) return;
@@ -539,13 +527,11 @@ export class BuddjScreenOverview extends HTMLElement {
     if (endBtn) endBtn.hidden = !simulating;
     const nameRow = main.querySelector<HTMLElement>('[data-overview-name-row]');
     if (nameRow) nameRow.hidden = isNew;
-    const saveBtn = main.querySelector<HTMLButtonElement>('[data-overview-save]');
-    if (saveBtn) {
+    main.querySelectorAll<HTMLButtonElement>('[data-overview-save]').forEach((saveBtn) => {
       saveBtn.hidden = false;
       saveBtn.textContent = isNew ? 'Sauvegarder la simulation' : 'Mettre à jour la simulation';
-      saveBtn.disabled =
-        state.busy || (!isNew && (!simulating || simulation.name.trim() === ''));
-    }
+      saveBtn.disabled = state.busy || (!isNew && (!simulating || simulation.name.trim() === ''));
+    });
 
     const strip = main.querySelector('.overview-strip');
     if (strip) {
