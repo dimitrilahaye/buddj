@@ -55,6 +55,7 @@ const monthRepositoryStub = {
 };
 
 const monthlyTemplateRepositoryStub = {
+  create: sinon.stub(),
   delete: sinon.stub(),
   getDefault: sinon.stub(),
   getAll: sinon.stub(),
@@ -126,6 +127,7 @@ function resetStubs() {
   monthlyTemplateRepositoryStub.getAll.reset();
   monthlyTemplateRepositoryStub.save.reset();
   monthlyTemplateRepositoryStub.delete.reset();
+  monthlyTemplateRepositoryStub.create.reset();
   monthlyOutflowTemplateRepositoryStub.getAllByTemplateId.reset();
   monthlyBudgetTemplateRepositoryStub.getAllByTemplateId.reset();
   monthlyOutflowTemplateRepositoryStub.deleteById.reset();

@@ -67,6 +67,7 @@ import manageOutflowCheckingDeserializer, {
 import deleteMonthlyTemplateDeserializer, {
   DeleteMonthlyTemplateDeserializer,
 } from "../consumers/api/deserializers/monthly-template/deleteMonthlyTemplate.js";
+import CreateMonthlyTemplate from "../core/usecases/monthly-template/CreateMonthlyTemplate.js";
 import DeleteMonthlyTemplate from "../core/usecases/monthly-template/DeleteMonthlyTemplate.js";
 import updateMonthlyTemplateDeserializer, {
   UpdateMonthlyTemplateDeserializer,
@@ -168,6 +169,7 @@ export type Deps = {
   deleteMonthlyBudgetUsecase: DeleteMonthlyBudget;
   updateMonthlyTemplateUsecase: UpdateMonthlyTemplate;
   deleteMonthlyTemplateUsecase: DeleteMonthlyTemplate;
+  createMonthlyTemplateUsecase: CreateMonthlyTemplate;
   getAllMonthlyTemplatesUsecase: GetAllMonthlyTemplates;
   createNewMonthUsecase: CreateNewMonth;
   getUnarchivedMonthsUsecase: GetUnarchivedMonths;
