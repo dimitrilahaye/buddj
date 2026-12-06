@@ -73,15 +73,28 @@ async function mountOverview({ templates = [seedTemplate()] }: { templates?: Tem
   return main;
 }
 
-function monthSection({ main, month }: { main: HTMLElement; month: string }): HTMLElement {
-  return within(main).getByRole('group', { name: month });
+const MONTHS = [
+  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
+];
+
+/** Panneaux de mois visibles (sans les onglets Charges / Budgets du mois). */
+function visibleMonthPanels({ main }: { main: HTMLElement }): HTMLElement[] {
+  return within(main).getAllByRole('tabpanel').filter((p) => MONTHS.includes(p.getAttribute('aria-label') ?? ''));
 }
 
-function openMonth({ main, month }: { main: HTMLElement; month: string }): HTMLElement {
-  const section = monthSection({ main, month }) as HTMLDetailsElement;
-  section.open = true;
-  return section;
+function monthTab({ main, month }: { main: HTMLElement; month: string }): HTMLElement {
+  const grid = within(main).getByRole('tablist', { name: 'Soldes par mois' });
+  return within(grid).getByRole('tab', { name: new RegExp(`^${month} :`) });
 }
+
+/** Choisit le mois dans la grille des soldes et renvoie son panneau. */
+function monthSection({ main, month }: { main: HTMLElement; month: string }): HTMLElement {
+  fireEvent.click(monthTab({ main, month }));
+  return within(main).getByRole('tabpanel', { name: month });
+}
+
+const openMonth = monthSection;
 
 function selectTab({ section, tab }: { section: HTMLElement; tab: 'Charges' | 'Budgets' }): HTMLElement {
   fireEvent.click(within(section).getByRole('tab', { name: tab }));
@@ -176,11 +189,9 @@ describe('vue d’ensemble, nouvelle simulation', () => {
 
   it('affiche les 12 mois de janvier à décembre avec leurs totaux', async () => {
     const main = await mountOverview();
-    const months = within(main).getAllByRole('group').map((g) => g.getAttribute('aria-label'));
-    expect(months).toEqual([
-      'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-      'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
-    ]);
+    const grid = within(main).getByRole('tablist', { name: 'Soldes par mois' });
+    const months = within(grid).getAllByRole('tab').map((t) => t.getAttribute('aria-label')!.split(' : ')[0]);
+    expect(months).toEqual(MONTHS);
     expect(monthTotal({ main, month: 'Janvier' })).toBe('1900,00 €');
     expect(monthTotal({ main, month: 'Août' })).toBe('2100,00 €');
     expect(monthTotal({ main, month: 'Décembre' })).toBe('1970,00 €');
@@ -520,11 +531,30 @@ describe('vue d’ensemble, nouvelle simulation', () => {
     });
   });
 
-  it('ouvre le mois touché dans la frise', async () => {
+  it('n’affiche que le mois choisi dans la grille des soldes', async () => {
     const main = await mountOverview();
-    const strip = within(main).getByRole('navigation', { name: 'Soldes par mois' });
-    fireEvent.click(within(strip).getByRole('button', { name: /^Décembre/ }));
-    expect((monthSection({ main, month: 'Décembre' }) as HTMLDetailsElement).open).toBe(true);
+    const december = monthSection({ main, month: 'Décembre' });
+
+    expect(monthTab({ main, month: 'Décembre' }).getAttribute('aria-selected')).toBe('true');
+    expect(visibleMonthPanels({ main })).toEqual([december]);
+
+    const march = monthSection({ main, month: 'Mars' });
+
+    expect(monthTab({ main, month: 'Mars' }).getAttribute('aria-selected')).toBe('true');
+    expect(monthTab({ main, month: 'Décembre' }).getAttribute('aria-selected')).toBe('false');
+    expect(visibleMonthPanels({ main })).toEqual([march]);
+  });
+
+  it('garde le mois choisi quand les totaux changent', async () => {
+    const main = await mountOverview();
+    monthSection({ main, month: 'Mars' });
+    const before = annualBalance({ main });
+    await enterSalary({ main, digits: ['2', '0', '0', '0'] });
+    await waitFor(() => {
+      expect(annualBalance({ main })).not.toBe(before);
+    });
+    expect(monthTab({ main, month: 'Mars' }).getAttribute('aria-selected')).toBe('true');
+    expect(within(main).getByRole('tabpanel', { name: 'Mars' })).toBeTruthy();
   });
 
   it('invite à définir un template par défaut quand il n’y en a pas', async () => {
