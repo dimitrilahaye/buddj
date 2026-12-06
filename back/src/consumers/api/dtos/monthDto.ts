@@ -25,11 +25,13 @@ export type MonthDto = {
       label: string;
       isChecked: boolean;
       pendingFrom: Date | null;
+      isYearly: boolean;
     }>;
     weeklyBudgets: Array<{
       id: string;
       name: string;
       pendingFrom: Date | null;
+      isYearly: boolean;
       expenses: Array<{
         id: string;
         amount: number;
@@ -57,11 +59,13 @@ export default function monthDto(month: Month): MonthDto {
         label: outflow.label,
         isChecked: outflow.isChecked,
         pendingFrom: outflow.pendingFrom,
+        isYearly: outflow.isYearly,
       })),
       weeklyBudgets: month.account.weeklyBudgets.map((weeklyBudget) => ({
         id: weeklyBudget.id,
         name: weeklyBudget.name,
         pendingFrom: weeklyBudget.pendingFrom,
+        isYearly: weeklyBudget.isYearly,
         expenses: weeklyBudget.expenses.map((expense) => ({
           id: expense.id,
           amount: expense.amount,
