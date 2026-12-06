@@ -398,6 +398,7 @@ export class BuddjScreenBudgets extends HTMLElement {
       groupEl.setAttribute('hide-inline-add', '');
       if (group.title) groupEl.setAttribute('section-title', group.title);
       if (group.previous) groupEl.setAttribute('previous', '');
+      if (group.annual) groupEl.setAttribute('annual', '');
       if (group.showAdd) groupEl.setAttribute('show-add', '');
       for (const budget of group.budgets) {
         const cardEl = document.createElement('buddj-budget-card');
