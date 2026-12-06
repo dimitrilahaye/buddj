@@ -9,6 +9,8 @@ import { getToast } from '../components/atoms/buddj-toast.js';
  * À appeler quand une requête HTTP échoue (status 4xx/5xx ou erreur réseau). Le catch n’a qu’à utiliser err.message.
  */
 const DEFAULT_ERROR_MESSAGE = 'Erreur réseau';
+/** Message montré pour toute erreur serveur (5xx) : le détail technique reste dans les logs du back. */
+const UNEXPECTED_ERROR_MESSAGE = 'Une erreur inattendue est survenue, veuillez réessayer';
 
 function messageFromUnknown(err: unknown): string {
   return err instanceof Error ? err.message : DEFAULT_ERROR_MESSAGE;
@@ -35,12 +37,14 @@ export function handleHttpError(
 
 /**
  * Lit le message d’erreur depuis une réponse HTTP non OK (body.message si JSON, sinon defaultMessage).
+ * Pour 5xx, ignore le corps et retourne un message générique.
  * Pour 401, retourne le libellé dédié — aligné sur handleHttpError (sans toast).
  */
 export async function readHttpErrorMessageFromResponse(
   response: Response,
   defaultMessage = DEFAULT_ERROR_MESSAGE
 ): Promise<string> {
+  if (response.status >= 500) return UNEXPECTED_ERROR_MESSAGE;
   let message = defaultMessage;
   try {
     const body = await response.json();
