@@ -8268,3 +8268,7 @@ buddj-screen-new-month .new-month-template-select {
   font-size: 1rem;
   width: 100%;
 }
+
+.template-list-item .template-list-badge {
+  margin-right: 0.35rem;
+}

@@ -34,15 +34,19 @@ export function confirmTemplateDeletion({
   });
 }
 
-/** Signale qu’aucun template n’est plus défini par défaut. */
-export function showNoDefaultTemplateModal({ onShowTemplates }: { onShowTemplates: () => void }): void {
+/**
+ * Signale qu’aucun template n’est plus défini par défaut. Sans `onShowTemplates` (on est déjà sur la liste),
+ * la modale n’a qu’un bouton pour la fermer.
+ */
+export function showNoDefaultTemplateModal({ onShowTemplates }: { onShowTemplates?: () => void } = {}): void {
   confirmModal()?.show({
     title: 'Tu n’as plus de template par défaut',
     description:
       'À la création d’un mois, le premier template par ordre alphabétique sera présélectionné. Tu peux en définir un autre par défaut quand tu veux.',
     cancelLabel: 'Fermer',
-    confirmLabel: 'Voir les templates',
-    onConfirm: onShowTemplates,
+    confirmLabel: onShowTemplates ? 'Voir les templates' : 'Compris',
+    hideCancel: !onShowTemplates,
+    onConfirm: onShowTemplates ?? (() => {}),
     onCancel: () => {},
   });
 }

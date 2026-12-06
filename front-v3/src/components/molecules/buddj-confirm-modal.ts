@@ -9,6 +9,8 @@ export interface ConfirmModalShowOptions {
   description?: string;
   cancelLabel?: string;
   confirmLabel?: string;
+  /** Une seule action : pas de bouton d’annulation. */
+  hideCancel?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -23,6 +25,7 @@ export class BuddjConfirmModal extends HTMLElement {
     description: string;
     cancelLabel: string;
     confirmLabel: string;
+    hideCancel: boolean;
     onConfirm: () => void;
     onCancel: () => void;
   } | null = null;
@@ -37,6 +40,7 @@ export class BuddjConfirmModal extends HTMLElement {
       description: options.description ?? '',
       cancelLabel: options.cancelLabel ?? 'Annuler',
       confirmLabel: options.confirmLabel ?? 'Confirmer',
+      hideCancel: options.hideCancel ?? false,
       onConfirm: options.onConfirm,
       onCancel: options.onCancel,
     };
@@ -55,7 +59,7 @@ export class BuddjConfirmModal extends HTMLElement {
       this.innerHTML = '';
       return;
     }
-    const { title, description, cancelLabel, confirmLabel } = this._options;
+    const { title, description, cancelLabel, confirmLabel, hideCancel } = this._options;
     const descriptionHtml = description
       ? `<p class="confirm-modal-description">${escapeHtml(description)}</p>`
       : '';
@@ -65,7 +69,7 @@ export class BuddjConfirmModal extends HTMLElement {
         <p id="confirm-modal-title" class="confirm-modal-title">${escapeHtml(title)}</p>
         ${descriptionHtml}
         <div class="confirm-modal-actions">
-          <button type="button" class="btn confirm-modal-btn confirm-modal-btn--cancel">${escapeHtml(cancelLabel)}</button>
+          ${hideCancel ? '' : `<button type="button" class="btn confirm-modal-btn confirm-modal-btn--cancel">${escapeHtml(cancelLabel)}</button>`}
           <button type="button" class="btn confirm-modal-btn confirm-modal-btn--confirm">${escapeHtml(confirmLabel)}</button>
         </div>
       </div>
