@@ -334,7 +334,7 @@ export class BuddjScreenOverview extends HTMLElement {
         <header class="new-month-header annual-outflows-header overview-header">
           <a href="/overview" class="overview-back-link">← Toutes les simulations</a>
           <div class="annual-outflows-header-row overview-header-row">
-            <h1 class="new-month-title">Vue d'ensemble</h1>
+            <h1 class="new-month-title">Simulation</h1>
             <buddj-toggle-all target-selector="details.overview-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
           </div>
         </header>
