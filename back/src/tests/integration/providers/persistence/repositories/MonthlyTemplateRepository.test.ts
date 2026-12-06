@@ -4,10 +4,14 @@ import expect from "../../../../test-helpers.js";
 import MonthlyTemplateRepository from "../../../../../providers/persistence/repositories/MonthlyTemplateRepository.js";
 import {
   insertDefaultMonthlyTemplate,
+  insertMonthlyBudgetTemplate,
+  insertMonthlyOutflowTemplate,
   insertNonDefaultMonthlyTemplate,
 } from "../../../../utils/persistence/seeds/MonthlyTemplateSeeds.js";
 import MonthlyTemplate from "../../../../../core/models/monthly-template/MonthlyTemplate.js";
 import { MonthlyTemplateDao } from "../../../../../providers/persistence/entities/MonthlyTemplate.js";
+import { MonthlyOutflowTemplateDao } from "../../../../../providers/persistence/entities/MonthlyOutflowTemplate.js";
+import { MonthlyBudgetTemplateDao } from "../../../../../providers/persistence/entities/MonthlyBudgetTemplate.js";
 
 describe("Integration | Providers | Persistence | Repositories | MonthlyTemplateRepository", function () {
   afterEach(async () => {
@@ -144,5 +148,33 @@ describe("Integration | Providers | Persistence | Repositories | MonthlyTemplate
         expect(defaults.map((t) => t.id)).not.to.include(previousDefault.id);
       });
     });
-  });
+  
+    describe("#delete", () => {
+      it("should delete the template with its charges and budgets", async () => {
+        // given
+        const deleted = await insertNonDefaultMonthlyTemplate();
+        await insertMonthlyOutflowTemplate(deleted.id);
+        await insertMonthlyBudgetTemplate(deleted.id);
+        const kept = await insertDefaultMonthlyTemplate();
+        const keptOutflow = await insertMonthlyOutflowTemplate(kept.id);
+        const repository = new MonthlyTemplateRepository();
+
+        // when
+        await repository.delete(deleted.id);
+
+        // then
+        expect(await MonthlyTemplateDao.findBy({ id: deleted.id })).to.have.length(0);
+        expect(
+          await MonthlyOutflowTemplateDao.findBy({ monthlyTemplateId: deleted.id })
+        ).to.have.length(0);
+        expect(
+          await MonthlyBudgetTemplateDao.findBy({ monthlyTemplateId: deleted.id })
+        ).to.have.length(0);
+        const keptOutflows = await MonthlyOutflowTemplateDao.findBy({
+          monthlyTemplateId: kept.id,
+        });
+        expect(keptOutflows.map((o) => o.id)).to.deep.equal([keptOutflow.id]);
+      });
+    });
+});
 });

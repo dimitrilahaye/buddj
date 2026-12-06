@@ -62,4 +62,8 @@ export default class TypeOrmMonthlyTemplateRepository
 
     return updatedTemplate.toDomain();
   }
+
+  async delete(id: string): Promise<void> {
+    await MonthlyTemplateDao.delete(id);
+  }
 }
