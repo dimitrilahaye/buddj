@@ -1,12 +1,14 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { screen, waitFor, fireEvent, within } from '@testing-library/dom';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createMonthServiceFromInMemory } from '../../src/adapters/month-service-from-in-memory.js';
 import { LOADING_CREATE_EXPENSE_TEXT } from '../../src/application/month/month-store.js';
 import { formatEuros } from '../../src/shared/goal.js';
 import type { MonthView } from '../../src/application/month/month-view.js';
+import type { MonthService } from '../../src/application/month/month-service.js';
 import '../../src/register-components.js';
 import { bootstrap } from '../../src/bootstrap.js';
+import { fillLineDrawer } from '../helpers/line-menu.js';
 
 function shellDocument(): void {
   document.body.innerHTML = `
@@ -120,5 +122,69 @@ describe('ajout dépense → POST (in-memory)', () => {
     expect(within(card2After).queryByRole('checkbox', { name: /Toto/ })).toBeNull();
 
     expect(within(recap()).getByText(formatEuros(projectedAfter))).toBeTruthy();
+  });
+
+  describe('date de la dépense', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 6, 10, 0) });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('date du jour par défaut, puis envoi du jour choisi dans le calendrier', async () => {
+      shellDocument();
+      const months: MonthView[] = [
+        {
+          id: '52bd55a5-9fb6-4f49-a56e-9a965985cf2e',
+          isoDate: '2026-12-01T00:00:00.000Z',
+          displayLabel: 'Décembre 2026',
+          currentBalance: 4000,
+          projectedBalance: 891.1,
+          budgetGroups: [
+            {
+              title: 'Budgets de Décembre 2026',
+              showAdd: true,
+              budgets: [{ name: 'Semaine 1', icon: '💰', allocated: 200, weeklyBudgetId: WEEK_A, expenses: [] }],
+            },
+          ],
+        },
+      ];
+      const service = createMonthServiceFromInMemory({ months });
+      const calls: Parameters<MonthService['createExpense']>[0][] = [];
+      const spied: MonthService = {
+        ...service,
+        createExpense: (input) => {
+          calls.push(input);
+          return service.createExpense(input);
+        },
+      };
+      bootstrap({ authService: createAuthServiceFromInMemory(true), monthService: spied });
+      await screen.findByRole('heading', { name: 'Mes budgets', level: 1 });
+
+      const card = screen.getByRole('heading', { name: 'Semaine 1', level: 2 }).closest('buddj-budget-card') as HTMLElement;
+      fireEvent.click(screen.getByRole('heading', { name: 'Semaine 1', level: 2 }).closest('summary')!);
+      fireEvent.click(within(card).getByRole('button', { name: 'Ajouter une dépense dans ce budget' }));
+      const drawer = screen.getByRole('dialog', { name: 'Ajouter une dépense' });
+      expect(within(drawer).getByRole('button', { name: 'Date : dim. 6 déc. 2026' })).toBeTruthy();
+
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Date : dim. 6 déc. 2026' }));
+      const picker = screen.getByRole('dialog', { name: 'Choisir une date' });
+      fireEvent.click(within(picker).getByRole('button', { name: 'mardi 1 décembre 2026' }));
+      fireEvent.click(within(picker).getByRole('button', { name: 'Valider' }));
+      expect(within(drawer).getByRole('button', { name: 'Date : mar. 1 déc. 2026' })).toBeTruthy();
+
+      await fillLineDrawer({ drawer, prefix: 'expense', label: 'Boulangerie', amountDigits: ['4'], waitFor });
+
+      await waitFor(() => expect(calls).toHaveLength(1));
+      expect(calls[0]).toEqual({
+        monthId: '52bd55a5-9fb6-4f49-a56e-9a965985cf2e',
+        weeklyBudgetId: WEEK_A,
+        label: '🛒 Boulangerie',
+        amount: 4,
+        date: '2026-12-01',
+      });
+    });
   });
 });
