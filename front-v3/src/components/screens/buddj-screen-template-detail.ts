@@ -318,7 +318,7 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
                 <input type="checkbox" class="template-default-switch" role="switch" data-default-toggle aria-label="Template par défaut" ${template.isDefault ? 'checked' : ''} ${busy ? 'disabled' : ''}>
               </span>
             </label>
-            <buddj-actions-dropdown position="right" target-id="${escapeAttr(template.id)}" data-dropdown-role="template">
+            <buddj-actions-dropdown class="line-actions-menu" position="right" target-id="${escapeAttr(template.id)}" data-dropdown-role="template">
               <button type="button" class="btn btn-menu-dots" slot="trigger" title="Actions sur le template" aria-label="Actions sur le template" ${busy ? 'disabled' : ''}>⋮</button>
               <button type="button" slot="items" data-action="duplicate">Dupliquer</button>
               <hr slot="items" class="dropdown-menu-separator" aria-hidden="true" />
