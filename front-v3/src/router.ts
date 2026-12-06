@@ -56,6 +56,12 @@ function matchPath(pathname: string, route: RouteDef): RouteMatch | null {
   return { name: route.name, params, path: pathname };
 }
 
+/**
+ * Retient une navigation en attendant une confirmation : appeler `proceed` la laisse passer.
+ * Un écran ne pose la garde que lorsqu’il a quelque chose à perdre.
+ */
+export type LeaveGuard = (proceed: () => void) => void;
+
 export type DefaultRoute = {
   name: string;
   path: string;
@@ -78,8 +84,31 @@ export function createRouter({
     ? { name: defaultRoute.name, params: defaultRoute.params ?? {}, path: defaultRoute.path }
     : { name: 'budgets', params: {}, path: '/budgets' };
 
+  let leaveGuard: LeaveGuard | null = null;
+  /** Adresse affichée par la dernière navigation menée à bien : on y revient si la garde retient un retour arrière. */
+  let currentUrl = '';
+
   function getPath(): string {
     return window.location.pathname || '/';
+  }
+
+  function getUrl(): string {
+    return `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  }
+
+  function setLeaveGuard(guard: LeaveGuard | null): void {
+    leaveGuard = guard;
+  }
+
+  /** Vrai si la garde a retenu la navigation ; `go` sera rejouée après confirmation, garde levée. */
+  function heldByGuard(go: () => void): boolean {
+    const guard = leaveGuard;
+    if (!guard) return false;
+    guard(() => {
+      leaveGuard = null;
+      go();
+    });
+    return true;
   }
 
   function findMatch(pathname: string): RouteMatch | null {
@@ -99,6 +128,7 @@ export function createRouter({
 
   /** Exécute le handler et les listeners pour un match donné (évite de dépendre de location.pathname à jour). */
   function runForMatch(match: RouteMatch): void {
+    currentUrl = getUrl();
     runHandler(match).then(() => {
       listeners.forEach((fn) => fn(match));
     });
@@ -106,6 +136,7 @@ export function createRouter({
 
   function navigate(path: string): void {
     if (path !== getPath()) {
+      if (heldByGuard(() => navigate(path))) return;
       window.history.pushState(null, '', path);
       const match = findMatch(path) ?? fallbackMatch;
       runForMatch(match);
@@ -113,6 +144,7 @@ export function createRouter({
   }
 
   function replace(path: string): void {
+    if (heldByGuard(() => replace(path))) return;
     window.history.replaceState(null, '', path);
     const match = findMatch(path) ?? fallbackMatch;
     runForMatch(match);
@@ -137,7 +169,15 @@ export function createRouter({
     }
   }
 
+  /** Retour arrière ou avant : l’adresse a déjà changé, on la remet le temps de la confirmation. */
   function emit(): void {
+    const target = getUrl();
+    if (leaveGuard && target !== currentUrl) {
+      window.history.pushState(null, '', currentUrl);
+      heldByGuard(() => navigate(target));
+      return;
+    }
+    currentUrl = target;
     const match = getCurrent();
     runHandler(match).then(() => {
       listeners.forEach((fn) => fn(match));
@@ -163,5 +203,5 @@ export function createRouter({
     return getCurrent();
   }
 
-  return { getCurrent, navigate, replace, subscribe, init };
+  return { getCurrent, navigate, replace, subscribe, init, setLeaveGuard };
 }
