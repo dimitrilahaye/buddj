@@ -1,0 +1,13 @@
+{
+  "name": "buddj-site",
+  "private": true,
+  "type": "module",
+  "description": "Landing page de Buddj!, publiée sur GitHub Pages depuis site/public.",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "screens": "node tools/capture-screens.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}
