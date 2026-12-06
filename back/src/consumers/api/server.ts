@@ -279,6 +279,11 @@ function buildApi(
     })
   );
   api.use(
+    routes.month.getPendingDebits(router, {
+      usecase: dependencies.getPendingDebitsUsecase,
+    })
+  );
+  api.use(
     routes.monthlyTemplate.createMonthlyTemplate(router, {
       usecase: dependencies.createMonthlyTemplateUsecase,
     })

@@ -70,6 +70,7 @@ import deleteMonthlyTemplateDeserializer, {
 import duplicateMonthlyTemplateDeserializer, {
   DuplicateMonthlyTemplateDeserializer,
 } from "../consumers/api/deserializers/monthly-template/duplicateMonthlyTemplate.js";
+import GetPendingDebits from "../core/usecases/month/GetPendingDebits.js";
 import DuplicateMonthlyTemplate from "../core/usecases/monthly-template/DuplicateMonthlyTemplate.js";
 import CreateMonthlyTemplate from "../core/usecases/monthly-template/CreateMonthlyTemplate.js";
 import DeleteMonthlyTemplate from "../core/usecases/monthly-template/DeleteMonthlyTemplate.js";
@@ -175,6 +176,7 @@ export type Deps = {
   deleteMonthlyTemplateUsecase: DeleteMonthlyTemplate;
   createMonthlyTemplateUsecase: CreateMonthlyTemplate;
   duplicateMonthlyTemplateUsecase: DuplicateMonthlyTemplate;
+  getPendingDebitsUsecase: GetPendingDebits;
   getAllMonthlyTemplatesUsecase: GetAllMonthlyTemplates;
   createNewMonthUsecase: CreateNewMonth;
   getUnarchivedMonthsUsecase: GetUnarchivedMonths;
