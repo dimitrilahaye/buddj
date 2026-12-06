@@ -4,7 +4,14 @@
  * Sans `simulationId`, c’est une nouvelle simulation copiée à l’ouverture ; sinon la simulation enregistrée.
  * Salaire, exclusions, montants et lignes ajoutées se modifient localement jusqu’à l’enregistrement.
  */
-import type { OverviewSimulationsStore } from '../../application/overview/overview-simulations-store.js';
+import type {
+  OverviewSimulationFailed,
+  OverviewSimulationSaved,
+  OverviewSimulationsStore,
+  OverviewSimulationWriteAction,
+} from '../../application/overview/overview-simulations-store.js';
+import type { OverviewSimulationView } from '../../application/overview/overview-simulation-service.js';
+import type { BuddjOverviewSimulationNameDrawerElement } from '../organisms/buddj-overview-simulation-name-drawer.js';
 import type { BuddjCalculatorDrawerElement } from '../organisms/buddj-calculator-drawer.js';
 import type { BuddjOverviewSimulationAddDrawerElement } from '../organisms/buddj-overview-simulation-add-drawer.js';
 import type { BuddjOverviewAmountEditDrawerElement } from '../organisms/buddj-overview-amount-edit-drawer.js';
@@ -19,6 +26,7 @@ import {
   removeLineFromMonth,
   setLineAmount,
   setLineExcluded,
+  setOverviewName,
   setOverviewSalary,
   type OverviewLine,
   type OverviewLineKind,
@@ -83,6 +91,16 @@ function lineMenuItems(line: OverviewLine): string {
           <button type="button" slot="items" data-action="remove" data-variant="danger">Retirer de tous les mois</button>`;
 }
 
+function contentOf(simulation: OverviewSimulationView): OverviewSimulation {
+  const { name, salary, templateName, lines, exclusions } = simulation;
+  return { name, salary, templateName, lines, exclusions };
+}
+
+const SAVED_MESSAGES: Partial<Record<OverviewSimulationWriteAction, string>> = {
+  create: 'Simulation sauvegardée',
+  update: 'Simulation mise à jour',
+};
+
 function linesTotal(lines: OverviewLine[]): number {
   return lines.reduce((sum, l) => (l.included ? sum + l.amount : sum), 0);
 }
@@ -94,6 +112,9 @@ export class BuddjScreenOverview extends HTMLElement {
   /** null : nouvelle simulation, pas encore enregistrée. */
   private _simulationId: string | null = null;
   private _navigateToPath: ((path: string) => void) | null = null;
+  private _replacePath: ((path: string) => void) | null = null;
+  /** Écriture demandée par cet écran, pour ne réagir qu’à ses propres retours. */
+  private _pendingWrite: OverviewSimulationWriteAction | null = null;
   /** Dernière version enregistrée (pour un brouillon, la copie de départ). */
   private _saved: OverviewSimulation | null = null;
   private _simulation: OverviewSimulation | null = null;
@@ -104,14 +125,17 @@ export class BuddjScreenOverview extends HTMLElement {
     overviewSimulationsStore,
     simulationId,
     navigateToPath,
+    replacePath,
   }: {
     overviewSimulationsStore: OverviewSimulationsStore;
     simulationId: string | null;
     navigateToPath: (path: string) => void;
+    replacePath: (path: string) => void;
   }): void {
     this._store = overviewSimulationsStore;
     this._simulationId = simulationId;
     this._navigateToPath = navigateToPath;
+    this._replacePath = replacePath;
   }
 
   connectedCallback(): void {
@@ -121,6 +145,8 @@ export class BuddjScreenOverview extends HTMLElement {
     this._renderShell();
     this._attachListeners();
     store.addEventListener('overviewSimulationsStateUpdated', this._onStore);
+    store.addEventListener('overviewSimulationSaved', this._onSaved);
+    store.addEventListener('overviewSimulationFailed', this._onFailed);
     if (this._simulationId === null) store.emitAction('loadOverviewDraft');
     else if (store.getState().simulations === null) store.emitAction('loadOverviewSimulations');
     this._ensureSimulation();
@@ -129,6 +155,57 @@ export class BuddjScreenOverview extends HTMLElement {
 
   disconnectedCallback(): void {
     this._store?.removeEventListener('overviewSimulationsStateUpdated', this._onStore);
+    this._store?.removeEventListener('overviewSimulationSaved', this._onSaved);
+    this._store?.removeEventListener('overviewSimulationFailed', this._onFailed);
+  }
+
+  private _onSaved = (e: Event): void => {
+    const detail = (e as CustomEvent<OverviewSimulationSaved>).detail;
+    if (!detail?.simulation || detail.action !== this._pendingWrite) return;
+    this._pendingWrite = null;
+    const message = SAVED_MESSAGES[detail.action];
+    if (message) getToast()?.show({ message });
+    this._saved = contentOf(detail.simulation);
+    this._simulation = this._saved;
+    if (detail.action === 'create') {
+      this._replacePath?.(`/overview/${encodeURIComponent(detail.simulation.id)}`);
+      return;
+    }
+    this._syncNameInput();
+    this._render();
+  };
+
+  private _onFailed = (e: Event): void => {
+    const detail = (e as CustomEvent<OverviewSimulationFailed>).detail;
+    if (!detail || detail.action !== this._pendingWrite) return;
+    this._pendingWrite = null;
+    const fallback = detail.action === 'create' ? 'Impossible de sauvegarder la simulation' : 'Impossible de mettre à jour la simulation';
+    getToast()?.show({ message: detail.message || fallback, variant: 'error', durationMs: 3500 });
+  };
+
+  /** Nouvelle simulation : demande son nom. Simulation enregistrée : envoie le contenu en cours. */
+  private _save(): void {
+    const store = this._store;
+    const simulation = this._simulation;
+    if (!store || !simulation || this._pendingWrite) return;
+    if (this._simulationId === null) {
+      const drawer = document.getElementById('overview-simulation-name-drawer') as BuddjOverviewSimulationNameDrawerElement | null;
+      drawer?.open({
+        onValidate: (name) => {
+          this._pendingWrite = 'create';
+          store.emitAction('createOverviewSimulation', { simulation: setOverviewName(simulation, name) });
+        },
+      });
+      return;
+    }
+    if (!this._hasChanges() || !simulation.name.trim()) return;
+    this._pendingWrite = 'update';
+    store.emitAction('updateOverviewSimulation', { id: this._simulationId, simulation });
+  }
+
+  private _syncNameInput(): void {
+    const input = this.querySelector<HTMLInputElement>('[data-overview-name]');
+    if (input && this._simulation) input.value = this._simulation.name;
   }
 
   private _onStore = (): void => {
@@ -161,6 +238,7 @@ export class BuddjScreenOverview extends HTMLElement {
       };
     }
     this._simulation = this._saved;
+    this._syncNameInput();
   }
 
   /** Quelque chose a changé depuis la dernière version enregistrée. */
@@ -191,6 +269,10 @@ export class BuddjScreenOverview extends HTMLElement {
             <buddj-toggle-all target-selector="details.overview-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
           </div>
         </header>
+        <label class="new-month-projected-sticky overview-name-row" data-overview-name-row hidden>
+          <span class="new-month-projected-label">Nom</span>
+          <input type="text" class="charge-add-drawer-input overview-name-input" data-overview-name aria-label="Nom de la simulation" autocomplete="off">
+        </label>
         <div class="new-month-projected-sticky overview-salary-row">
           <span class="new-month-projected-label">Salaire</span>
           <button type="button" class="overview-salary-btn" data-overview-salary aria-label="Salaire (ouvrir la calculatrice)"></button>
@@ -203,6 +285,9 @@ export class BuddjScreenOverview extends HTMLElement {
           </div>
         </div>
         <nav class="overview-strip" aria-label="Soldes par mois"></nav>
+        <div class="overview-save-row">
+          <button type="button" class="btn overview-save-btn" data-overview-save hidden></button>
+        </div>
       </div>
       <p class="annual-outflows-loading overview-loading" hidden>Chargement…</p>
       <p class="annual-outflows-error overview-error" role="alert" hidden></p>
@@ -224,7 +309,14 @@ export class BuddjScreenOverview extends HTMLElement {
       }
       if (target.closest('[data-end-projected-simulation]')) {
         e.preventDefault();
-        if (this._saved) this._setSimulation(this._saved);
+        if (this._saved) {
+          this._setSimulation(this._saved);
+          this._syncNameInput();
+        }
+        return;
+      }
+      if (target.closest('[data-overview-save]')) {
+        this._save();
         return;
       }
       const tab = target.closest<HTMLElement>('[data-overview-tab]');
@@ -245,6 +337,12 @@ export class BuddjScreenOverview extends HTMLElement {
         const kind = addButton.dataset.overviewSimAdd as OverviewLineKind;
         this._openSimulationDrawer({ kind, monthIndex: Number(addButton.dataset.overviewMonth) });
       }
+    });
+
+    this.addEventListener('input', (e) => {
+      const input = e.target;
+      if (!(input instanceof HTMLInputElement) || !input.hasAttribute('data-overview-name')) return;
+      this._updateSimulation((simulation) => setOverviewName(simulation, input.value));
     });
 
     this.addEventListener('change', (e) => {
@@ -378,6 +476,15 @@ export class BuddjScreenOverview extends HTMLElement {
     }
     const endBtn = main.querySelector<HTMLElement>('[data-end-projected-simulation]');
     if (endBtn) endBtn.hidden = !simulating;
+    const nameRow = main.querySelector<HTMLElement>('[data-overview-name-row]');
+    if (nameRow) nameRow.hidden = isNew;
+    const saveBtn = main.querySelector<HTMLButtonElement>('[data-overview-save]');
+    if (saveBtn) {
+      saveBtn.hidden = false;
+      saveBtn.textContent = isNew ? 'Sauvegarder la simulation' : 'Mettre à jour la simulation';
+      saveBtn.disabled =
+        state.busy || (!isNew && (!simulating || simulation.name.trim() === ''));
+    }
 
     const strip = main.querySelector('.overview-strip');
     if (strip) {

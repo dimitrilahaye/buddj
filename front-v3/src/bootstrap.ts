@@ -325,7 +325,7 @@ export function bootstrap(options: BootstrapOptions): void {
   // let requis : authStore a besoin de router dans onAuthenticatedRedirect, router dépend de authStore pour createRoutes
   // eslint-disable-next-line prefer-const
   let router: ReturnType<typeof createRouter>;
-  const navigateHolder: { navigate?: (path: string) => void } = {};
+  const navigateHolder: { navigate?: (path: string) => void; replace?: (path: string) => void } = {};
 
   const authStore = new AuthStore({
     checkUserIsAuthenticated: () => checkUserIsAuthenticated({ authService }),
@@ -367,6 +367,7 @@ export function bootstrap(options: BootstrapOptions): void {
     overviewSimulationsStore,
     templateService,
     navigateToPath: (path: string) => navigateHolder.navigate?.(path),
+    replacePath: (path: string) => navigateHolder.replace?.(path),
     redirectToHome: () => {
       const target = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (isSpaInternalPath(window.location.pathname)) {
@@ -384,6 +385,9 @@ export function bootstrap(options: BootstrapOptions): void {
   });
   navigateHolder.navigate = (path: string) => {
     router.navigate(path);
+  };
+  navigateHolder.replace = (path: string) => {
+    router.replace(path);
   };
 
   monthStore.addEventListener('routeMonthIdNotFound', () => {

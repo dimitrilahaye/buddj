@@ -45,6 +45,7 @@ function shellDocument(): void {
     <buddj-emoji-picker-drawer id="emoji-picker-drawer"></buddj-emoji-picker-drawer>
     <buddj-overview-simulation-add-drawer id="overview-simulation-add-drawer"></buddj-overview-simulation-add-drawer>
     <buddj-overview-amount-edit-drawer id="overview-amount-edit-drawer"></buddj-overview-amount-edit-drawer>
+    <buddj-overview-simulation-name-drawer id="overview-simulation-name-drawer"></buddj-overview-simulation-name-drawer>
     <main id="screen-outlet" role="main"></main>
     <buddj-nav></buddj-nav>
     <buddj-burger-panel id="burger-panel"></buddj-burger-panel>
