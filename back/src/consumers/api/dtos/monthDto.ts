@@ -35,6 +35,7 @@ export type MonthDto = {
         amount: number;
         label: string;
         isChecked: boolean;
+        date: Date;
       }>;
     }>;
   };
@@ -66,6 +67,7 @@ export default function monthDto(month: Month): MonthDto {
           amount: expense.amount,
           label: expense.label,
           isChecked: expense.isChecked,
+          date: expense.date,
         })),
       })),
     },
