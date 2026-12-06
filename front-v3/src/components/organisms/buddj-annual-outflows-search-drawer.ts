@@ -71,7 +71,7 @@ export class BuddjAnnualOutflowsSearchDrawer extends HTMLElement {
     const main = document.getElementById('annual-outflows');
     if (!main) return [];
     const entries: AnnualEntry[] = [];
-    const monthBlocks = main.querySelectorAll('details.annual-outflows-month');
+    const monthBlocks = main.querySelectorAll('.annual-outflows-month');
 
     monthBlocks.forEach((block) => {
       const indexStr = block.getAttribute('data-month-index');
