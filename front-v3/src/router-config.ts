@@ -16,7 +16,7 @@ import './components/screens/buddj-screen-overview.js';
 import './components/screens/buddj-screen-overview-simulations.js';
 import './components/screens/buddj-screen-savings-accounts.js';
 import './components/screens/buddj-screen-savings-tracker.js';
-import type { DefaultRoute, RouteContext, RouteDef } from './router.js';
+import type { DefaultRoute, LeaveGuard, RouteContext, RouteDef } from './router.js';
 import type { AuthStore } from './application/auth/auth-store.js';
 import type { ArchivedMonthStore } from './application/month/archived-month-store.js';
 import type { MonthStore } from './application/month/month-store.js';
@@ -85,6 +85,7 @@ export function createRoutes({
   templateService,
   navigateToPath,
   replacePath,
+  setLeaveGuard,
   redirectToHome,
 }: {
   authStore: AuthStore;
@@ -101,6 +102,7 @@ export function createRoutes({
   templateService: TemplateService;
   navigateToPath: (path: string) => void;
   replacePath: (path: string) => void;
+  setLeaveGuard: (guard: LeaveGuard | null) => void;
   redirectToHome: () => void;
 }): RouteDef[] {
   return [
@@ -136,7 +138,7 @@ export function createRoutes({
       pattern: '/overview/new',
       handle: wrapGuard(authStore, redirectToHome, (ctx) => {
         const el = document.createElement('buddj-screen-overview') as BuddjScreenOverview;
-        el.init({ overviewSimulationsStore, simulationId: null, navigateToPath, replacePath });
+        el.init({ overviewSimulationsStore, simulationId: null, navigateToPath, replacePath, setLeaveGuard });
         ctx.outlet.replaceChildren(el);
       }),
     },
@@ -150,6 +152,7 @@ export function createRoutes({
           simulationId: ctx.params.simulationId ?? null,
           navigateToPath,
           replacePath,
+          setLeaveGuard,
         });
         ctx.outlet.replaceChildren(el);
       }),
