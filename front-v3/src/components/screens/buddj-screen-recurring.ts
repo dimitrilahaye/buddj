@@ -139,6 +139,7 @@ export class BuddjScreenRecurring extends HTMLElement {
       const groupEl = document.createElement('buddj-charge-group');
       groupEl.setAttribute('hide-recap', '');
       if (group.previous) groupEl.setAttribute('previous', '');
+      if (group.annual) groupEl.setAttribute('annual', '');
       if (group.title) groupEl.setAttribute('section-title', group.title);
       if (group.showAdd) {
         groupEl.setAttribute('show-add', '');

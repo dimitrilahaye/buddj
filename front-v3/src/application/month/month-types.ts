@@ -22,6 +22,8 @@ export interface Budget {
 export interface BudgetGroupData {
   title: string;
   previous?: boolean;
+  /** Budgets issus des sorties annuelles. */
+  annual?: boolean;
   showAdd?: boolean;
   budgets: Budget[];
 }
@@ -47,6 +49,8 @@ export interface OutflowData {
 export interface ChargeGroupData {
   title?: string;
   previous?: boolean;
+  /** Charges issues des sorties annuelles. */
+  annual?: boolean;
   showAdd?: boolean;
   addLabel?: string;
   addTitle?: string;

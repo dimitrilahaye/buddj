@@ -9,6 +9,7 @@ type ApiWeeklyBudgetRow = {
   id: string;
   name: string;
   pendingFrom: string | null;
+  isYearly?: boolean;
   expenses: Array<{ id: string; amount: number; label: string; isChecked: boolean; date?: string }>;
 };
 
@@ -18,6 +19,7 @@ type ApiOutflowRow = {
   label: string;
   isChecked: boolean;
   pendingFrom: string | null;
+  isYearly?: boolean;
 };
 
 type ApiDashboardWeekRow = {
@@ -101,8 +103,11 @@ export function mapApiMonthPayloadToView(payload: ApiMonthPayload): MonthView {
   const previousBudgets = weekly
     .filter((w) => w.pendingFrom != null)
     .map((w) => mapWeeklyBudgetToBudget({ wb: w, dashWeeks }));
+  const yearlyBudgets = weekly
+    .filter((w) => w.pendingFrom == null && w.isYearly === true)
+    .map((w) => mapWeeklyBudgetToBudget({ wb: w, dashWeeks }));
   const currentBudgets = weekly
-    .filter((w) => w.pendingFrom == null)
+    .filter((w) => w.pendingFrom == null && w.isYearly !== true)
     .map((w) => mapWeeklyBudgetToBudget({ wb: w, dashWeeks }));
 
   const budgetGroups: BudgetGroupData[] = [];
@@ -111,6 +116,13 @@ export function mapApiMonthPayloadToView(payload: ApiMonthPayload): MonthView {
       title: 'Budgets des mois précédents',
       previous: true,
       budgets: previousBudgets,
+    });
+  }
+  if (yearlyBudgets.length > 0) {
+    budgetGroups.push({
+      title: 'Budgets annuels',
+      annual: true,
+      budgets: yearlyBudgets,
     });
   }
   // Toujours présent (même vide) : porte showAdd, donc le bouton d'ajout du header.
@@ -128,6 +140,7 @@ export function mapApiMonthPayloadToView(payload: ApiMonthPayload): MonthView {
     isChecked: !!o.isChecked,
   });
   const outflowsData = outflows.map(toOutflowData);
+  const yearlyOutflowIds = new Set(outflows.filter((o) => o.isYearly === true).map((o) => o.id));
   const toCharge = (o: OutflowData): ChargeItemData => {
     const parsed = splitLeadingEmoji({ label: o.label, defaultIcon: DEFAULT_ITEM_ICON });
     return {
@@ -140,13 +153,25 @@ export function mapApiMonthPayloadToView(payload: ApiMonthPayload): MonthView {
     };
   };
   const previousOutflows = outflowsData.filter((o) => o.pendingFrom != null).map(toCharge);
-  const currentOutflows = outflowsData.filter((o) => o.pendingFrom == null).map(toCharge);
+  const yearlyOutflows = outflowsData
+    .filter((o) => o.pendingFrom == null && yearlyOutflowIds.has(o.id))
+    .map(toCharge);
+  const currentOutflows = outflowsData
+    .filter((o) => o.pendingFrom == null && !yearlyOutflowIds.has(o.id))
+    .map(toCharge);
   const chargeGroups: ChargeGroupData[] = [];
   if (previousOutflows.length > 0) {
     chargeGroups.push({
       previous: true,
       title: 'Charges des mois précédents',
       charges: previousOutflows,
+    });
+  }
+  if (yearlyOutflows.length > 0) {
+    chargeGroups.push({
+      annual: true,
+      title: 'Charges annuelles',
+      charges: yearlyOutflows,
     });
   }
   if (currentOutflows.length > 0) {
