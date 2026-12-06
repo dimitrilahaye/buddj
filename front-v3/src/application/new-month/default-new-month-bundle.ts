@@ -42,11 +42,12 @@ export function emptyPendingDebits(): DefaultNewMonthBundle['pendingDebits'] {
 export type CreateMonthApiBody = {
   month: string;
   startingBalance: number;
-  outflows: Array<{ label: string; amount: number; pendingFrom?: string | null }>;
+  outflows: Array<{ label: string; amount: number; pendingFrom?: string | null; isYearly?: boolean }>;
   weeklyBudgets: Array<{
     name: string;
     initialBalance: number;
     pendingFrom?: string | null;
+    isYearly?: boolean;
     expenses?: Array<{ label: string; amount: number; date: string }>;
   }>;
 };
@@ -109,12 +110,13 @@ export function buildCreateMonthApiBody(input: {
     month: input.monthFirstDayIso,
     startingBalance: input.startingBalance,
     outflows: [
-      ...input.templateCharges.map((c) => ({ label: c.label, amount: c.amount, pendingFrom: null })),
-      ...input.yearlyOutflows.map((c) => ({ label: c.label, amount: c.amount, pendingFrom: null })),
+      ...input.templateCharges.map((c) => ({ label: c.label, amount: c.amount, pendingFrom: null, isYearly: false })),
+      ...input.yearlyOutflows.map((c) => ({ label: c.label, amount: c.amount, pendingFrom: null, isYearly: true })),
       ...input.pendingOutflows.map((c) => ({
         label: c.label,
         amount: c.amount,
         pendingFrom: c.pendingFrom,
+        isYearly: false,
       })),
     ],
     weeklyBudgets: [
@@ -123,6 +125,7 @@ export function buildCreateMonthApiBody(input: {
           name: b.name,
           initialBalance: b.initialBalance,
           pendingFrom: null,
+          isYearly: false,
           expenses: [],
         })
       ),
@@ -131,6 +134,7 @@ export function buildCreateMonthApiBody(input: {
           name: b.name,
           initialBalance: b.initialBalance,
           pendingFrom: null,
+          isYearly: true,
           expenses: [],
         })
       ),
@@ -139,6 +143,7 @@ export function buildCreateMonthApiBody(input: {
           name: b.name,
           initialBalance: b.initialBalance,
           pendingFrom: b.pendingFrom,
+          isYearly: false,
           expenses: b.expenses.map((e) => ({ label: e.label, amount: e.amount, date: e.date })),
         })
       ),
