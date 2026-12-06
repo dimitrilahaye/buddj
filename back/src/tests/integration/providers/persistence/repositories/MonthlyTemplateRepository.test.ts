@@ -7,6 +7,7 @@ import {
   insertNonDefaultMonthlyTemplate,
 } from "../../../../utils/persistence/seeds/MonthlyTemplateSeeds.js";
 import MonthlyTemplate from "../../../../../core/models/monthly-template/MonthlyTemplate.js";
+import { MonthlyTemplateDao } from "../../../../../providers/persistence/entities/MonthlyTemplate.js";
 
 describe("Integration | Providers | Persistence | Repositories | MonthlyTemplateRepository", function () {
   afterEach(async () => {
@@ -123,6 +124,24 @@ describe("Integration | Providers | Persistence | Repositories | MonthlyTemplate
         // then
         expect(updatedTemplate.name).to.equal(template.name);
         expect(updatedTemplate.isDefault).to.equal(template.isDefault);
+      });
+
+      it("should remove the default status from the other templates", async () => {
+        // given
+        const previousDefault = await insertDefaultMonthlyTemplate();
+        const dao = await insertNonDefaultMonthlyTemplate();
+        const repository = new MonthlyTemplateRepository();
+
+        const template = dao.toDomain();
+        template.updateIsDefault(true);
+
+        // when
+        await repository.save(template);
+
+        // then
+        const defaults = await MonthlyTemplateDao.findBy({ isDefault: true });
+        expect(defaults.map((t) => t.id)).to.deep.equal([template.id]);
+        expect(defaults.map((t) => t.id)).not.to.include(previousDefault.id);
       });
     });
   });
