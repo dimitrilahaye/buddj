@@ -644,8 +644,9 @@ buddj-charge-item.charge-item--yearly buddj-line-item {
   border-color: rgba(129, 178, 154, 0.6);
 }
 
+/* Charges reportées des mois précédents : contour jaune. */
 buddj-charge-item.charge-item--previous buddj-line-item {
-  border-left: 3px solid rgba(242, 204, 143, 0.5);
+  border-color: rgba(242, 204, 143, 0.6);
 }
 
 .charge-list {
@@ -1034,8 +1035,10 @@ buddj-months-empty-placeholder {
   color: var(--gold);
 }
 
-.budget-group--previous .budget-details {
-  border-left: 3px solid rgba(242, 204, 143, 0.5);
+/* Budgets reportés des mois précédents : contour jaune. */
+.budget-group--previous .budget-details,
+.budget-group--previous .budget-details:hover {
+  border-color: rgba(242, 204, 143, 0.6);
 }
 
 .budget-group--annual {
