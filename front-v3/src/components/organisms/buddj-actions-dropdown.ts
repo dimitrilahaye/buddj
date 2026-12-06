@@ -139,14 +139,8 @@ export class BuddjActionsDropdown extends HTMLElement {
 
     this._panel = root.querySelector('.dropdown-panel');
     this.applyPositionClass();
-    const trigger = root.querySelector('.dropdown-trigger');
-    trigger?.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      this.toggle();
-    });
-    /* Clics sur les items slottés remontent au host, pas au shadow root : écouter `this`. */
-    this.addEventListener('click', (e) => this.onPanelClick(e));
+    /* Les clics sur le trigger et les items slottés remontent à l’hôte : un seul écouteur sur `this`. */
+    this.addEventListener('click', (e) => this.onHostClick(e));
     document.addEventListener('click', this._boundCloseOnOutside);
   }
 
@@ -278,6 +272,18 @@ export class BuddjActionsDropdown extends HTMLElement {
     all.forEach((el) => {
       if (el !== this) el.close();
     });
+  }
+
+  private onHostClick(e: Event): void {
+    const trigger = (e.target as Element).closest?.('[slot="trigger"]');
+    if (trigger?.parentElement === this) {
+      /* Ne pas laisser le clic ouvrir un parent (ex. <summary> d’une carte budget). */
+      e.preventDefault();
+      e.stopPropagation();
+      this.toggle();
+      return;
+    }
+    this.onPanelClick(e);
   }
 
   private onPanelClick(e: Event): void {

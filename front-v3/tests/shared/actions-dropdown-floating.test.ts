@@ -42,8 +42,7 @@ function mountMenuInScrollingList({ listHeight }: { listHeight: number }): {
 }
 
 async function openMenu(dropdown: HTMLElement): Promise<void> {
-  /* happy-dom ne fait pas remonter le clic du bouton slotté jusqu’au trigger du shadow DOM. */
-  fireEvent.click(dropdown.shadowRoot!.querySelector('.dropdown-trigger')!);
+  fireEvent.click(dropdown.querySelector('.btn-menu-dots')!);
   await nextFrame();
 }
 
