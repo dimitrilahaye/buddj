@@ -65,9 +65,20 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     });
   };
 
-  init({ templatesStore, templateId }: { templatesStore: TemplatesStore; templateId: string }): void {
+  private _navigateToPath: ((path: string) => void) | null = null;
+
+  init({
+    templatesStore,
+    templateId,
+    navigateToPath,
+  }: {
+    templatesStore: TemplatesStore;
+    templateId: string;
+    navigateToPath?: (path: string) => void;
+  }): void {
     this._store = templatesStore;
     this._templateId = templateId.trim();
+    this._navigateToPath = navigateToPath ?? null;
   }
 
   connectedCallback(): void {
@@ -89,6 +100,8 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     store.addEventListener('templateBudgetDeleteLoaded', this._onSuccessToast);
     store.addEventListener('templateOutflowUpdateLoaded', this._onSuccessToast);
     store.addEventListener('templateBudgetUpdateLoaded', this._onSuccessToast);
+    store.addEventListener('templateDuplicateLoaded', this._onDuplicated);
+    store.addEventListener('templateDuplicateFailed', this._onMutationError);
 
     document.addEventListener('buddj-charge-add-done', this._onChargeAddDone);
     document.addEventListener('buddj-budget-create-submit', this._onBudgetCreateSubmit);
@@ -117,6 +130,8 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     this._store?.removeEventListener('templateBudgetDeleteLoaded', this._onSuccessToast);
     this._store?.removeEventListener('templateOutflowUpdateLoaded', this._onSuccessToast);
     this._store?.removeEventListener('templateBudgetUpdateLoaded', this._onSuccessToast);
+    this._store?.removeEventListener('templateDuplicateLoaded', this._onDuplicated);
+    this._store?.removeEventListener('templateDuplicateFailed', this._onMutationError);
     document.removeEventListener('buddj-charge-add-done', this._onChargeAddDone);
     document.removeEventListener('buddj-budget-create-submit', this._onBudgetCreateSubmit);
     document.removeEventListener('buddj-charge-search', this._chargeSearchListener);
@@ -141,6 +156,13 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     else if (name === 'templateBudgetUpdateLoaded') msg = 'Budget modifié';
     getToast()?.show({ message: msg });
   }) as EventListener;
+
+  private _onDuplicated = (e: Event): void => {
+    const d = (e as CustomEvent<{ templateId: string; sourceTemplateId: string }>).detail;
+    if (d?.sourceTemplateId !== this._templateId) return;
+    getToast()?.show({ message: 'Template dupliqué' });
+    this._navigateToPath?.(`/templates/${d.templateId}`);
+  };
 
   private _onStore = (): void => {
     this._render();
@@ -247,6 +269,10 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
                 <input type="checkbox" class="template-default-switch" role="switch" data-default-toggle aria-label="Template par défaut" ${template.isDefault ? 'checked' : ''} ${busy ? 'disabled' : ''}>
               </span>
             </label>
+            <buddj-actions-dropdown position="right" target-id="${escapeAttr(template.id)}" data-dropdown-role="template">
+              <button type="button" class="btn btn-menu-dots" slot="trigger" title="Actions sur le template" aria-label="Actions sur le template" ${busy ? 'disabled' : ''}>⋮</button>
+              <button type="button" slot="items" data-action="duplicate">Dupliquer</button>
+            </buddj-actions-dropdown>
           </div>
         </header>
         <div class="new-month-projected-sticky${simulating ? ' new-month-projected-sticky--simulating' : ''}" aria-live="polite">
@@ -437,6 +463,16 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
   }
 
   private attachListeners(): void {
+    this.addEventListener('buddj-dropdown-action', (e: Event) => {
+      const dd = e.composedPath().find(
+        (n): n is HTMLElement => n instanceof HTMLElement && n.localName === 'buddj-actions-dropdown',
+      );
+      if (dd?.getAttribute('data-dropdown-role') !== 'template' || !this._store) return;
+      const action = (e as CustomEvent<{ actionId: string }>).detail?.actionId;
+      if (action === 'duplicate') {
+        this._store.emitAction('duplicateTemplate', { templateId: this._templateId });
+      }
+    });
     this.addEventListener('buddj-charge-delete-confirmed', (e) => {
       const d = (e as CustomEvent<{ outflowId: string }>).detail;
       if (!d?.outflowId || !this._store || !this._templateId) return;
