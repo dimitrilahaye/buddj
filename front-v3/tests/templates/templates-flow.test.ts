@@ -97,6 +97,20 @@ describe('écran templates (API in-memory)', () => {
     });
   });
 
+  it('crée un template et ouvre son détail avec le nom provisoire', async () => {
+    shellDocument();
+    bootstrapTemplates('/templates');
+
+    const createBtn = await screen.findByRole('button', { name: '+ Créer un template' });
+    fireEvent.click(createBtn);
+
+    await waitFor(() => {
+      expect(window.location.pathname).toMatch(/^\/templates\/[0-9a-f-]+$/);
+      expect(window.location.pathname).not.toBe(`/templates/${TEMPLATE_ID}`);
+      expect(screen.getByRole('heading', { name: 'Nouveau template', level: 1 })).toBeTruthy();
+    });
+  });
+
   it('affiche le détail avec charges et budgets', async () => {
     shellDocument();
     bootstrapTemplates(`/templates/${TEMPLATE_ID}`);

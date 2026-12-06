@@ -5,6 +5,7 @@ import type { TemplatesStore } from '../../application/template/templates-store.
 import { sortTemplatesByName } from '../../application/template/template-order.js';
 import { splitLeadingEmoji } from '../../shared/emoji-label.js';
 import { escapeAttr } from '../../shared/escape.js';
+import { getToast } from '../atoms/buddj-toast.js';
 
 const DEFAULT_TEMPLATE_EMOJI = '📆';
 
@@ -12,9 +13,17 @@ export class BuddjScreenTemplates extends HTMLElement {
   static readonly tagName = 'buddj-screen-templates';
 
   private _store?: TemplatesStore;
+  private _navigateToPath: ((path: string) => void) | null = null;
 
-  init({ templatesStore }: { templatesStore: TemplatesStore }): void {
+  init({
+    templatesStore,
+    navigateToPath,
+  }: {
+    templatesStore: TemplatesStore;
+    navigateToPath?: (path: string) => void;
+  }): void {
     this._store = templatesStore;
+    this._navigateToPath = navigateToPath ?? null;
   }
 
   connectedCallback(): void {
@@ -24,13 +33,45 @@ export class BuddjScreenTemplates extends HTMLElement {
 
     this._renderShell();
     store.addEventListener('templatesStateUpdated', this._onStore);
+    store.addEventListener('templateCreateLoading', this._onCreateLoading);
+    store.addEventListener('templateCreateLoaded', this._onCreateLoaded);
+    store.addEventListener('templateCreateFailed', this._onCreateFailed);
+    this.querySelector('[data-templates-create]')?.addEventListener('click', this._onCreateClick);
     store.emitAction('loadTemplates');
     this._syncFromStore();
   }
 
   disconnectedCallback(): void {
     this._store?.removeEventListener('templatesStateUpdated', this._onStore);
+    this._store?.removeEventListener('templateCreateLoading', this._onCreateLoading);
+    this._store?.removeEventListener('templateCreateLoaded', this._onCreateLoaded);
+    this._store?.removeEventListener('templateCreateFailed', this._onCreateFailed);
   }
+
+  private _onCreateClick = (): void => {
+    this._store?.emitAction('createTemplate');
+  };
+
+  private _setCreateButtonBusy(busy: boolean): void {
+    const btn = this.querySelector('[data-templates-create]');
+    if (btn instanceof HTMLButtonElement) btn.disabled = busy;
+  }
+
+  private _onCreateLoading = (): void => {
+    this._setCreateButtonBusy(true);
+  };
+
+  private _onCreateLoaded = (e: Event): void => {
+    this._setCreateButtonBusy(false);
+    const templateId = (e as CustomEvent<{ templateId: string }>).detail?.templateId;
+    if (templateId && this._navigateToPath) this._navigateToPath(`/templates/${templateId}`);
+  };
+
+  private _onCreateFailed = (e: Event): void => {
+    this._setCreateButtonBusy(false);
+    const message = (e as CustomEvent<{ message?: string }>).detail?.message;
+    getToast()?.show({ message: message ?? 'Une erreur est survenue', variant: 'error', durationMs: 3500 });
+  };
 
   private _onStore = (): void => {
     this._syncFromStore();
@@ -48,7 +89,10 @@ export class BuddjScreenTemplates extends HTMLElement {
       </div>
       <p class="templates-loading" hidden>Chargement des templates…</p>
       <p class="templates-error" role="alert" hidden></p>
-      <section class="templates-list-wrap" aria-label="Liste des templates"></section>
+      <section class="templates-list-wrap" aria-label="Liste des templates">
+        <button type="button" class="btn btn-add-row templates-add" data-templates-create>+ Créer un template</button>
+        <div class="templates-list-items" data-templates-items></div>
+      </section>
     `;
     this.appendChild(main);
   }
@@ -61,7 +105,7 @@ export class BuddjScreenTemplates extends HTMLElement {
     const { templates, isLoading, loadErrorMessage } = store.getState();
     const loadingEl = main.querySelector('.templates-loading');
     const errEl = main.querySelector('.templates-error');
-    const wrap = main.querySelector('.templates-list-wrap');
+    const wrap = main.querySelector('[data-templates-items]');
 
     if (loadingEl instanceof HTMLElement) {
       loadingEl.hidden = !isLoading;
