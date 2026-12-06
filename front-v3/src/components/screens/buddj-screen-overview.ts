@@ -1,16 +1,15 @@
 /**
- * Écran « Vue d’ensemble » : projection de janvier à décembre d’une copie du template par défaut et des sorties annuelles,
- * total et solde (salaire moins total) par mois, bilan annuel.
- * Simulation locale, jamais persistée : salaire, exclusions par mois ou sur tous les mois, lignes ajoutées.
+ * Écran d’une simulation de la vue d’ensemble : projection de janvier à décembre d’une copie du template par défaut
+ * et des sorties annuelles, total et solde (salaire moins total) par mois, bilan annuel.
+ * Sans `simulationId`, c’est une nouvelle simulation copiée à l’ouverture ; sinon la simulation enregistrée.
+ * Salaire, exclusions, montants et lignes ajoutées se modifient localement jusqu’à l’enregistrement.
  */
-import type { TemplatesStore } from '../../application/template/templates-store.js';
-import type { YearlyOutflowsStore } from '../../application/yearly-outflows/yearly-outflows-store.js';
+import type { OverviewSimulationsStore } from '../../application/overview/overview-simulations-store.js';
 import type { BuddjCalculatorDrawerElement } from '../organisms/buddj-calculator-drawer.js';
 import type { BuddjOverviewSimulationAddDrawerElement } from '../organisms/buddj-overview-simulation-add-drawer.js';
 import type { BuddjOverviewAmountEditDrawerElement } from '../organisms/buddj-overview-amount-edit-drawer.js';
 import {
   addLine,
-  createOverviewDraft,
   excludeFromAllMonths,
   hasOverviewChanges,
   isAllMonths,
@@ -91,67 +90,83 @@ function linesTotal(lines: OverviewLine[]): number {
 export class BuddjScreenOverview extends HTMLElement {
   static readonly tagName = 'buddj-screen-overview';
 
-  private _templatesStore?: TemplatesStore;
-  private _yearlyOutflowsStore?: YearlyOutflowsStore;
-  /** Copie de départ, construite une fois le template par défaut et les sorties annuelles chargés. */
-  private _initial: OverviewSimulation | null = null;
+  private _store?: OverviewSimulationsStore;
+  /** null : nouvelle simulation, pas encore enregistrée. */
+  private _simulationId: string | null = null;
+  private _navigateToPath: ((path: string) => void) | null = null;
+  /** Dernière version enregistrée (pour un brouillon, la copie de départ). */
+  private _saved: OverviewSimulation | null = null;
   private _simulation: OverviewSimulation | null = null;
   /** Onglet affiché par mois (charges par défaut), conservé entre les re-renders. */
   private _activeTabByMonth = new Map<number, OverviewLineKind>();
 
   init({
-    templatesStore,
-    yearlyOutflowsStore,
+    overviewSimulationsStore,
+    simulationId,
+    navigateToPath,
   }: {
-    templatesStore: TemplatesStore;
-    yearlyOutflowsStore: YearlyOutflowsStore;
+    overviewSimulationsStore: OverviewSimulationsStore;
+    simulationId: string | null;
+    navigateToPath: (path: string) => void;
   }): void {
-    this._templatesStore = templatesStore;
-    this._yearlyOutflowsStore = yearlyOutflowsStore;
+    this._store = overviewSimulationsStore;
+    this._simulationId = simulationId;
+    this._navigateToPath = navigateToPath;
   }
 
   connectedCallback(): void {
-    if (this.querySelector('#overview')) return;
-    const templatesStore = this._templatesStore;
-    const yearlyOutflowsStore = this._yearlyOutflowsStore;
-    if (!templatesStore || !yearlyOutflowsStore) return;
+    const store = this._store;
+    if (!store || this.querySelector('#overview')) return;
 
     this._renderShell();
     this._attachListeners();
-    templatesStore.addEventListener('templatesStateUpdated', this._onStore);
-    yearlyOutflowsStore.addEventListener('yearlyOutflowsStateUpdated', this._onStore);
-    if (templatesStore.getState().templates.length === 0) templatesStore.emitAction('loadTemplates');
-    yearlyOutflowsStore.emitAction('loadYearlyOutflows');
-    this._ensureDraft();
+    store.addEventListener('overviewSimulationsStateUpdated', this._onStore);
+    if (this._simulationId === null) store.emitAction('loadOverviewDraft');
+    else if (store.getState().simulations === null) store.emitAction('loadOverviewSimulations');
+    this._ensureSimulation();
     this._render();
   }
 
   disconnectedCallback(): void {
-    this._templatesStore?.removeEventListener('templatesStateUpdated', this._onStore);
-    this._yearlyOutflowsStore?.removeEventListener('yearlyOutflowsStateUpdated', this._onStore);
+    this._store?.removeEventListener('overviewSimulationsStateUpdated', this._onStore);
   }
 
   private _onStore = (): void => {
-    this._ensureDraft();
+    this._ensureSimulation();
     this._render();
   };
 
-  /** Copie le template par défaut et les sorties annuelles quand les deux sont chargés. */
-  private _ensureDraft(): void {
-    if (this._simulation || !this._templatesStore || !this._yearlyOutflowsStore) return;
-    const templatesState = this._templatesStore.getState();
-    const yearlyState = this._yearlyOutflowsStore.getState();
-    if (templatesState.isLoading || yearlyState.isLoading) return;
-    if (templatesState.loadErrorMessage || yearlyState.loadErrorMessage) return;
-    const template = templatesState.templates.find((t) => t.isDefault) ?? null;
-    this._initial = createOverviewDraft({ template, yearly: yearlyState.view });
-    this._simulation = this._initial;
+  /** Prend le brouillon ou la simulation enregistrée dès qu’ils sont chargés. */
+  private _ensureSimulation(): void {
+    const store = this._store;
+    if (this._simulation || !store) return;
+    const state = store.getState();
+    if (this._simulationId === null) {
+      if (state.isDraftLoading || !state.draft) return;
+      this._saved = state.draft;
+    } else {
+      if (state.isLoading || state.simulations === null) return;
+      const found = store.getSimulationById(this._simulationId);
+      if (!found) {
+        getToast()?.show({ message: 'Cette simulation n’existe plus', variant: 'error', durationMs: 3500 });
+        this._navigateToPath?.('/overview');
+        return;
+      }
+      this._saved = {
+        name: found.name,
+        salary: found.salary,
+        templateName: found.templateName,
+        lines: found.lines,
+        exclusions: found.exclusions,
+      };
+    }
+    this._simulation = this._saved;
   }
 
-  /** En simulation dès qu’autre chose que le salaire a changé depuis la copie de départ. */
-  private _isSimulating(): boolean {
-    if (!this._simulation || !this._initial) return false;
-    return hasOverviewChanges({ current: { ...this._simulation, salary: this._initial.salary }, saved: this._initial });
+  /** Quelque chose a changé depuis la dernière version enregistrée. */
+  private _hasChanges(): boolean {
+    if (!this._simulation || !this._saved) return false;
+    return hasOverviewChanges({ current: this._simulation, saved: this._saved });
   }
 
   private _setSimulation(simulation: OverviewSimulation): void {
@@ -170,6 +185,7 @@ export class BuddjScreenOverview extends HTMLElement {
     main.innerHTML = `
       <div class="screen-sticky-header-wrap annual-outflows-sticky-wrap overview-sticky-wrap">
         <header class="new-month-header annual-outflows-header overview-header">
+          <a href="/overview" class="overview-back-link">← Toutes les simulations</a>
           <div class="annual-outflows-header-row overview-header-row">
             <h1 class="new-month-title">Vue d'ensemble</h1>
             <buddj-toggle-all target-selector="details.overview-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
@@ -183,7 +199,7 @@ export class BuddjScreenOverview extends HTMLElement {
           <span class="new-month-projected-label">Bilan annuel</span>
           <div class="new-month-projected-sticky-end">
             <span role="status" aria-label="Bilan annuel" data-overview-annual-balance></span>
-            <button type="button" class="btn projected-simulation-end" data-end-projected-simulation hidden aria-label="Terminer la simulation" title="Terminer la simulation">${PROJECTED_SIMULATION_RESET_ICON_SVG}</button>
+            <button type="button" class="btn projected-simulation-end" data-end-projected-simulation hidden aria-label="Annuler les modifications" title="Annuler les modifications">${PROJECTED_SIMULATION_RESET_ICON_SVG}</button>
           </div>
         </div>
         <nav class="overview-strip" aria-label="Soldes par mois"></nav>
@@ -208,8 +224,7 @@ export class BuddjScreenOverview extends HTMLElement {
       }
       if (target.closest('[data-end-projected-simulation]')) {
         e.preventDefault();
-        const initial = this._initial;
-        if (initial) this._updateSimulation((simulation) => ({ ...initial, salary: simulation.salary }));
+        if (this._saved) this._setSimulation(this._saved);
         return;
       }
       const tab = target.closest<HTMLElement>('[data-overview-tab]');
@@ -329,15 +344,14 @@ export class BuddjScreenOverview extends HTMLElement {
   }
 
   private _render(): void {
-    const templatesStore = this._templatesStore;
-    const yearlyOutflowsStore = this._yearlyOutflowsStore;
+    const store = this._store;
     const main = this.querySelector('#overview');
-    if (!templatesStore || !yearlyOutflowsStore || !main) return;
+    if (!store || !main) return;
 
-    const templatesState = templatesStore.getState();
-    const yearlyState = yearlyOutflowsStore.getState();
-    const isLoading = templatesState.isLoading || yearlyState.isLoading;
-    const errorMessage = templatesState.loadErrorMessage ?? yearlyState.loadErrorMessage;
+    const state = store.getState();
+    const isNew = this._simulationId === null;
+    const isLoading = isNew ? state.isDraftLoading : state.isLoading;
+    const errorMessage = isNew ? state.draftErrorMessage : state.loadErrorMessage;
     const simulation = this._simulation;
 
     const loadingEl = main.querySelector<HTMLElement>('.overview-loading');
@@ -352,7 +366,7 @@ export class BuddjScreenOverview extends HTMLElement {
     if (!simulation) return;
 
     const projection = projectOverview({ simulation });
-    const simulating = this._isSimulating();
+    const simulating = this._hasChanges();
 
     const salaryBtn = main.querySelector('[data-overview-salary]');
     if (salaryBtn) salaryBtn.textContent = formatEuros(simulation.salary);

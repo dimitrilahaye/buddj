@@ -80,6 +80,16 @@ import {
 } from './application/savings-account/savings-account-use-cases.js';
 import { SavingsAccountsStore } from './application/savings-account/savings-accounts-store.js';
 import { SavingsTrackerStore } from './application/savings-account/savings-tracker-store.js';
+import type { OverviewSimulationService } from './application/overview/overview-simulation-service.js';
+import { createOverviewSimulationServiceFromApi } from './adapters/overview-simulation-service-from-api.js';
+import {
+  createCreateOverviewSimulation,
+  createDeleteOverviewSimulation,
+  createLoadOverviewDraft,
+  createLoadOverviewSimulations,
+  createUpdateOverviewSimulation,
+} from './application/overview/overview-simulation-use-cases.js';
+import { OverviewSimulationsStore } from './application/overview/overview-simulations-store.js';
 import { createRouter } from './router.js';
 import { createRoutes, DEFAULT_MONTH_ID, DEFAULT_ROUTE } from './router-config.js';
 import { BuddjBurgerPanel } from './components/organisms/buddj-burger-panel.js';
@@ -101,6 +111,7 @@ function isSpaInternalPath(pathname: string): boolean {
     pathname === '/new-month' ||
     pathname === '/spending-tracker' ||
     pathname === '/overview' ||
+    pathname.startsWith('/overview/') ||
     pathname === '/savings-accounts' ||
     pathname === '/savings-tracker' ||
     pathname === '/archived' ||
@@ -121,6 +132,8 @@ const STANDALONE_ROUTE_NAMES = new Set([
   'new-month',
   'spending-tracker',
   'overview',
+  'overview-new',
+  'overview-simulation',
   'savings-tracker',
   'archived',
   'savings',
@@ -139,7 +152,10 @@ function getBodyClassToggles(match: { name: string }): Array<{ class: string; ac
     { class: 'route-annual-outflows', active: match.name === 'annual-outflows' },
     { class: 'route-new-month', active: match.name === 'new-month' },
     { class: 'route-spending-tracker', active: match.name === 'spending-tracker' },
-    { class: 'route-overview', active: match.name === 'overview' },
+    {
+      class: 'route-overview',
+      active: match.name === 'overview' || match.name === 'overview-new' || match.name === 'overview-simulation',
+    },
     { class: 'route-savings-accounts', active: match.name === 'savings-accounts' },
     { class: 'route-savings-tracker', active: match.name === 'savings-tracker' },
     { class: 'route-archived', active: match.name === 'archived' },
@@ -151,7 +167,7 @@ function getBodyClassToggles(match: { name: string }): Array<{ class: string; ac
 const BURGER_LINK_ACTIVE_BY_HREF: Record<string, string[]> = {
   '/savings-tracker': ['savings-tracker'],
   '/spending-tracker': ['spending-tracker'],
-  '/overview': ['overview'],
+  '/overview': ['overview', 'overview-new', 'overview-simulation'],
   '/new-month': ['new-month'],
   '/archived': ['archived'],
   '/templates': ['templates', 'template-detail'],
@@ -169,6 +185,7 @@ export type BootstrapOptions = {
   projectService?: ProjectService;
   spendingTrackerService?: SpendingTrackerService;
   savingsAccountService?: SavingsAccountService;
+  overviewSimulationService?: OverviewSimulationService;
 };
 
 export function bootstrap(options: BootstrapOptions): void {
@@ -182,6 +199,8 @@ export function bootstrap(options: BootstrapOptions): void {
     options.spendingTrackerService ?? createSpendingTrackerServiceFromApi({ apiUrl: config.apiUrl });
   const savingsAccountService =
     options.savingsAccountService ?? createSavingsAccountServiceFromApi({ apiUrl: config.apiUrl });
+  const overviewSimulationService =
+    options.overviewSimulationService ?? createOverviewSimulationServiceFromApi({ apiUrl: config.apiUrl });
   const loadUnarchivedMonths = createLoadUnarchivedMonths({ monthService: options.monthService });
   const putExpensesChecking = createPutExpensesChecking({ monthService: options.monthService });
   const putOutflowsChecking = createPutOutflowsChecking({ monthService: options.monthService });
@@ -293,6 +312,13 @@ export function bootstrap(options: BootstrapOptions): void {
   const savingsTrackerStore = new SavingsTrackerStore({
     loadSavingsTracker: createLoadSavingsTracker({ savingsAccountService }),
   });
+  const overviewSimulationsStore = new OverviewSimulationsStore({
+    loadOverviewSimulations: createLoadOverviewSimulations({ overviewSimulationService }),
+    loadOverviewDraft: createLoadOverviewDraft({ templateService, yearlyOutflowsService }),
+    createOverviewSimulation: createCreateOverviewSimulation({ overviewSimulationService }),
+    updateOverviewSimulation: createUpdateOverviewSimulation({ overviewSimulationService }),
+    deleteOverviewSimulation: createDeleteOverviewSimulation({ overviewSimulationService }),
+  });
   // config injecté là où nécessaire (ex. futur client API : config.apiUrl)
   const outlet = document.getElementById('screen-outlet')!;
 
@@ -338,6 +364,7 @@ export function bootstrap(options: BootstrapOptions): void {
     spendingTrackerStore,
     savingsAccountsStore,
     savingsTrackerStore,
+    overviewSimulationsStore,
     templateService,
     navigateToPath: (path: string) => navigateHolder.navigate?.(path),
     redirectToHome: () => {
