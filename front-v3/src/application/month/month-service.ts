@@ -27,6 +27,8 @@ export interface MonthService {
     weeklyBudgetId: string;
     label: string;
     amount: number;
+    /** Jour de la dépense (YYYY-MM-DD) ; aujourd’hui si absent. */
+    date?: string;
   }): Promise<MonthView>;
   createBudget(input: {
     monthId: string;
@@ -45,6 +47,8 @@ export interface MonthService {
     expenseId: string;
     label: string;
     amount: number;
+    /** Nouveau jour de la dépense (YYYY-MM-DD) ; inchangé si absent. */
+    date?: string;
   }): Promise<MonthView>;
   updateOutflow(input: {
     monthId: string;

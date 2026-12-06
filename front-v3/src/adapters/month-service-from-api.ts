@@ -134,7 +134,7 @@ export function createMonthServiceFromApi({ apiUrl }: { apiUrl: string }): Month
       const data = await getReponseDataOrFail<ApiMonthPayload>(response, url);
       return mapApiMonthPayloadToView(data);
     },
-    async createExpense({ monthId, weeklyBudgetId, label, amount }) {
+    async createExpense({ monthId, weeklyBudgetId, label, amount, date }) {
       const url = `${baseUrl}/months/${encodeURIComponent(monthId)}/weeks/${encodeURIComponent(weeklyBudgetId)}/expenses`;
       let response: Response;
       try {
@@ -142,7 +142,7 @@ export function createMonthServiceFromApi({ apiUrl }: { apiUrl: string }): Month
           method: 'POST',
           credentials: 'include',
           headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-          body: JSON.stringify({ label, amount }),
+          body: JSON.stringify({ label, amount, date }),
         });
       } catch (err) {
         return handleHttpError({ err });
@@ -221,7 +221,7 @@ export function createMonthServiceFromApi({ apiUrl }: { apiUrl: string }): Month
       const data = await getReponseDataOrFail<ApiMonthPayload>(response, url);
       return mapApiMonthPayloadToView(data);
     },
-    async updateExpense({ monthId, weeklyBudgetId, expenseId, label, amount }) {
+    async updateExpense({ monthId, weeklyBudgetId, expenseId, label, amount, date }) {
       const url = `${baseUrl}/months/${encodeURIComponent(monthId)}/weekly/${encodeURIComponent(weeklyBudgetId)}/expenses/${encodeURIComponent(expenseId)}`;
       let response: Response;
       try {
@@ -229,7 +229,7 @@ export function createMonthServiceFromApi({ apiUrl }: { apiUrl: string }): Month
           method: 'PUT',
           credentials: 'include',
           headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-          body: JSON.stringify({ newWeeklyId: weeklyBudgetId, label, amount }),
+          body: JSON.stringify({ newWeeklyId: weeklyBudgetId, label, amount, date }),
         });
       } catch (err) {
         return handleHttpError({ err });

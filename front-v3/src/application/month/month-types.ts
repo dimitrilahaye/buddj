@@ -6,6 +6,8 @@ export interface BudgetExpense {
   desc: string;
   amount: number;
   taken?: boolean;
+  /** Jour de la dépense (YYYY-MM-DD, calendrier local). */
+  day?: string;
 }
 
 export interface Budget {

@@ -13,6 +13,7 @@ import {
   updateOutflowInMonthView,
 } from '../application/month/update-line-in-month-view.js';
 import { splitLeadingEmoji } from '../shared/emoji-label.js';
+import { todayIso } from '../application/spending-tracker/spending-tracker-range.js';
 
 function deepCloneMonths(source: MonthView[]): MonthView[] {
   return JSON.parse(JSON.stringify(source)) as MonthView[];
@@ -161,7 +162,7 @@ export function createMonthServiceFromInMemory({
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
-    async createExpense({ monthId, weeklyBudgetId, label, amount }) {
+    async createExpense({ monthId, weeklyBudgetId, label, amount, date }) {
       if (waitCreateExpense > 0) await new Promise((r) => setTimeout(r, waitCreateExpense));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
@@ -170,6 +171,7 @@ export function createMonthServiceFromInMemory({
         id: expenseId,
         apiLabel: label,
         amount,
+        day: date ?? todayIso(),
       });
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
@@ -215,11 +217,11 @@ export function createMonthServiceFromInMemory({
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
-    async updateExpense({ monthId, weeklyBudgetId, expenseId, label, amount }) {
+    async updateExpense({ monthId, weeklyBudgetId, expenseId, label, amount, date }) {
       if (waitUpdateLine > 0) await new Promise((r) => setTimeout(r, waitUpdateLine));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = updateExpenseInMonthView({ month: months[idx], weeklyBudgetId, expenseId, label, amount });
+      const updated = updateExpenseInMonthView({ month: months[idx], weeklyBudgetId, expenseId, label, amount, day: date });
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },

@@ -7,7 +7,7 @@ import type { MonthView } from './month-view.js';
 export function addExpenseToMonthView(
   month: MonthView,
   weeklyBudgetId: string,
-  expense: { id: string; apiLabel: string; amount: number },
+  expense: { id: string; apiLabel: string; amount: number; day?: string },
 ): MonthView {
   const next = JSON.parse(JSON.stringify(month)) as MonthView;
   const { icon, text } = splitLeadingEmoji({ label: expense.apiLabel, defaultIcon: '💰' });
@@ -20,6 +20,7 @@ export function addExpenseToMonthView(
         desc: text,
         amount: expense.amount,
         taken: false,
+        ...(expense.day ? { day: expense.day } : {}),
       });
       next.projectedBalance = Math.round((next.projectedBalance - expense.amount) * 100) / 100;
       return next;
