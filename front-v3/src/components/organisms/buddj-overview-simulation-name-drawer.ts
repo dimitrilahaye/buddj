@@ -1,8 +1,11 @@
 /**
- * Drawer « Sauvegarder la simulation » de la vue d’ensemble : demande le nom de la nouvelle simulation.
- * Rien n’est envoyé à l’API : `onValidate` reçoit le nom rogné, jamais vide.
+ * Drawer « Sauvegarder la simulation » de la vue d’ensemble : demande l’emoji et le nom de la nouvelle simulation.
+ * Rien n’est envoyé à l’API : `onValidate` reçoit le nom avec son emoji en tête, jamais vide.
  */
+import type { BuddjEmojiPickerDrawerElement } from './buddj-emoji-picker-drawer.js';
 import { getToast } from '../atoms/buddj-toast.js';
+import { escapeHtml } from '../../shared/escape.js';
+import { composeSimulationName, DEFAULT_SIMULATION_ICON } from '../../shared/overview-simulation-name.js';
 import { attachInputClear } from '../../shared/input-clear.js';
 
 export type OverviewSimulationNameOpenOptions = {
@@ -17,9 +20,11 @@ export class BuddjOverviewSimulationNameDrawer extends HTMLElement {
   static readonly tagName = 'buddj-overview-simulation-name-drawer';
 
   private _options: OverviewSimulationNameOpenOptions | null = null;
+  private _emoji = DEFAULT_SIMULATION_ICON;
 
   open(options: OverviewSimulationNameOpenOptions): void {
     this._options = options;
+    this._emoji = DEFAULT_SIMULATION_ICON;
     this.render();
     this.classList.add('charge-add-drawer--open');
     this.attachListeners();
@@ -40,9 +45,12 @@ export class BuddjOverviewSimulationNameDrawer extends HTMLElement {
         <div class="charge-add-drawer-body">
           <div class="charge-add-drawer-field">
             <span class="charge-add-drawer-label">Nom</span>
-            <div class="buddj-input-clear-wrap">
-              <input type="text" class="charge-add-drawer-input" data-overview-name-input placeholder="Ex. Année avec la voiture" aria-label="Nom">
-              <button type="button" class="buddj-input-clear-btn" data-buddj-input-clear aria-label="Effacer le nom" hidden><span aria-hidden="true">×</span></button>
+            <div class="charge-add-drawer-label-row">
+              <button type="button" class="charge-add-emoji-btn" data-overview-name-emoji aria-label="Choisir un emoji">${escapeHtml(this._emoji)}</button>
+              <div class="buddj-input-clear-wrap">
+                <input type="text" class="charge-add-drawer-input" data-overview-name-input placeholder="Ex. Année avec la voiture" aria-label="Nom">
+                <button type="button" class="buddj-input-clear-btn" data-buddj-input-clear aria-label="Effacer le nom" hidden><span aria-hidden="true">×</span></button>
+              </div>
             </div>
           </div>
         </div>
@@ -58,6 +66,7 @@ export class BuddjOverviewSimulationNameDrawer extends HTMLElement {
     this.querySelector('[data-overview-name-backdrop]')?.addEventListener('click', () => this.close());
     this.querySelector('.charge-add-drawer-cancel')?.addEventListener('click', () => this.close());
     this.querySelector('.charge-add-drawer-validate')?.addEventListener('click', () => this.doValidate());
+    this.querySelector('[data-overview-name-emoji]')?.addEventListener('click', () => this.openEmojiPicker());
     const input = this.querySelector<HTMLInputElement>('[data-overview-name-input]');
     const clearError = (): void => {
       input?.closest('.charge-add-drawer-field')?.classList.remove('charge-add-drawer-field--error');
@@ -71,6 +80,18 @@ export class BuddjOverviewSimulationNameDrawer extends HTMLElement {
     if (clearWrap instanceof HTMLElement) attachInputClear({ root: clearWrap });
   }
 
+  private openEmojiPicker(): void {
+    const picker = document.getElementById('emoji-picker-drawer') as BuddjEmojiPickerDrawerElement | null;
+    picker?.open({
+      defaultEmoji: this._emoji,
+      onSelect: (emoji: string) => {
+        this._emoji = emoji;
+        const btn = this.querySelector('[data-overview-name-emoji]');
+        if (btn) btn.textContent = emoji;
+      },
+    });
+  }
+
   private doValidate(): void {
     const input = this.querySelector<HTMLInputElement>('[data-overview-name-input]');
     const name = input?.value.trim() ?? '';
@@ -80,7 +101,7 @@ export class BuddjOverviewSimulationNameDrawer extends HTMLElement {
       return;
     }
     this.close();
-    this._options?.onValidate(name);
+    this._options?.onValidate(composeSimulationName({ icon: this._emoji, text: name }));
   }
 }
 
