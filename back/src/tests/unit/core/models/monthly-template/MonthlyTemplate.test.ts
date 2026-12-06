@@ -231,4 +231,46 @@ describe("Unit | Core | Models | Template | MonthlyTemplate", function () {
       expect(month.budgets).to.have.length(1);
     });
   });
+
+  describe("#duplicate", function () {
+    it("should copy the lines under new ids into a non default template", function () {
+      // given
+      const source = new MonthlyTemplate({
+        id: "source-id",
+        name: "Hiver",
+        isDefault: true,
+        outflows: [
+          new MonthlyOutflowTemplate({ id: "o1", label: "Loyer", amount: 800 }),
+        ],
+        budgets: [
+          new MonthlyWeeklyBudgetTemplate({
+            id: "b1",
+            name: "Courses",
+            initialBalance: 200,
+          }),
+        ],
+      });
+      let counter = 0;
+      const newId = () => `new-${++counter}`;
+
+      // when
+      const copy = source.duplicate({ name: "Hiver (copie)", newId });
+
+      // then
+      expect(copy.id).to.equal("new-1");
+      expect(copy.name).to.equal("Hiver (copie)");
+      expect(copy.isDefault).to.be.false;
+      expect(copy.outflows).to.deep.equal([
+        new MonthlyOutflowTemplate({ id: "new-2", label: "Loyer", amount: 800 }),
+      ]);
+      expect(copy.budgets).to.deep.equal([
+        new MonthlyWeeklyBudgetTemplate({
+          id: "new-3",
+          name: "Courses",
+          initialBalance: 200,
+        }),
+      ]);
+      expect(source.outflows[0].id).to.equal("o1");
+    });
+  });
 });

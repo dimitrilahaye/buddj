@@ -9,6 +9,8 @@ import {
   insertNonDefaultMonthlyTemplate,
 } from "../../../../utils/persistence/seeds/MonthlyTemplateSeeds.js";
 import MonthlyTemplate from "../../../../../core/models/monthly-template/MonthlyTemplate.js";
+import MonthlyOutflowTemplate from "../../../../../core/models/monthly-template/MonthlyOutflowTemplate.js";
+import MonthlyBudgetTemplate from "../../../../../core/models/monthly-template/MonthlyBudgetTemplate.js";
 import { MonthlyTemplateDao } from "../../../../../providers/persistence/entities/MonthlyTemplate.js";
 import { MonthlyOutflowTemplateDao } from "../../../../../providers/persistence/entities/MonthlyOutflowTemplate.js";
 import { MonthlyBudgetTemplateDao } from "../../../../../providers/persistence/entities/MonthlyBudgetTemplate.js";
@@ -194,6 +196,43 @@ describe("Integration | Providers | Persistence | Repositories | MonthlyTemplate
         const found = await repository.getById(template.id);
         expect(found?.name).to.equal("Nouveau template");
         expect(found?.isDefault).to.be.false;
+      });
+
+      it("should insert the template lines", async () => {
+        // given
+        const repository = new MonthlyTemplateRepository();
+        const template = new MonthlyTemplate({
+          id: "0b8a7c1e-2f43-4a7b-9e0d-1c2b3a4d5e6f",
+          name: "Hiver (copie)",
+          isDefault: false,
+          outflows: [
+            new MonthlyOutflowTemplate({
+              id: "1b8a7c1e-2f43-4a7b-9e0d-1c2b3a4d5e6f",
+              label: "Loyer",
+              amount: 800,
+            }),
+          ],
+          budgets: [
+            new MonthlyBudgetTemplate({
+              id: "2b8a7c1e-2f43-4a7b-9e0d-1c2b3a4d5e6f",
+              name: "Courses",
+              initialBalance: 200,
+            }),
+          ],
+        });
+
+        // when
+        await repository.create(template);
+
+        // then
+        const outflows = await MonthlyOutflowTemplateDao.findBy({
+          monthlyTemplateId: template.id,
+        });
+        const budgets = await MonthlyBudgetTemplateDao.findBy({
+          monthlyTemplateId: template.id,
+        });
+        expect(outflows.map((o) => o.toDomain())).to.deep.equal(template.outflows);
+        expect(budgets.map((b) => b.toDomain())).to.deep.equal(template.budgets);
       });
     });
 });
