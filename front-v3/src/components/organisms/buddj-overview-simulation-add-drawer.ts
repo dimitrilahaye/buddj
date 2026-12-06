@@ -1,5 +1,5 @@
 /**
- * Drawer « Simuler une charge / un budget » de la vue d’ensemble : emoji, libellé, montant, portée
+ * Drawer « Ajouter une charge / un budget » de la vue d’ensemble : emoji, libellé, montant, portée
  * (ce mois-ci ou tous les mois). Même allure que le drawer d’ajout de charge annuelle.
  * Rien n’est envoyé à l’API : `onSubmit` reçoit la saisie.
  */
@@ -60,7 +60,7 @@ export class BuddjOverviewSimulationAddDrawer extends HTMLElement {
   private render(): void {
     const options = this._options;
     if (!options) return;
-    const dialogTitle = options.kind === 'charge' ? 'Simuler une charge' : 'Simuler un budget';
+    const dialogTitle = options.kind === 'charge' ? 'Ajouter une charge' : 'Ajouter un budget';
     this.innerHTML = `
       <div class="charge-add-drawer-backdrop" data-overview-sim-backdrop></div>
       <div class="charge-add-drawer-panel" role="dialog" aria-modal="true" aria-label="${dialogTitle}">
