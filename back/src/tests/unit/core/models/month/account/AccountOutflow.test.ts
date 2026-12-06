@@ -16,7 +16,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow", function () 
       const outflow = new AccountOutflow(props);
 
       // then
-      expect(outflow).to.deep.equal({ ...props, pendingFrom: null });
+      expect(outflow).to.deep.equal({ ...props, pendingFrom: null, isYearly: false });
     });
     it("should give an account outflow with data with default isChecked false", function () {
       // given
@@ -34,6 +34,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow", function () 
         ...props,
         isChecked: false,
         pendingFrom: null,
+        isYearly: false,
       });
     });
   });

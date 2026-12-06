@@ -9,6 +9,7 @@ export default class AccountOutflow {
   label: string;
   isChecked: boolean;
   pendingFrom: Date | null = null;
+  isYearly: boolean;
 
   constructor(props: {
     id: string;
@@ -16,11 +17,13 @@ export default class AccountOutflow {
     amount: number;
     isChecked?: boolean;
     pendingFrom?: Date;
+    isYearly?: boolean;
   }) {
     this.id = props.id;
     this.label = props.label;
     this.amount = props.amount;
     this.isChecked = props.isChecked ?? false;
+    this.isYearly = props.isYearly ?? false;
     if (props.pendingFrom) {
       this.pendingFrom = props.pendingFrom;
     }
