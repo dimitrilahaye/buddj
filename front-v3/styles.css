@@ -4,6 +4,8 @@
    ============================================ */
 
 :root {
+  /* Espace entre l'en-tête fixe d'un écran et le début de son contenu. */
+  --screen-content-gap: 1rem;
   --bg: #1a1b23;
   --bg-card: #24262e;
   --bg-card-hover: #2c2e38;
@@ -3953,12 +3955,8 @@ body.route-budgets .budget-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 1.25rem 3rem;
+  padding: var(--screen-content-gap) 1.25rem 3rem;
   -webkit-overflow-scrolling: touch;
-}
-
-body.route-budgets .budget-list {
-  padding-top: 0.5rem;
 }
 
 /* ========== Écran Suivi des dépenses ========== */
@@ -4000,7 +3998,7 @@ buddj-screen-spending-tracker {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 1rem 1.25rem 2rem;
+  padding: var(--screen-content-gap) 1.25rem 2rem;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
 }
@@ -5457,7 +5455,7 @@ body.route-archived buddj-screen-archived .archived-section {
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 1rem 1.25rem 2rem;
+  padding: var(--screen-content-gap) 1.25rem 2rem;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
 }
@@ -5501,7 +5499,7 @@ buddj-screen-template-detail {
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 1.25rem 1.25rem 2rem;
+  padding: var(--screen-content-gap) 1.25rem 2rem;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
 }
@@ -5747,7 +5745,7 @@ main.screen--templates .templates-error {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 1rem 1.25rem 2rem 1.25rem;
+  padding: var(--screen-content-gap) 1.25rem 2rem 1.25rem;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -5992,7 +5990,7 @@ buddj-screen-annual-outflows {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 1rem 1.25rem 2rem 1.25rem;
+  padding: var(--screen-content-gap) 1.25rem 2rem 1.25rem;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -6338,7 +6336,7 @@ buddj-screen-reimbursements .goal-section {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 1rem;
+  padding: var(--screen-content-gap) 1rem 0;
 }
 
 .goal-total-sticky {
@@ -6360,7 +6358,7 @@ buddj-screen-reimbursements .goal-section {
   flex-direction: row;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.7rem 0 0.1rem;
+  padding: 0 0 0.1rem;
 }
 
 .goal-injection-dropdown-item {
@@ -7908,7 +7906,7 @@ buddj-savings-account-switcher[hidden] {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 1rem 1.25rem 2rem;
+  padding: var(--screen-content-gap) 1.25rem 2rem;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
 }
