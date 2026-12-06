@@ -7,6 +7,7 @@ import { createTemplateServiceFromInMemory } from '../../src/adapters/template-s
 import { createYearlyOutflowsServiceFromInMemory } from '../../src/adapters/yearly-outflows-service-from-in-memory.js';
 import { createEmptyYearlyOutflowsView } from '../../src/application/yearly-outflows/yearly-outflows-view.js';
 import type { TemplateView } from '../../src/application/template/template-view.js';
+import type { CreateMonthApiBody } from '../../src/application/new-month/default-new-month-bundle.js';
 import { parseEurosToNumber } from '../../src/shared/goal.js';
 import '../../src/register-components.js';
 import { bootstrap } from '../../src/bootstrap.js';
@@ -332,6 +333,50 @@ describe('écran création de mois', () => {
     await waitFor(() => {
       expect(window.location.pathname.startsWith('/budgets/')).toBe(true);
     });
+  });
+
+  it('envoie les charges et budgets annuels marqués comme tels à la création du mois', async () => {
+    shellDocument();
+    const yearlyView = createEmptyYearlyOutflowsView();
+    yearlyView.months[5] = {
+      outflows: [{ id: 'y1', month: 6, label: 'Taxe', amount: 50 }],
+      budgets: [{ id: 'yb1', month: 6, name: 'Vacances', initialBalance: 300 }],
+    };
+    const monthService = createMonthServiceFromInMemory({ months: [], delayMs: 0, createMonthDelayMs: 0 });
+    let sentBody: CreateMonthApiBody | null = null;
+    const createMonth = monthService.createMonth.bind(monthService);
+    monthService.createMonth = async ({ body }) => {
+      sentBody = body;
+      return createMonth({ body });
+    };
+    bootstrap({
+      authService: createAuthServiceFromInMemory(true),
+      monthService,
+      templateService: createTemplateServiceFromInMemory({
+        templates: [seedTemplate()],
+        delayMs: 0,
+      }),
+      yearlyOutflowsService: createYearlyOutflowsServiceFromInMemory({ initial: yearlyView, delayMs: 0 }),
+    });
+
+    await waitFor(() => screen.getByRole('button', { name: 'Créer le mois' }));
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 500 - 200 - 50 - 300, 5);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Créer le mois' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Confirmer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
+
+    await waitFor(() => expect(sentBody).not.toBeNull());
+    const body = sentBody as unknown as CreateMonthApiBody;
+    expect(body.outflows.map((o) => [o.label, o.isYearly])).toEqual([
+      ['🔥 Loyer', false],
+      [expect.stringContaining('Taxe'), true],
+    ]);
+    expect(body.weeklyBudgets.map((b) => [b.name, b.isYearly])).toEqual([
+      ['🎯 Courses', false],
+      [expect.stringContaining('Vacances'), true],
+    ]);
   });
 
   it('bloque le passage à l’étape 2 si le solde initial est à 0 € (toast + étape 2 cachée)', async () => {
