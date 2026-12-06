@@ -7,15 +7,18 @@ import type { TemplatesStore } from '../../application/template/templates-store.
 import type { YearlyOutflowsStore } from '../../application/yearly-outflows/yearly-outflows-store.js';
 import type { BuddjCalculatorDrawerElement } from '../organisms/buddj-calculator-drawer.js';
 import type { BuddjOverviewSimulationAddDrawerElement } from '../organisms/buddj-overview-simulation-add-drawer.js';
+import type { BuddjOverviewAmountEditDrawerElement } from '../organisms/buddj-overview-amount-edit-drawer.js';
 import {
   addLine,
   createOverviewDraft,
   excludeFromAllMonths,
   hasOverviewChanges,
   isAllMonths,
+  lineAmountForMonth,
   projectOverview,
   removeLine,
   removeLineFromMonth,
+  setLineAmount,
   setLineExcluded,
   setOverviewSalary,
   type OverviewLine,
@@ -61,9 +64,21 @@ function scopeTitle(line: OverviewLine): string {
   return ` title="${escapeAttr(line.months.map((m) => MONTH_NAMES_FR[m]).join(', '))}"`;
 }
 
-function simulatedMenuItems(line: OverviewLine): string {
-  if (line.months.length === 1) return '<button type="button" slot="items" data-action="remove" data-variant="danger">Retirer</button>';
-  return `<button type="button" slot="items" data-action="exclude-all">Exclure de tous les mois</button>
+const EDIT_AMOUNT_ITEM = '<button type="button" slot="items" data-action="edit-amount">Modifier le montant</button>';
+
+function lineMenuItems(line: OverviewLine): string {
+  if (line.origin === 'annual') return EDIT_AMOUNT_ITEM;
+  if (line.origin === 'template') {
+    return `${EDIT_AMOUNT_ITEM}
+          <button type="button" slot="items" data-action="exclude-all">Exclure de tous les mois</button>`;
+  }
+  if (line.months.length === 1) {
+    return `${EDIT_AMOUNT_ITEM}
+          <hr slot="items" class="dropdown-menu-separator" aria-hidden="true" />
+          <button type="button" slot="items" data-action="remove" data-variant="danger">Retirer</button>`;
+  }
+  return `${EDIT_AMOUNT_ITEM}
+          <button type="button" slot="items" data-action="exclude-all">Exclure de tous les mois</button>
           <hr slot="items" class="dropdown-menu-separator" aria-hidden="true" />
           <button type="button" slot="items" data-action="remove-month" data-variant="danger">Retirer de ce mois</button>
           <button type="button" slot="items" data-action="remove" data-variant="danger">Retirer de tous les mois</button>`;
@@ -232,7 +247,9 @@ export class BuddjScreenOverview extends HTMLElement {
       if (!lineId) return;
       e.stopPropagation();
       const actionId = (e as CustomEvent<{ actionId: string }>).detail?.actionId;
-      if (actionId === 'exclude-all') {
+      if (actionId === 'edit-amount') {
+        this._openAmountDrawer({ lineId, monthIndex: Number(dropdown.dataset.overviewMonth) });
+      } else if (actionId === 'exclude-all') {
         this._updateSimulation((simulation) => excludeFromAllMonths(simulation, { lineId }));
       } else if (actionId === 'remove') {
         this._updateSimulation((simulation) => removeLine(simulation, { lineId }));
@@ -268,6 +285,22 @@ export class BuddjScreenOverview extends HTMLElement {
         this._updateSimulation((simulation) =>
           addLine(simulation, { kind, label: `${emoji || DEFAULT_ICON} ${label}`, amount, months }),
         );
+      },
+    });
+  }
+
+  private _openAmountDrawer({ lineId, monthIndex }: { lineId: string; monthIndex: number }): void {
+    const line = this._simulation?.lines.find((l) => l.id === lineId);
+    if (!line) return;
+    const drawer = document.getElementById('overview-amount-edit-drawer') as BuddjOverviewAmountEditDrawerElement | null;
+    drawer?.open({
+      label: splitLeadingEmoji({ label: line.label, defaultIcon: DEFAULT_ICON }).text,
+      monthIndex,
+      months: line.months,
+      amount: lineAmountForMonth(line, monthIndex),
+      onSubmit: ({ amount, months }) => {
+        this._updateSimulation((simulation) => setLineAmount(simulation, { lineId, amount, months }));
+        getToast()?.show({ message: 'Montant modifié' });
       },
     });
   }
@@ -479,26 +512,21 @@ export class BuddjScreenOverview extends HTMLElement {
     const { icon, text } = splitLeadingEmoji({ label: line.label, defaultIcon: DEFAULT_ICON });
     const checkboxId = `overview-cb-${month.monthIndex}-${line.id}`.replace(/[^\w-]/g, '_');
     const dataAttrs = `data-overview-month="${month.monthIndex}" data-overview-line-id="${escapeAttr(line.id)}"`;
-    const menuItem =
-      line.origin === 'template'
-        ? '<button type="button" slot="items" data-action="exclude-all">Exclure de tous les mois</button>'
-        : line.origin === 'added'
-          ? simulatedMenuItems(line)
-          : '';
     const scopeBadge =
       line.origin === 'added'
         ? `<span class="overview-scope-badge" slot="actions"${scopeTitle(line)}>${escapeHtml(scopeBadgeLabel(line))}</span>`
         : '';
-    const menu = menuItem
-      ? `<buddj-actions-dropdown class="line-actions-menu" slot="actions" position="right" ${dataAttrs}>
-          <button type="button" class="btn btn-menu-dots" slot="trigger" title="${escapeAttr(`Actions sur « ${text} »`)}" aria-label="${escapeAttr(`Actions sur « ${text} »`)}">⋮</button>
-          ${menuItem}
-        </buddj-actions-dropdown>`
+    const amountBadge = line.hasMonthAmount
+      ? '<span class="overview-scope-badge overview-amount-badge" slot="actions" title="Montant propre à ce mois">Modifié</span>'
       : '';
+    const menu = `<buddj-actions-dropdown class="line-actions-menu" slot="actions" position="right" ${dataAttrs}>
+          <button type="button" class="btn btn-menu-dots" slot="trigger" title="${escapeAttr(`Actions sur « ${text} »`)}" aria-label="${escapeAttr(`Actions sur « ${text} »`)}">⋮</button>
+          ${lineMenuItems(line)}
+        </buddj-actions-dropdown>`;
     return `<li class="overview-list__row">
       <buddj-line-item class="overview-row overview-row--${line.kind}" checkable-for="${checkboxId}" icon="${escapeAttr(icon)}" label="${escapeAttr(text)}" amount="${line.amount}">
         <input type="checkbox" slot="prefix" id="${checkboxId}" class="charge-taken" ${dataAttrs} aria-label="${escapeAttr(`Exclure « ${text} » du mois`)}" title="Exclure du total projeté"${line.included ? '' : ' checked'} />
-        ${scopeBadge}${menu}
+        ${amountBadge}${scopeBadge}${menu}
       </buddj-line-item>
     </li>`;
   }
