@@ -106,6 +106,28 @@ describe('store des simulations de la vue d’ensemble', () => {
     expect(overviewSimulationService.saved()[0]!.name).toBe('Année chargée');
   });
 
+  it('duplique une simulation avec tout son contenu, sous un nom de copie libre', async () => {
+    const { store, overviewSimulationService } = setup();
+    await loaded(store);
+    let saved = nextEvent<OverviewSimulationSaved>(store, 'overviewSimulationSaved');
+    store.emitAction('duplicateOverviewSimulation', { id: 'existing' });
+    expect((await saved).simulation).toMatchObject({
+      id: 'simulation-1',
+      name: 'Année tranquille (copie)',
+      salary: 2000,
+      templateName: 'Perso',
+    });
+    saved = nextEvent<OverviewSimulationSaved>(store, 'overviewSimulationSaved');
+    store.emitAction('duplicateOverviewSimulation', { id: 'existing' });
+    expect((await saved).action).toBe('duplicate');
+    expect(store.getState().simulations!.map((s) => s.name)).toEqual([
+      'Année tranquille (copie 2)',
+      'Année tranquille (copie)',
+      'Année tranquille',
+    ]);
+    expect(overviewSimulationService.saved()).toHaveLength(3);
+  });
+
   it('retire une simulation supprimée', async () => {
     const { store } = setup();
     await loaded(store);

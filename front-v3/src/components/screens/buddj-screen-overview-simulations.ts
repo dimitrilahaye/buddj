@@ -69,7 +69,12 @@ export class BuddjScreenOverviewSimulations extends HTMLElement {
     const dropdown = (e.target as Element | null)?.closest?.('buddj-actions-dropdown');
     if (dropdown?.getAttribute('data-dropdown-role') !== 'overview-simulation' || !this._store) return;
     const { actionId, targetId } = (e as CustomEvent<{ actionId: string; targetId: string }>).detail ?? {};
-    if (actionId !== 'delete' || !targetId) return;
+    if (!targetId) return;
+    if (actionId === 'duplicate') {
+      this._store.emitAction('duplicateOverviewSimulation', { id: targetId });
+      return;
+    }
+    if (actionId !== 'delete') return;
     const simulation = this._store.getSimulationById(targetId);
     if (!simulation) return;
     const modal = document.getElementById('delete-confirm-modal') as BuddjConfirmModalElement | null;
@@ -83,14 +88,21 @@ export class BuddjScreenOverviewSimulations extends HTMLElement {
   };
 
   private _onSaved = (e: Event): void => {
-    if ((e as CustomEvent<OverviewSimulationSaved>).detail?.action !== 'delete') return;
-    getToast()?.show({ message: 'Simulation supprimée' });
+    const action = (e as CustomEvent<OverviewSimulationSaved>).detail?.action;
+    if (action === 'delete') getToast()?.show({ message: 'Simulation supprimée' });
+    else if (action === 'duplicate') getToast()?.show({ message: 'Simulation dupliquée' });
   };
 
   private _onFailed = (e: Event): void => {
     const detail = (e as CustomEvent<OverviewSimulationFailed>).detail;
-    if (detail?.action !== 'delete') return;
-    getToast()?.show({ message: detail.message || 'Impossible de supprimer la simulation', variant: 'error', durationMs: 3500 });
+    const fallback =
+      detail?.action === 'delete'
+        ? 'Impossible de supprimer la simulation'
+        : detail?.action === 'duplicate'
+          ? 'Impossible de dupliquer la simulation'
+          : null;
+    if (!detail || !fallback) return;
+    getToast()?.show({ message: detail.message || fallback, variant: 'error', durationMs: 3500 });
   };
 
   private _renderShell(): void {
@@ -162,6 +174,8 @@ export class BuddjScreenOverviewSimulations extends HTMLElement {
     const title = escapeAttr(`Actions sur « ${name} »`);
     dropdown.innerHTML = `
       <button type="button" class="btn btn-menu-dots" slot="trigger" title="${title}" aria-label="${title}"${busy ? ' disabled' : ''}>⋮</button>
+      <button type="button" slot="items" data-action="duplicate">Dupliquer</button>
+      <hr slot="items" class="dropdown-menu-separator" aria-hidden="true" />
       <button type="button" slot="items" data-action="delete" data-variant="danger">Supprimer</button>
     `;
     return dropdown;

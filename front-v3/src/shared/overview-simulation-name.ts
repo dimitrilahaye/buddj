@@ -14,3 +14,17 @@ export function composeSimulationName({ icon, text }: { icon: string; text: stri
   const trimmed = text.trim();
   return trimmed ? `${icon || DEFAULT_SIMULATION_ICON} ${trimmed}` : '';
 }
+
+function isSameName(a: string, b: string): boolean {
+  return a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLowerCase('fr');
+}
+
+/** Nom d’une copie, comme pour les templates : « X (copie) », puis « X (copie 2) »… si déjà pris. */
+export function copySimulationName({ sourceName, takenNames }: { sourceName: string; takenNames: readonly string[] }): string {
+  const isTaken = (candidate: string) => takenNames.some((name) => isSameName(name, candidate));
+  const base = sourceName.trim();
+  if (!isTaken(`${base} (copie)`)) return `${base} (copie)`;
+  let index = 2;
+  while (isTaken(`${base} (copie ${index})`)) index += 1;
+  return `${base} (copie ${index})`;
+}
