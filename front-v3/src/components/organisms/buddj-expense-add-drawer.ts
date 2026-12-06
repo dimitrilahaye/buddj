@@ -1,5 +1,6 @@
 /**
- * Drawer d’ajout d’une dépense dans un budget : emoji (picker global), label, montant (calculette globale), Annuler / Valider.
+ * Drawer d’ajout d’une dépense dans un budget : emoji (picker global), label, montant (calculette globale),
+ * date (calendrier en mode jour, aujourd’hui par défaut), Annuler / Valider.
  * Même modèle que l’ajout de charge. En édition (`onValidate` fourni), pré-remplit les champs et rend la main
  * à l’appelant au lieu d’émettre `buddj-expense-add-submit`.
  */
@@ -9,12 +10,19 @@ import type { BuddjCalculatorDrawerElement } from './buddj-calculator-drawer.js'
 import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import { attachInputClear } from '../../shared/input-clear.js';
 import { parseEurosToNumber } from '../../shared/goal.js';
+import { formatDay } from '../../shared/format-day.js';
+import { todayIso } from '../../application/spending-tracker/spending-tracker-range.js';
+import './buddj-date-range-picker-drawer.js';
+import type { BuddjDateRangePickerDrawerElement } from './buddj-date-range-picker-drawer.js';
 
 const DEFAULT_EXPENSE_EMOJI = '🛒';
 const DEFAULT_TITLE = 'Ajouter une dépense';
 
-/** Callback d’édition : libellé API (emoji + texte) et montant numérique. */
-export type ExpenseDrawerOnValidate = (apiLabel: string, amount: number) => void;
+/**
+ * Callback d’édition : libellé API (emoji + texte), montant numérique et jour (YYYY-MM-DD),
+ * ce dernier seulement s’il a été changé.
+ */
+export type ExpenseDrawerOnValidate = (apiLabel: string, amount: number, date?: string) => void;
 
 export type BuddjExpenseAddDrawerOpenOptions = {
   weeklyBudgetId?: string;
@@ -23,6 +31,8 @@ export type BuddjExpenseAddDrawerOpenOptions = {
   /** Montant formaté (ex. « 12,50 € »). */
   initialAmount?: string;
   initialEmoji?: string;
+  /** Jour de la dépense (YYYY-MM-DD) ; aujourd’hui si absent. */
+  initialDay?: string;
   onValidate?: ExpenseDrawerOnValidate;
 };
 
@@ -38,6 +48,9 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
   private _emoji = DEFAULT_EXPENSE_EMOJI;
   private _weeklyBudgetId = '';
   private _title = DEFAULT_TITLE;
+  private _today = '';
+  private _initialDate = '';
+  private _date = '';
   private _onValidate: ExpenseDrawerOnValidate | null = null;
 
   open(opts?: BuddjExpenseAddDrawerOpenOptions): void {
@@ -46,6 +59,9 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
     this._label = opts?.initialLabel ?? '';
     this._amount = opts?.initialAmount ?? '0,00 €';
     this._emoji = opts?.initialEmoji ?? DEFAULT_EXPENSE_EMOJI;
+    this._today = todayIso();
+    this._initialDate = opts?.initialDay ?? this._today;
+    this._date = this._initialDate;
     this._onValidate = opts?.onValidate ?? null;
     this.render();
     this.classList.add('expense-add-drawer--open');
@@ -79,12 +95,17 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
             <span class="expense-add-drawer-label">Montant</span>
             <button type="button" class="expense-add-drawer-amount" data-expense-add-amount aria-label="Montant (ouvrir la calculatrice)">${escapeHtml(this._amount)}</button>
           </label>
+          <div class="expense-add-drawer-field">
+            <span class="expense-add-drawer-label">Date</span>
+            <button type="button" class="expense-add-drawer-amount" data-expense-add-date aria-haspopup="dialog" aria-label="Date : ${escapeAttr(formatDay(this._date))}">${escapeHtml(formatDay(this._date))}</button>
+          </div>
         </div>
         <div class="expense-add-drawer-footer">
           <button type="button" class="btn expense-add-drawer-cancel">Annuler</button>
           <button type="button" class="btn expense-add-drawer-validate">Valider</button>
         </div>
       </div>
+      <buddj-date-range-picker-drawer></buddj-date-range-picker-drawer>
     `;
   }
 
@@ -107,6 +128,8 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
 
     const amountBtn = this.querySelector('[data-expense-add-amount]');
     amountBtn?.addEventListener('click', () => this.openCalculator());
+
+    this.querySelector('[data-expense-add-date]')?.addEventListener('click', () => this.openDatePicker());
 
     const cancelBtn = this.querySelector('.expense-add-drawer-cancel');
     cancelBtn?.addEventListener('click', () => this.close());
@@ -145,6 +168,23 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
     });
   }
 
+  private openDatePicker(): void {
+    const picker = this.querySelector('buddj-date-range-picker-drawer') as BuddjDateRangePickerDrawerElement | null;
+    picker?.open({
+      mode: 'day',
+      range: { from: this._date, to: this._date },
+      today: this._today,
+      onValidate: ({ from }) => {
+        this._date = from;
+        const button = this.querySelector('[data-expense-add-date]');
+        if (button) {
+          button.textContent = formatDay(from);
+          button.setAttribute('aria-label', `Date : ${formatDay(from)}`);
+        }
+      },
+    });
+  }
+
   private updateAmountDisplay(): void {
     const el = this.querySelector('[data-expense-add-amount]');
     if (el) el.textContent = this._amount;
@@ -172,7 +212,7 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
     const onValidate = this._onValidate;
     this.close();
     if (onValidate) {
-      onValidate(apiLabel, amountNum);
+      onValidate(apiLabel, amountNum, this._date !== this._initialDate ? this._date : undefined);
       return;
     }
     this.dispatchEvent(
@@ -183,6 +223,7 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
           weeklyBudgetId: this._weeklyBudgetId,
           label: apiLabel,
           amount: amountNum,
+          date: this._date,
         },
       }),
     );

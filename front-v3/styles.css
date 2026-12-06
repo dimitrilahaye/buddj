@@ -2546,7 +2546,8 @@ buddj-expense-add-drawer.expense-add-drawer--open {
 }
 
 buddj-expense-add-drawer.expense-add-drawer--open .expense-add-drawer-backdrop,
-buddj-expense-add-drawer.expense-add-drawer--open .expense-add-drawer-panel {
+buddj-expense-add-drawer.expense-add-drawer--open .expense-add-drawer-panel,
+buddj-expense-add-drawer.expense-add-drawer--open buddj-date-range-picker-drawer {
   pointer-events: auto;
 }
 
