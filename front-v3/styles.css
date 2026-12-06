@@ -6251,50 +6251,32 @@ buddj-screen-overview {
   color: var(--coral);
 }
 
-.overview-strip {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.35rem;
-  padding: 0.6rem 1.25rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: var(--bg);
+/* Grille des soldes : le solde arrondi de chaque mois sous son nom. */
+.overview-month-grid .month-grid__name {
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--navy-soft);
 }
 
-.overview-strip-month {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 0.3rem 0.1rem;
-  border-radius: var(--radius);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: var(--bg-card);
-  cursor: pointer;
-  font-family: inherit;
-  min-width: 0;
+.overview-month-grid .month-grid__month--selected .month-grid__name {
+  color: var(--white);
 }
 
-.overview-strip-month.overview-balance--positive {
+.overview-month-grid .month-grid__month.overview-balance--positive {
   border-color: rgba(129, 178, 154, 0.35);
 }
 
-.overview-strip-month.overview-balance--negative {
+.overview-month-grid .month-grid__month.overview-balance--negative {
   border-color: var(--coral);
   background: rgba(229, 83, 75, 0.12);
 }
 
-.overview-strip-month-name {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--navy-soft);
-}
-
-.overview-strip-month-balance {
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 0.8rem;
-  color: inherit;
+/* Le mois choisi garde son style, quel que soit le signe de son solde. */
+.overview-month-grid .month-grid__month.month-grid__month--selected {
+  background: linear-gradient(135deg, var(--coral), #c96a52);
+  border-color: transparent;
+  color: var(--white);
 }
 
 .overview-no-default {

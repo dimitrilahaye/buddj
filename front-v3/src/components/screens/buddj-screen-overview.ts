@@ -3,6 +3,7 @@
  * et des sorties annuelles, total et solde (salaire moins total) par mois, bilan annuel.
  * Sans `simulationId`, c’est une nouvelle simulation copiée à l’ouverture ; sinon la simulation enregistrée.
  * Salaire, exclusions, montants et lignes ajoutées se modifient localement jusqu’à l’enregistrement.
+ * Un mois à la fois, choisi dans la grille des soldes (le mois en cours à l’ouverture).
  */
 import type {
   OverviewSimulationFailed,
@@ -43,10 +44,11 @@ import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import { splitLeadingEmoji } from '../../shared/emoji-label.js';
 import { PROJECTED_SIMULATION_RESET_ICON_SVG } from '../../shared/projected-simulation.js';
 import { getToast } from '../atoms/buddj-toast.js';
-import { MONTH_NAMES_FR, MONTH_SHORT_NAMES_FR } from '../../shared/month-names.js';
+import { MONTH_NAMES_FR } from '../../shared/month-names.js';
+import { currentMonthIndex, monthGridHtml, monthPanelAttrs, showMonth } from '../../shared/month-grid.js';
 
 const MONTH_NAMES = MONTH_NAMES_FR;
-const MONTH_SHORT_NAMES = MONTH_SHORT_NAMES_FR;
+const MONTH_GRID_ID = 'overview';
 
 const DEFAULT_ICON = '💰';
 
@@ -127,6 +129,8 @@ export class BuddjScreenOverview extends HTMLElement {
   private _simulation: OverviewSimulation | null = null;
   /** Onglet affiché par mois (charges par défaut), conservé entre les re-renders. */
   private _activeTabByMonth = new Map<number, OverviewLineKind>();
+  /** Mois affiché (0 = janvier), conservé entre les re-renders. */
+  private _selectedMonth = currentMonthIndex();
 
   init({
     overviewSimulationsStore,
@@ -335,10 +339,11 @@ export class BuddjScreenOverview extends HTMLElement {
           <a href="/overview" class="overview-back-link">← Toutes les simulations</a>
           <div class="annual-outflows-header-row overview-header-row">
             <h1 class="new-month-title">Simulation</h1>
-            <buddj-toggle-all target-selector="details.overview-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
           </div>
         </header>
-        <nav class="overview-strip" aria-label="Soldes par mois"></nav>
+        <div class="month-grid-wrap overview-month-grid-wrap">
+          <div class="month-grid overview-month-grid" role="tablist" aria-label="Soldes par mois" data-overview-month-grid></div>
+        </div>
       </div>
       <div class="overview-scroll">
         <div class="overview-summary">
@@ -370,7 +375,7 @@ export class BuddjScreenOverview extends HTMLElement {
           <p class="overview-no-default-message">Aucun template par défaut : seules les sorties annuelles sont comptées.</p>
           <a href="/templates" class="months-empty-placeholder__cta">Définir un template par défaut</a>
         </div>
-        <section class="annual-outflows-sections overview-sections" aria-label="Mois de l’année"></section>
+        <div class="annual-outflows-sections overview-sections"></div>
         <div class="overview-save-row overview-save-row--bottom">
           <button type="button" class="btn overview-save-btn" data-overview-save hidden></button>
         </div>
@@ -410,9 +415,10 @@ export class BuddjScreenOverview extends HTMLElement {
         });
         return;
       }
-      const stripButton = target.closest<HTMLElement>('[data-overview-strip-month]');
-      if (stripButton) {
-        this._focusMonth(Number(stripButton.dataset.overviewStripMonth));
+      const monthTab = target.closest<HTMLElement>('[data-month-grid-index]');
+      if (monthTab) {
+        this._selectedMonth = Number(monthTab.dataset.monthGridIndex);
+        showMonth({ root: this, monthIndex: this._selectedMonth });
         return;
       }
       const addButton = target.closest<HTMLElement>('[data-overview-sim-add]');
@@ -503,7 +509,7 @@ export class BuddjScreenOverview extends HTMLElement {
 
   private _selectTab({ monthIndex, kind }: { monthIndex: number; kind: OverviewLineKind }): void {
     this._activeTabByMonth.set(monthIndex, kind);
-    const details = this.querySelector(`details.overview-month[data-month-index="${monthIndex}"]`);
+    const details = this.querySelector(`.overview-month[data-month-index="${monthIndex}"]`);
     if (!details) return;
     details.querySelectorAll<HTMLElement>('[data-overview-tab]').forEach((t) => {
       const active = t.dataset.overviewTab === kind;
@@ -515,13 +521,6 @@ export class BuddjScreenOverview extends HTMLElement {
       panel.hidden = !active;
       panel.classList.toggle('template-detail-panel--hidden', !active);
     });
-  }
-
-  private _focusMonth(monthIndex: number): void {
-    const details = this.querySelector<HTMLDetailsElement>(`details.overview-month[data-month-index="${monthIndex}"]`);
-    if (!details) return;
-    details.open = true;
-    details.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }
 
   private _render(): void {
@@ -568,17 +567,18 @@ export class BuddjScreenOverview extends HTMLElement {
       saveBtn.disabled = state.busy || (!isNew && (!simulating || simulation.name.trim() === ''));
     });
 
-    const strip = main.querySelector('.overview-strip');
-    if (strip) {
-      strip.innerHTML = projection.months
-        .map((m) => {
-          const monthName = MONTH_NAMES[m.monthIndex]!;
-          return `<button type="button" class="overview-strip-month ${balanceClass(m.balance)}" data-overview-strip-month="${m.monthIndex}" aria-label="${escapeAttr(`${monthName} : ${formatSignedEuros(m.balance)}`)}">
-            <span class="overview-strip-month-name" aria-hidden="true">${MONTH_SHORT_NAMES[m.monthIndex]}</span>
-            <span class="overview-strip-month-balance" aria-hidden="true">${escapeHtml(formatSignedShort(m.balance))}</span>
-          </button>`;
-        })
-        .join('');
+    const grid = main.querySelector('[data-overview-month-grid]');
+    if (grid) {
+      grid.innerHTML = monthGridHtml({
+        idPrefix: MONTH_GRID_ID,
+        selectedMonth: this._selectedMonth,
+        cells: projection.months.map((m) => ({
+          monthIndex: m.monthIndex,
+          ariaLabel: `${MONTH_NAMES[m.monthIndex]!} : ${formatSignedEuros(m.balance)}`,
+          extraClass: balanceClass(m.balance),
+          detailHtml: escapeHtml(formatSignedShort(m.balance)),
+        })),
+      });
     }
 
     const sections = main.querySelector('.overview-sections');
@@ -587,24 +587,12 @@ export class BuddjScreenOverview extends HTMLElement {
       sections.innerHTML = '';
       return;
     }
-    const openMonths = new Set<string>();
-    sections.querySelectorAll<HTMLDetailsElement>('details.overview-month').forEach((d) => {
-      if (d.open && d.dataset.monthIndex) openMonths.add(d.dataset.monthIndex);
-    });
     sections.innerHTML = projection.months
-      .map((m) => this._monthHtml({ month: m, templateName: simulation.templateName, open: openMonths.has(String(m.monthIndex)) }))
+      .map((m) => this._monthHtml({ month: m, templateName: simulation.templateName }))
       .join('');
   }
 
-  private _monthHtml({
-    month,
-    templateName,
-    open,
-  }: {
-    month: OverviewMonth;
-    templateName: string | null;
-    open: boolean;
-  }): string {
+  private _monthHtml({ month, templateName }: { month: OverviewMonth; templateName: string | null }): string {
     const monthName = MONTH_NAMES[month.monthIndex]!;
     const activeTab = this._activeTabByMonth.get(month.monthIndex) ?? 'charge';
     const tabs = (['charge', 'budget'] as const)
@@ -622,23 +610,20 @@ export class BuddjScreenOverview extends HTMLElement {
       })
       .join('');
     return `
-      <details class="overview-month annual-outflows-month" data-month-index="${month.monthIndex}" aria-label="${escapeAttr(monthName)}"${open ? ' open' : ''}>
-        <summary class="annual-outflows-month-summary">
-          <span class="annual-outflows-month-toggle" aria-hidden="true">▼</span>
-          <div class="annual-outflows-month-summary-inner">
-            <div class="annual-outflows-month-summary-row annual-outflows-month-summary-row--title">${escapeHtml(monthName)}</div>
-            <div class="annual-outflows-month-summary-row annual-outflows-month-summary-row--recap">
-              <span>Sorties <span role="status" aria-label="${escapeAttr(`Total des sorties de ${monthName}`)}">${escapeHtml(formatEuros(month.total))}</span></span>
-              <span class="annual-outflows-recap-sep" aria-hidden="true"></span>
-              <span>Solde <span role="status" aria-label="${escapeAttr(`Solde de ${monthName}`)}" class="${balanceClass(month.balance)}">${escapeHtml(formatSignedEuros(month.balance))}</span></span>
-            </div>
+      <section class="overview-month annual-outflows-month" data-month-index="${month.monthIndex}" ${monthPanelAttrs({ idPrefix: MONTH_GRID_ID, monthIndex: month.monthIndex, selectedMonth: this._selectedMonth })}>
+        <header class="annual-outflows-month-header">
+          <h2 class="annual-outflows-month-summary-row annual-outflows-month-summary-row--title">${escapeHtml(monthName)}</h2>
+          <div class="annual-outflows-month-summary-row annual-outflows-month-summary-row--recap">
+            <span>Sorties <span role="status" aria-label="${escapeAttr(`Total des sorties de ${monthName}`)}">${escapeHtml(formatEuros(month.total))}</span></span>
+            <span class="annual-outflows-recap-sep" aria-hidden="true"></span>
+            <span>Solde <span role="status" aria-label="${escapeAttr(`Solde de ${monthName}`)}" class="${balanceClass(month.balance)}">${escapeHtml(formatSignedEuros(month.balance))}</span></span>
           </div>
-        </summary>
+        </header>
         <div class="annual-outflows-month-content overview-month-content">
           <div class="overview-tabs" role="tablist" aria-label="${escapeAttr(`Charges ou budgets de ${monthName}`)}">${tabs}</div>
           ${panels}
         </div>
-      </details>
+      </section>
     `;
   }
 

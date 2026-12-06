@@ -99,13 +99,20 @@ async function listedNames(): Promise<string[]> {
 async function editor(): Promise<HTMLElement> {
   return waitFor(() => {
     const main = outlet().querySelector<HTMLElement>('#overview')!;
-    expect(within(main).getByRole('group', { name: 'Décembre' })).toBeTruthy();
+    expect(monthPanel({ main, month: 'Décembre' })).toBeTruthy();
     return main;
   });
 }
 
+/** Choisit le mois dans la grille des soldes et renvoie son panneau. */
+function monthPanel({ main, month }: { main: HTMLElement; month: string }): HTMLElement {
+  const grid = within(main).getByRole('tablist', { name: 'Soldes par mois' });
+  fireEvent.click(within(grid).getByRole('tab', { name: new RegExp(`^${month} :`) }));
+  return within(main).getByRole('tabpanel', { name: month });
+}
+
 function monthTotal({ main, month }: { main: HTMLElement; month: string }): string {
-  return within(within(main).getByRole('group', { name: month }))
+  return within(monthPanel({ main, month }))
     .getByRole('status', { name: `Total des sorties de ${month}` })
     .textContent!.trim();
 }
@@ -244,7 +251,7 @@ describe('vue d’ensemble, simulations enregistrées', () => {
 
     const saveButtons = within(main).getAllByRole('button', { name: 'Sauvegarder la simulation' });
     expect(saveButtons).toHaveLength(2);
-    expect(saveButtons[1]!.compareDocumentPosition(within(main).getByRole('group', { name: 'Décembre' })) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    expect(saveButtons[1]!.compareDocumentPosition(monthPanel({ main, month: 'Décembre' })) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     fireEvent.click(saveButtons[1]!);
     const drawer = screen.getByRole('dialog', { name: 'Sauvegarder la simulation' });
     expect(within(drawer).getByRole('button', { name: 'Choisir un emoji' }).textContent?.trim()).toBe('📊');
