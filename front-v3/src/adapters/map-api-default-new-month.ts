@@ -1,6 +1,7 @@
 import type {
   DefaultNewMonthBundle,
   PendingBudgetForNewMonth,
+  PendingDebitsForNewMonth,
   PendingExpenseForNewMonth,
   PendingOutflowForNewMonth,
 } from '../application/new-month/default-new-month-bundle.js';
@@ -66,6 +67,19 @@ function mapPendingBudget(row: ApiPendingBudgetLike): PendingBudgetForNewMonth |
     pendingFrom: toIsoDate(row.pendingFrom),
     expenses,
   };
+}
+
+/** Réponse GET /pending-debits : { outflows, budgets }. */
+export function mapApiPendingDebitsToView(data: unknown): PendingDebitsForNewMonth {
+  if (data == null || typeof data !== 'object') return emptyPendingDebits();
+  const p = data as Record<string, unknown>;
+  const outflows = Array.isArray(p.outflows)
+    ? p.outflows.map((x) => mapPendingOutflow(x as ApiPendingOutflowLike)).filter((x): x is PendingOutflowForNewMonth => x != null)
+    : [];
+  const budgets = Array.isArray(p.budgets)
+    ? p.budgets.map((x) => mapPendingBudget(x as ApiPendingBudgetLike)).filter((x): x is PendingBudgetForNewMonth => x != null)
+    : [];
+  return { outflows, budgets };
 }
 
 /**

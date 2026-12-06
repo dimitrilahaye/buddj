@@ -27,15 +27,18 @@ export type PendingBudgetForNewMonth = {
   expenses: PendingExpenseForNewMonth[];
 };
 
-export type DefaultNewMonthBundle = {
-  template: TemplateView | null;
-  pendingDebits: {
-    outflows: PendingOutflowForNewMonth[];
-    budgets: PendingBudgetForNewMonth[];
-  };
+/** Charges et budgets reportés des mois précédents (GET /pending-debits). */
+export type PendingDebitsForNewMonth = {
+  outflows: PendingOutflowForNewMonth[];
+  budgets: PendingBudgetForNewMonth[];
 };
 
-export function emptyPendingDebits(): DefaultNewMonthBundle['pendingDebits'] {
+export type DefaultNewMonthBundle = {
+  template: TemplateView | null;
+  pendingDebits: PendingDebitsForNewMonth;
+};
+
+export function emptyPendingDebits(): PendingDebitsForNewMonth {
   return { outflows: [], budgets: [] };
 }
 

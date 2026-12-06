@@ -1,5 +1,5 @@
 /**
- * Écran « Créer un nouveau mois » : GET /months/template/default, GET yearly-outflows,
+ * Écran « Créer un nouveau mois » : GET /months/template, GET /pending-debits, GET yearly-outflows,
  * formulaire local, POST /months à la validation.
  */
 import type { BuddjConfirmModalElement } from '../molecules/buddj-confirm-modal.js';
@@ -11,13 +11,19 @@ import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import { formatEuros, parseEurosToNumber } from '../../shared/goal.js';
 import { splitLeadingEmoji } from '../../shared/emoji-label.js';
 import type { TemplateService } from '../../application/template/template-service.js';
+import type { TemplateView } from '../../application/template/template-view.js';
+import { pickInitialTemplate } from '../../application/template/template-order.js';
 import type { MonthStore } from '../../application/month/month-store.js';
 import type { YearlyOutflowsStore } from '../../application/yearly-outflows/yearly-outflows-store.js';
 import {
   buildCreateMonthApiBody,
   computeNewMonthProjectedBalance,
 } from '../../application/new-month/default-new-month-bundle.js';
-import type { PendingExpenseForNewMonth } from '../../application/new-month/default-new-month-bundle.js';
+import type {
+  PendingDebitsForNewMonth,
+  PendingExpenseForNewMonth,
+} from '../../application/new-month/default-new-month-bundle.js';
+import { emptyPendingDebits } from '../../application/new-month/default-new-month-bundle.js';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -146,7 +152,9 @@ export class BuddjScreenNewMonth extends HTMLElement {
     return this._pendingBudgets.filter((b) => b.expenses.length === 0);
   }
   private _pendingScrollStep: number | null = null;
-  private _noDefaultTemplate = false;
+  private _templates: TemplateView[] = [];
+  private _selectedTemplateId: string | null = null;
+  private _pendingDebits: PendingDebitsForNewMonth = emptyPendingDebits();
   private _loadError: string | null = null;
   private _loading = true;
   private _submitting = false;
@@ -212,7 +220,6 @@ export class BuddjScreenNewMonth extends HTMLElement {
     this._visibleStep = 1;
     this._activeStep = 1;
     this._pendingScrollStep = null;
-    this._noDefaultTemplate = false;
     this._loadError = null;
     this._loading = true;
     this._submitting = false;
@@ -253,66 +260,16 @@ export class BuddjScreenNewMonth extends HTMLElement {
     };
 
     try {
-      const bundle = await templateService.getDefaultForNewMonth();
-      if (bundle.template === null) {
-        this._noDefaultTemplate = true;
-        this._charges = [];
-        this._budgets = [];
-        this._pendingCharges = [];
-        this._pendingBudgets = [];
-      } else {
-        this._noDefaultTemplate = false;
-        const t = bundle.template;
-        this._initialBalance = formatEuros(Number(t.startingBalance));
-        const ref = new Date(t.month);
-        if (!Number.isNaN(ref.getTime())) {
-          this._month = ref.getUTCMonth();
-          this._year = ref.getUTCFullYear();
-        }
-        this._charges = t.outflows.map((o) => {
-          const { icon, text } = splitLeadingEmoji({ label: o.label, defaultIcon: '💰' });
-          return {
-            id: o.id,
-            icon,
-            label: text,
-            amount: o.amount,
-            includedInProjected: true,
-          };
-        });
-        this._budgets = t.budgets.map((b) => {
-          const { icon, text } = splitLeadingEmoji({ label: b.name, defaultIcon: '💰' });
-          return {
-            id: b.id,
-            icon,
-            label: text,
-            amount: b.initialBalance,
-            includedInProjected: true,
-          };
-        });
-        this._pendingCharges = bundle.pendingDebits.outflows.map((o) => {
-          const { icon, text } = splitLeadingEmoji({ label: o.label, defaultIcon: '💰' });
-          return {
-            id: o.id,
-            icon,
-            label: text,
-            amount: o.amount,
-            pendingFrom: o.pendingFrom,
-          };
-        });
-        this._pendingBudgets = bundle.pendingDebits.budgets.map((b) => {
-          const { icon, text } = splitLeadingEmoji({ label: b.name, defaultIcon: '💰' });
-          return {
-            id: b.id,
-            icon,
-            label: text,
-            initialBalance: b.initialBalance,
-            currentBalance: b.currentBalance,
-            pendingFrom: b.pendingFrom,
-            expenses: b.expenses.map((e) => ({ ...e })),
-          };
-        });
+      const [templates, pendingDebits] = await Promise.all([
+        templateService.getAllTemplates(),
+        templateService.getPendingDebits(),
+      ]);
+      this._templates = templates;
+      this._pendingDebits = pendingDebits;
+      if (!templates.some((t) => t.id === this._selectedTemplateId)) {
+        this._selectedTemplateId = pickInitialTemplate(templates)?.id ?? null;
       }
-      this._applyYearlySliceFromStore();
+      this._resetFormState();
     } catch (err) {
       this._loadError = err instanceof Error ? err.message : String(err);
     } finally {
@@ -321,6 +278,60 @@ export class BuddjScreenNewMonth extends HTMLElement {
       this.render();
       this.attachListeners();
     }
+  }
+
+  private _selectedTemplate(): TemplateView | null {
+    return this._templates.find((t) => t.id === this._selectedTemplateId) ?? null;
+  }
+
+  /** Remet le formulaire à zéro à partir du template sélectionné et des reports déjà chargés. */
+  private _resetFormState(): void {
+    const template = this._selectedTemplate();
+    this._month = new Date().getMonth();
+    this._year = CURRENT_YEAR;
+    this._initialBalance = '';
+    this._charges = [];
+    this._budgets = [];
+    if (template) {
+      this._initialBalance = formatEuros(Number(template.startingBalance));
+      const ref = new Date(template.month);
+      if (!Number.isNaN(ref.getTime())) {
+        this._month = ref.getUTCMonth();
+        this._year = ref.getUTCFullYear();
+      }
+      this._charges = template.outflows.map((o) => {
+        const { icon, text } = splitLeadingEmoji({ label: o.label, defaultIcon: '💰' });
+        return { id: o.id, icon, label: text, amount: o.amount, includedInProjected: true };
+      });
+      this._budgets = template.budgets.map((b) => {
+        const { icon, text } = splitLeadingEmoji({ label: b.name, defaultIcon: '💰' });
+        return { id: b.id, icon, label: text, amount: b.initialBalance, includedInProjected: true };
+      });
+    }
+    this._pendingCharges = this._pendingDebits.outflows.map((o) => {
+      const { icon, text } = splitLeadingEmoji({ label: o.label, defaultIcon: '💰' });
+      return { id: o.id, icon, label: text, amount: o.amount, pendingFrom: o.pendingFrom };
+    });
+    this._pendingBudgets = this._pendingDebits.budgets.map((b) => {
+      const { icon, text } = splitLeadingEmoji({ label: b.name, defaultIcon: '💰' });
+      return {
+        id: b.id,
+        icon,
+        label: text,
+        initialBalance: b.initialBalance,
+        currentBalance: b.currentBalance,
+        pendingFrom: b.pendingFrom,
+        expenses: b.expenses.map((e) => ({ ...e })),
+      };
+    });
+    this._rappelYearlyChargesIncluded = true;
+    this._rappelYearlyBudgetsIncluded = true;
+    this._rappelChargesIncluded = true;
+    this._rappelBudgetsIncluded = true;
+    this._visibleStep = 1;
+    this._activeStep = 1;
+    this._pendingScrollStep = null;
+    this._applyYearlySliceFromStore();
   }
 
   private _applyYearlySliceFromStore(): void {
@@ -395,22 +406,6 @@ export class BuddjScreenNewMonth extends HTMLElement {
         <div class="new-month-body new-month-body--center">
           <p class="new-month-hint">${escapeHtml(this._loadError)}</p>
           <button type="button" class="btn btn--primary" data-new-month-retry>Réessayer</button>
-        </div>
-      </div>`;
-      return;
-    }
-
-    if (this._noDefaultTemplate) {
-      this.innerHTML = `
-      <div class="new-month-panel" role="dialog" aria-modal="true" aria-label="Créer un nouveau mois">
-        <header class="new-month-header">
-          <h1 class="new-month-title">Créer un nouveau mois</h1>
-        </header>
-        <div class="new-month-body new-month-body--center">
-          <p class="new-month-hint">Vous n'avez pas encore créé de template par défaut 🙂</p>
-          <p class="months-empty-placeholder__actions">
-            <a href="/templates" class="months-empty-placeholder__cta" data-new-month-templates-link>Ajouter un template par défaut</a>
-          </p>
         </div>
       </div>`;
       return;
@@ -551,6 +546,15 @@ export class BuddjScreenNewMonth extends HTMLElement {
           <span class="new-month-projected" data-new-month-projected>${escapeHtml(formatAmount(projected))}</span>
         </div>
         <div class="new-month-body">
+          ${
+            this._templates.length === 0
+              ? `<aside class="info-callout new-month-no-template" role="note" aria-label="Aucun template">
+            <p class="info-callout-title">Gagne du temps avec un template</p>
+            <p class="info-callout-text">Un template retient les charges et budgets qui reviennent chaque mois. Au prochain mois, ils rempliront ce formulaire à ta place.</p>
+            <p class="info-callout-text"><a href="/templates" class="info-callout-link" data-new-month-templates-link>Créer mon premier template</a></p>
+          </aside>`
+              : ''
+          }
           <nav class="new-month-stepper" aria-label="Étapes de création du mois">
             <button type="button" class="new-month-stepper-btn ${this._activeStep === 1 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="1" ${this._visibleStep >= 1 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 1">1</button>
             <button type="button" class="new-month-stepper-btn ${this._activeStep === 2 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="2" ${this._visibleStep >= 2 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 2">2</button>

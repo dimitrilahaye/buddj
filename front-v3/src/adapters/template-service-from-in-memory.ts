@@ -1,4 +1,7 @@
-import type { DefaultNewMonthBundle } from '../application/new-month/default-new-month-bundle.js';
+import type {
+  DefaultNewMonthBundle,
+  PendingDebitsForNewMonth,
+} from '../application/new-month/default-new-month-bundle.js';
 import { emptyPendingDebits } from '../application/new-month/default-new-month-bundle.js';
 import type { TemplateService } from '../application/template/template-service.js';
 import type { TemplateView } from '../application/template/template-view.js';
@@ -23,9 +26,12 @@ function deepClone<T>(x: T): T {
 export function createTemplateServiceFromInMemory({
   templates: initialTemplates,
   defaultForNewMonth,
+  pendingDebits = emptyPendingDebits(),
   delayMs = 0,
 }: {
   templates: TemplateView[];
+  /** Charges et budgets reportés renvoyés par getPendingDebits. */
+  pendingDebits?: PendingDebitsForNewMonth;
   /** Si absent : premier template `isDefault`, sinon premier de la liste, avec pending vides. */
   defaultForNewMonth?: DefaultNewMonthBundle;
   delayMs?: number;
@@ -47,6 +53,11 @@ export function createTemplateServiceFromInMemory({
     async getDefaultForNewMonth() {
       await tick();
       return deepClone(defaultBundle);
+    },
+
+    async getPendingDebits() {
+      await tick();
+      return deepClone(pendingDebits);
     },
 
     async getAllTemplates() {
