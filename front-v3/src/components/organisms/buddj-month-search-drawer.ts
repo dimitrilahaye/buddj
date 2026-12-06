@@ -33,6 +33,7 @@ type MonthSearchEntry =
       expenseId: string;
       weeklyBudgetId: string;
       taken: boolean;
+      day?: string;
     });
 
 function getShell(el: HTMLElement): BuddjSearchDrawerElement | null {
@@ -115,6 +116,7 @@ export class BuddjMonthSearchDrawer extends HTMLElement {
             expenseId: eid,
             weeklyBudgetId: wid,
             taken: !!exp.taken,
+            ...(exp.day ? { day: exp.day } : {}),
             label: exp.desc,
             amount: String(exp.amount),
             icon: exp.icon || '💰',
@@ -272,8 +274,15 @@ export class BuddjMonthSearchDrawer extends HTMLElement {
       label: entry.label,
       icon: entry.icon,
       amount: parseFloat(entry.amount) || 0,
-      onSubmit: (label, amount) =>
-        this._monthStore?.emitAction('updateExpense', { expenseId, weeklyBudgetId, label, amount }),
+      day: entry.day,
+      onSubmit: (label, amount, date) =>
+        this._monthStore?.emitAction('updateExpense', {
+          expenseId,
+          weeklyBudgetId,
+          label,
+          amount,
+          ...(date ? { date } : {}),
+        }),
     });
   }
 

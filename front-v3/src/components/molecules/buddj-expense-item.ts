@@ -69,12 +69,13 @@ export class BuddjExpenseItem extends HTMLElement {
       label: this.getAttribute('desc') ?? '',
       icon: this.getAttribute('icon') ?? '',
       amount: parseFloat(this.getAttribute('amount') ?? '0') || 0,
-      onSubmit: (label, amount) => {
+      day: this.getAttribute('day') || undefined,
+      onSubmit: (label, amount, date) => {
         this.dispatchEvent(
           new CustomEvent('buddj-expense-update-confirmed', {
             bubbles: true,
             composed: true,
-            detail: { expenseId, weeklyBudgetId, label, amount },
+            detail: { expenseId, weeklyBudgetId, label, amount, ...(date ? { date } : {}) },
           }),
         );
       },

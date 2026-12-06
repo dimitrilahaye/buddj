@@ -2,6 +2,7 @@
  * Ouverture des drawers d’édition d’une ligne (dépense, charge, budget) pré-remplis.
  * Partagé par les lignes des écrans et par les drawers de recherche.
  * `onSubmit` reçoit le libellé API (emoji + texte) et le montant numérique, déjà validé (> 0).
+ * Pour une dépense, il reçoit aussi le nouveau jour quand il a été changé.
  */
 import type { BuddjExpenseAddDrawerElement } from '../components/organisms/buddj-expense-add-drawer.js';
 import type { BuddjChargeAddDrawerElement } from '../components/organisms/buddj-charge-add-drawer.js';
@@ -15,6 +16,12 @@ export type LineEditValues = {
   icon: string;
   amount: number;
   onSubmit: (apiLabel: string, amount: number) => void;
+};
+
+export type ExpenseEditValues = Omit<LineEditValues, 'onSubmit'> & {
+  /** Jour de la dépense (YYYY-MM-DD) ; aujourd’hui si inconnu. */
+  day?: string;
+  onSubmit: (apiLabel: string, amount: number, date?: string) => void;
 };
 
 function toApiLabel(emoji: string, label: string): string {
@@ -33,13 +40,14 @@ function submitIfPositive(
   onSubmit(toApiLabel(emoji, label), amount);
 }
 
-export function openExpenseEditDrawer({ label, icon, amount, onSubmit }: LineEditValues): void {
+export function openExpenseEditDrawer({ label, icon, amount, day, onSubmit }: ExpenseEditValues): void {
   const drawer = document.getElementById('expense-add-drawer') as BuddjExpenseAddDrawerElement | null;
   drawer?.open({
     title: 'Modifier la dépense',
     initialLabel: label,
     initialAmount: formatEuros(amount),
     initialEmoji: icon || undefined,
+    initialDay: day,
     onValidate: onSubmit,
   });
 }
