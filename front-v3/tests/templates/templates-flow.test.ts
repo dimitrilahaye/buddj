@@ -193,6 +193,23 @@ describe('écran templates (API in-memory)', () => {
     });
   });
 
+  it('rappelle qu’un template par défaut sera présélectionné à la création d’un mois', async () => {
+    shellDocument();
+    bootstrapTemplates(`/templates/${TEMPLATE_ID}`);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: '📆 Modèle test', level: 1 })).toBeTruthy();
+    });
+    expect(screen.queryByRole('note', { name: 'Template par défaut' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('switch', { name: /Template par défaut/i }));
+
+    await waitFor(() => {
+      const note = screen.getByRole('note', { name: 'Template par défaut' });
+      expect(note.textContent).toContain('présélectionné à la création d’un mois');
+    });
+  });
+
   it('ajoute puis supprime une charge', async () => {
     shellDocument();
     bootstrapTemplates(`/templates/${TEMPLATE_ID}`);
