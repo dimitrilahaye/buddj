@@ -6,4 +6,5 @@ export default interface MonthlyTemplateRepository {
   getById(id: string): Promise<MonthlyTemplate | null>;
   save(template: MonthlyTemplate): Promise<MonthlyTemplate>;
   delete(id: string): Promise<void>;
+  create(template: MonthlyTemplate): Promise<MonthlyTemplate>;
 }
