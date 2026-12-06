@@ -132,6 +132,7 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
             label: "outlfow",
             isChecked: true,
             pendingFrom: null,
+            isYearly: false,
           },
         ],
         weeklyBudgets: [
@@ -139,6 +140,7 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
             id: "uuid",
             name: "Semaine 1",
             pendingFrom: null,
+            isYearly: false,
             expenses: [
               {
                 id: "uuid",
@@ -160,24 +162,28 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
             id: "uuid",
             name: "Semaine 2",
             pendingFrom: null,
+            isYearly: false,
             expenses: [],
           },
           {
             id: "uuid",
             name: "Semaine 3",
             pendingFrom: null,
+            isYearly: false,
             expenses: [],
           },
           {
             id: "uuid",
             name: "Semaine 4",
             pendingFrom: null,
+            isYearly: false,
             expenses: [],
           },
           {
             id: "uuid",
             name: "Semaine 5",
             pendingFrom: null,
+            isYearly: false,
             expenses: [],
           },
         ],
@@ -189,5 +195,49 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
 
     // then
     expect(dto).to.deep.equal(expectedDto);
+  });
+
+  it("should tell which outflows and budgets come from yearly outflows", function () {
+    // given
+    clock.start(monthDate);
+    const month = new Month({
+      id: "uuid",
+      date: new Date(),
+      account: new Account({
+        id: "uuid",
+        currentBalance: 2000,
+        outflows: [
+          new AccountOutflow({ id: "base", label: "base", amount: 10 }),
+          new AccountOutflow({
+            id: "yearly",
+            label: "yearly",
+            amount: 20,
+            isYearly: true,
+          }),
+        ],
+        weeklyBudgets: [
+          new WeeklyBudget({ id: "base", name: "base", initialBalance: 200 }),
+          new WeeklyBudget({
+            id: "yearly",
+            name: "yearly",
+            initialBalance: 300,
+            isYearly: true,
+          }),
+        ],
+      }),
+    });
+
+    // when
+    const dto = monthDto(month);
+
+    // then
+    expect(dto.account.outflows.map((o) => o.isYearly)).to.deep.equal([
+      false,
+      true,
+    ]);
+    expect(dto.account.weeklyBudgets.map((b) => b.isYearly)).to.deep.equal([
+      false,
+      true,
+    ]);
   });
 });
