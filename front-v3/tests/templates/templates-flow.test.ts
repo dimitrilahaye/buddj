@@ -111,6 +111,36 @@ describe('écran templates (API in-memory)', () => {
     });
   });
 
+  it('explique les templates et invite à en définir un par défaut', async () => {
+    shellDocument();
+    bootstrapTemplates('/templates');
+
+    await waitFor(() => {
+      expect(document.querySelector('a[data-template-id]')).toBeTruthy();
+    });
+    const explainer = screen.getByRole('note', { name: 'À quoi servent les templates' });
+    expect(explainer.textContent).toContain('reviennent chaque mois');
+    expect(screen.getByRole('note', { name: 'Aucun template par défaut' })).toBeTruthy();
+  });
+
+  it('n’invite pas à définir un template par défaut quand il y en a un', async () => {
+    shellDocument();
+    window.history.replaceState(null, '', '/templates');
+    bootstrap({
+      authService: createAuthServiceFromInMemory(true),
+      monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
+      templateService: createTemplateServiceFromInMemory({
+        templates: [{ ...seedTemplate(), isDefault: true }],
+        delayMs: 0,
+      }),
+    });
+
+    await waitFor(() => {
+      expect(document.querySelector('a[data-template-id]')).toBeTruthy();
+    });
+    expect(screen.queryByRole('note', { name: 'Aucun template par défaut' })).toBeNull();
+  });
+
   it('affiche le détail avec charges et budgets', async () => {
     shellDocument();
     bootstrapTemplates(`/templates/${TEMPLATE_ID}`);
