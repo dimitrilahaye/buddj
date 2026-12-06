@@ -1,6 +1,7 @@
 import { splitLeadingEmoji } from '../shared/emoji-label.js';
 import type { Budget, BudgetGroupData, ChargeGroupData, ChargeItemData, OutflowData } from '../application/month/month-types.js';
 import type { MonthView } from '../application/month/month-view.js';
+import { todayIso } from '../application/spending-tracker/spending-tracker-range.js';
 
 const DEFAULT_ITEM_ICON = '💰';
 
@@ -8,7 +9,7 @@ type ApiWeeklyBudgetRow = {
   id: string;
   name: string;
   pendingFrom: string | null;
-  expenses: Array<{ id: string; amount: number; label: string; isChecked: boolean }>;
+  expenses: Array<{ id: string; amount: number; label: string; isChecked: boolean; date?: string }>;
 };
 
 type ApiOutflowRow = {
@@ -79,6 +80,7 @@ function mapWeeklyBudgetToBudget({
         desc: pe.text,
         amount: Number(e.amount),
         taken: e.isChecked,
+        ...(e.date ? { day: todayIso({ now: new Date(e.date) }) } : {}),
       };
     }),
   };
