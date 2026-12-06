@@ -392,6 +392,27 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     expect(modified.defaultPrevented).toBe(true);
   });
 
+  it('duplique une simulation avec son contenu', async () => {
+    const { overviewSimulationService } = start();
+    await listedNames();
+    const trigger = within(simulationList()).getByRole('button', { name: 'Actions sur « Année avec voiture »' });
+    chooseMenuAction(trigger.closest('buddj-actions-dropdown')!, 'Dupliquer');
+
+    await waitFor(() => {
+      expect(within(simulationList()).getAllByRole('link')).toHaveLength(3);
+    });
+    expect(await listedNames()).toEqual(['Année avec voiture (copie)', 'Année avec voiture', 'Année tranquille']);
+    expect(screen.getByText('Simulation dupliquée')).toBeTruthy();
+    const [copy, source] = overviewSimulationService.saved();
+    expect(copy!.name).toBe('🚙 Année avec voiture (copie)');
+    expect({ ...copy, id: source!.id, name: source!.name }).toEqual(source);
+
+    fireEvent.click(within(simulationList()).getAllByRole('link')[0]!);
+    const main = await editor();
+    expect(monthTotal({ main, month: 'Septembre' })).toBe('950,00 €');
+    expect(monthTotal({ main, month: 'Août' })).toBe('700,00 €');
+  });
+
   it('ne supprime rien si on annule', async () => {
     const { overviewSimulationService } = start();
     await listedNames();
