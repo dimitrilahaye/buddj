@@ -188,7 +188,7 @@ export function createRoutes({
       pattern: '/templates/:id',
       handle: wrapGuard(authStore, redirectToHome, (ctx) => {
         const el = document.createElement('buddj-screen-template-detail') as BuddjScreenTemplateDetail;
-        el.init({ templatesStore, templateId: ctx.params.id ?? '' });
+        el.init({ templatesStore, templateId: ctx.params.id ?? '', navigateToPath });
         ctx.outlet.replaceChildren(el);
       }),
     },

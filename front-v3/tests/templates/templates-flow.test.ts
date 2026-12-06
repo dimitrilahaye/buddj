@@ -7,7 +7,7 @@ import type { TemplateView } from '../../src/application/template/template-view.
 import { formatEuros, parseEurosToNumber } from '../../src/shared/goal.js';
 import '../../src/register-components.js';
 import { bootstrap } from '../../src/bootstrap.js';
-import { clickLineMenuAction, fillLineDrawer } from '../helpers/line-menu.js';
+import { chooseMenuAction, clickLineMenuAction, fillLineDrawer } from '../helpers/line-menu.js';
 
 const TEMPLATE_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const OUTFLOW_ID = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
@@ -208,6 +208,23 @@ describe('écran templates (API in-memory)', () => {
       const note = screen.getByRole('note', { name: 'Template par défaut' });
       expect(note.textContent).toContain('présélectionné à la création d’un mois');
     });
+  });
+
+  it('duplique le template et ouvre la copie', async () => {
+    shellDocument();
+    bootstrapTemplates(`/templates/${TEMPLATE_ID}`);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: '📆 Modèle test', level: 1 })).toBeTruthy();
+    });
+    const menu = screen.getByRole('button', { name: 'Actions sur le template' }).closest('buddj-actions-dropdown')!;
+    chooseMenuAction(menu, 'Dupliquer');
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: '📆 Modèle test (copie)', level: 1 })).toBeTruthy();
+    });
+    expect(window.location.pathname).not.toBe(`/templates/${TEMPLATE_ID}`);
+    expect(document.querySelectorAll('buddj-charge-item')).toHaveLength(1);
   });
 
   it('ajoute puis supprime une charge', async () => {
