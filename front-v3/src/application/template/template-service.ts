@@ -1,4 +1,4 @@
-import type { DefaultNewMonthBundle, PendingDebitsForNewMonth } from '../new-month/default-new-month-bundle.js';
+import type { PendingDebitsForNewMonth } from '../new-month/default-new-month-bundle.js';
 import type { TemplateView } from './template-view.js';
 
 export type UpdateTemplateInput = {
@@ -34,7 +34,6 @@ export type UpdateTemplateBudgetInput = {
 };
 
 export interface TemplateService {
-  getDefaultForNewMonth(): Promise<DefaultNewMonthBundle>;
   /** Charges et budgets reportés des mois précédents, indépendants du template choisi. */
   getPendingDebits(): Promise<PendingDebitsForNewMonth>;
   getAllTemplates(): Promise<TemplateView[]>;

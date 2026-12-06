@@ -1,12 +1,10 @@
 import type {
-  DefaultNewMonthBundle,
   PendingBudgetForNewMonth,
   PendingDebitsForNewMonth,
   PendingExpenseForNewMonth,
   PendingOutflowForNewMonth,
 } from '../application/new-month/default-new-month-bundle.js';
 import { emptyPendingDebits } from '../application/new-month/default-new-month-bundle.js';
-import { mapApiTemplatePayloadToView, type ApiTemplatePayload } from './map-api-template-to-view.js';
 
 type ApiWeeklyExpenseLike = {
   label?: string;
@@ -80,53 +78,4 @@ export function mapApiPendingDebitsToView(data: unknown): PendingDebitsForNewMon
     ? p.budgets.map((x) => mapPendingBudget(x as ApiPendingBudgetLike)).filter((x): x is PendingBudgetForNewMonth => x != null)
     : [];
   return { outflows, budgets };
-}
-
-/**
- * Réponse GET /months/template/default : { template: null } ou { template, pendingDebits }.
- */
-export function mapApiDefaultNewMonthPayloadToBundle(data: unknown): DefaultNewMonthBundle {
-  if (data == null || typeof data !== 'object') {
-    return { template: null, pendingDebits: emptyPendingDebits() };
-  }
-  const o = data as Record<string, unknown>;
-  if (o.template === null || o.template === undefined) {
-    const pd = o.pendingDebits;
-    if (pd && typeof pd === 'object') {
-      const p = pd as Record<string, unknown>;
-      const outflows = Array.isArray(p.outflows)
-        ? p.outflows.map((x) => mapPendingOutflow(x as ApiPendingOutflowLike)).filter(Boolean)
-        : [];
-      const budgets = Array.isArray(p.budgets)
-        ? p.budgets.map((x) => mapPendingBudget(x as ApiPendingBudgetLike)).filter(Boolean)
-        : [];
-      return {
-        template: null,
-        pendingDebits: {
-          outflows: outflows as PendingOutflowForNewMonth[],
-          budgets: budgets as PendingBudgetForNewMonth[],
-        },
-      };
-    }
-    return { template: null, pendingDebits: emptyPendingDebits() };
-  }
-  const template = mapApiTemplatePayloadToView(o.template as ApiTemplatePayload);
-  const pd = o.pendingDebits;
-  if (!pd || typeof pd !== 'object') {
-    return { template, pendingDebits: emptyPendingDebits() };
-  }
-  const p = pd as Record<string, unknown>;
-  const outflows = Array.isArray(p.outflows)
-    ? p.outflows.map((x) => mapPendingOutflow(x as ApiPendingOutflowLike)).filter(Boolean)
-    : [];
-  const budgets = Array.isArray(p.budgets)
-    ? p.budgets.map((x) => mapPendingBudget(x as ApiPendingBudgetLike)).filter(Boolean)
-    : [];
-  return {
-    template,
-    pendingDebits: {
-      outflows: outflows as PendingOutflowForNewMonth[],
-      budgets: budgets as PendingBudgetForNewMonth[],
-    },
-  };
 }
