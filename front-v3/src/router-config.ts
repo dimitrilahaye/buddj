@@ -84,6 +84,7 @@ export function createRoutes({
   overviewSimulationsStore,
   templateService,
   navigateToPath,
+  replacePath,
   redirectToHome,
 }: {
   authStore: AuthStore;
@@ -99,6 +100,7 @@ export function createRoutes({
   overviewSimulationsStore: OverviewSimulationsStore;
   templateService: TemplateService;
   navigateToPath: (path: string) => void;
+  replacePath: (path: string) => void;
   redirectToHome: () => void;
 }): RouteDef[] {
   return [
@@ -134,7 +136,7 @@ export function createRoutes({
       pattern: '/overview/new',
       handle: wrapGuard(authStore, redirectToHome, (ctx) => {
         const el = document.createElement('buddj-screen-overview') as BuddjScreenOverview;
-        el.init({ overviewSimulationsStore, simulationId: null, navigateToPath });
+        el.init({ overviewSimulationsStore, simulationId: null, navigateToPath, replacePath });
         ctx.outlet.replaceChildren(el);
       }),
     },
@@ -143,7 +145,12 @@ export function createRoutes({
       pattern: '/overview/:simulationId',
       handle: wrapGuard(authStore, redirectToHome, (ctx) => {
         const el = document.createElement('buddj-screen-overview') as BuddjScreenOverview;
-        el.init({ overviewSimulationsStore, simulationId: ctx.params.simulationId ?? null, navigateToPath });
+        el.init({
+          overviewSimulationsStore,
+          simulationId: ctx.params.simulationId ?? null,
+          navigateToPath,
+          replacePath,
+        });
         ctx.outlet.replaceChildren(el);
       }),
     },

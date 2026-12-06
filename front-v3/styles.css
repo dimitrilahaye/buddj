@@ -6286,6 +6286,36 @@ buddj-screen-overview {
   color: var(--navy-soft);
 }
 
+.overview-name-row .overview-name-input {
+  flex: 1;
+  margin-left: 0.75rem;
+  min-width: 0;
+}
+
+.overview-save-row {
+  display: flex;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.overview-save-btn {
+  flex: 1;
+  min-height: 2.75rem;
+  font-family: var(--font-head);
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--mint), #6a9d82);
+  color: var(--white);
+  box-shadow: 0 2px 12px var(--mint-glow);
+  cursor: pointer;
+}
+
+.overview-save-btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: default;
+}
+
 .overview-back-link {
   display: inline-block;
   margin-bottom: 0.35rem;

@@ -32,6 +32,7 @@ import './components/organisms/buddj-charge-add-drawer.js';
 import './components/organisms/buddj-annual-charge-add-drawer.js';
 import './components/organisms/buddj-overview-simulation-add-drawer.js';
 import './components/organisms/buddj-overview-amount-edit-drawer.js';
+import './components/organisms/buddj-overview-simulation-name-drawer.js';
 import './components/organisms/buddj-annual-budget-add-drawer.js';
 import './components/organisms/buddj-expense-add-drawer.js';
 import './components/organisms/buddj-budget-add-drawer.js';
