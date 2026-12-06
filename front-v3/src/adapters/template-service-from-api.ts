@@ -49,6 +49,53 @@ export function createTemplateServiceFromApi({ apiUrl }: { apiUrl: string }): Te
       return data.map((row) => mapApiTemplatePayloadToView(row));
     },
 
+    async createTemplate() {
+      const url = `${baseUrl}/monthly-templates`;
+      let response: Response;
+      try {
+        response = await fetch(url, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { Accept: 'application/json' },
+        });
+      } catch (err) {
+        return handleHttpError({ err });
+      }
+      return parseTemplateResponse(response, url);
+    },
+
+    async duplicateTemplate({ templateId }) {
+      const url = `${baseUrl}/monthly-templates/${encodeURIComponent(templateId)}/duplicate`;
+      let response: Response;
+      try {
+        response = await fetch(url, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { Accept: 'application/json' },
+        });
+      } catch (err) {
+        return handleHttpError({ err });
+      }
+      return parseTemplateResponse(response, url);
+    },
+
+    async deleteTemplate({ templateId }) {
+      const url = `${baseUrl}/monthly-templates/${encodeURIComponent(templateId)}`;
+      let response: Response;
+      try {
+        response = await fetch(url, {
+          method: 'DELETE',
+          credentials: 'include',
+          headers: { Accept: 'application/json' },
+        });
+      } catch (err) {
+        return handleHttpError({ err });
+      }
+      if (!response.ok) await handleNotOkResponse(response);
+      const data = await getReponseDataOrFail<ApiTemplatePayload[]>(response, url);
+      return data.map((row) => mapApiTemplatePayloadToView(row));
+    },
+
     async updateTemplate({ templateId, name, isDefault }) {
       const url = `${baseUrl}/monthly-templates/${encodeURIComponent(templateId)}`;
       let response: Response;

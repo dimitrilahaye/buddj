@@ -4,6 +4,9 @@ import type { AddTemplateOutflowUseCase } from './add-template-outflow.js';
 import type { DeleteTemplateBudgetUseCase } from './delete-template-budget.js';
 import type { DeleteTemplateOutflowUseCase } from './delete-template-outflow.js';
 import type { LoadTemplatesUseCase } from './load-templates.js';
+import type { CreateTemplateUseCase } from './create-template.js';
+import type { DuplicateTemplateUseCase } from './duplicate-template.js';
+import type { DeleteTemplateUseCase } from './delete-template.js';
 import type { TemplateView } from './template-view.js';
 import type { UpdateTemplateUseCase } from './update-template.js';
 import type { UpdateTemplateOutflowUseCase } from './update-template-outflow.js';
@@ -24,6 +27,8 @@ const DEFAULT_STATE: TemplatesState = {
 };
 
 export type LoadTemplatesActionDetail = Record<string, never>;
+export type DuplicateTemplateActionDetail = { templateId: string };
+export type DeleteTemplateActionDetail = { templateId: string };
 export type UpdateTemplateActionDetail = { templateId: string; name: string; isDefault: boolean };
 export type AddTemplateOutflowActionDetail = { templateId: string; label: string; amount: number };
 export type DeleteTemplateOutflowActionDetail = { templateId: string; outflowId: string };
@@ -48,6 +53,9 @@ export type UpdateTemplateBudgetActionDetail = {
 export class TemplatesStore extends Store<TemplatesState> {
   constructor({
     loadTemplates,
+    createTemplate,
+    duplicateTemplate,
+    deleteTemplate,
     updateTemplate,
     addTemplateOutflow,
     deleteTemplateOutflow,
@@ -57,6 +65,9 @@ export class TemplatesStore extends Store<TemplatesState> {
     updateTemplateBudget,
   }: {
     loadTemplates: LoadTemplatesUseCase;
+    createTemplate: CreateTemplateUseCase;
+    duplicateTemplate: DuplicateTemplateUseCase;
+    deleteTemplate: DeleteTemplateUseCase;
     updateTemplate: UpdateTemplateUseCase;
     addTemplateOutflow: AddTemplateOutflowUseCase;
     deleteTemplateOutflow: DeleteTemplateOutflowUseCase;
@@ -67,6 +78,9 @@ export class TemplatesStore extends Store<TemplatesState> {
   }) {
     super(DEFAULT_STATE);
     this._loadTemplates = loadTemplates;
+    this._createTemplate = createTemplate;
+    this._duplicateTemplate = duplicateTemplate;
+    this._deleteTemplate = deleteTemplate;
     this._updateTemplate = updateTemplate;
     this._addTemplateOutflow = addTemplateOutflow;
     this._deleteTemplateOutflow = deleteTemplateOutflow;
@@ -76,6 +90,15 @@ export class TemplatesStore extends Store<TemplatesState> {
     this._updateTemplateBudget = updateTemplateBudget;
 
     this.addEventListener('loadTemplates', () => void this.handleLoadTemplates());
+    this.addEventListener('createTemplate', () => void this.handleCreateTemplate());
+    this.addEventListener('duplicateTemplate', (e: Event) => {
+      const d = (e as CustomEvent<DuplicateTemplateActionDetail>).detail;
+      if (d?.templateId) void this.handleDuplicateTemplate(d);
+    });
+    this.addEventListener('deleteTemplate', (e: Event) => {
+      const d = (e as CustomEvent<DeleteTemplateActionDetail>).detail;
+      if (d?.templateId) void this.handleDeleteTemplate(d);
+    });
     this.addEventListener('updateTemplate', (e: Event) => {
       const d = (e as CustomEvent<UpdateTemplateActionDetail>).detail;
       if (d?.templateId) void this.handleUpdateTemplate(d);
@@ -109,6 +132,10 @@ export class TemplatesStore extends Store<TemplatesState> {
   }
 
   private _loadTemplates: LoadTemplatesUseCase;
+  private _createTemplate: CreateTemplateUseCase;
+  private _duplicateTemplate: DuplicateTemplateUseCase;
+  private _deleteTemplate: DeleteTemplateUseCase;
+  private _isCreating = false;
   private _updateTemplate: UpdateTemplateUseCase;
   private _addTemplateOutflow: AddTemplateOutflowUseCase;
   private _deleteTemplateOutflow: DeleteTemplateOutflowUseCase;
@@ -147,15 +174,77 @@ export class TemplatesStore extends Store<TemplatesState> {
     }
   }
 
+  /** Signale qu’il n’y a plus de template par défaut alors qu’il y en avait un. */
+  private _emitDefaultClearedIfNeeded(wasDefault: boolean): void {
+    if (!wasDefault) return;
+    if (this.getState().templates.some((t) => t.isDefault)) return;
+    this.emitStateChange('defaultTemplateCleared');
+  }
+
+  private async handleCreateTemplate(): Promise<void> {
+    if (this._isCreating) return;
+    this._isCreating = true;
+    this.emitStateChange('templateCreateLoading');
+    try {
+      const created = await this._createTemplate();
+      this.setState({ templates: [...this.getState().templates, created] });
+      this.emitStateChange('templateCreateLoaded', { templateId: created.id });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.emitStateChange('templateCreateFailed', { message });
+    } finally {
+      this._isCreating = false;
+      this.emitStateChange('templatesStateUpdated');
+    }
+  }
+
+  private async handleDuplicateTemplate({ templateId }: DuplicateTemplateActionDetail): Promise<void> {
+    if (this.getState().busyTemplateId) return;
+    this.setState({ busyTemplateId: templateId });
+    this.emitStateChange('templateDuplicateLoading', { templateId });
+    try {
+      const copy = await this._duplicateTemplate({ templateId });
+      this.setState({ templates: [...this.getState().templates, copy] });
+      this.emitStateChange('templateDuplicateLoaded', { templateId: copy.id, sourceTemplateId: templateId });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.emitStateChange('templateDuplicateFailed', { message });
+    } finally {
+      this.setState({ busyTemplateId: null });
+      this.emitStateChange('templatesStateUpdated');
+    }
+  }
+
+  private async handleDeleteTemplate({ templateId }: DeleteTemplateActionDetail): Promise<void> {
+    if (this.getState().busyTemplateId) return;
+    const wasDefault = this.getTemplateById(templateId)?.isDefault ?? false;
+    this.setState({ busyTemplateId: templateId });
+    this.emitStateChange('templateDeleteLoading', { templateId });
+    try {
+      const remaining = await this._deleteTemplate({ templateId });
+      this.setState({ templates: remaining });
+      this.emitStateChange('templateDeleteLoaded', { templateId });
+      this._emitDefaultClearedIfNeeded(wasDefault);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.emitStateChange('templateDeleteFailed', { message });
+    } finally {
+      this.setState({ busyTemplateId: null });
+      this.emitStateChange('templatesStateUpdated');
+    }
+  }
+
   private async handleUpdateTemplate(detail: UpdateTemplateActionDetail): Promise<void> {
     const { templateId } = detail;
     if (this.getState().busyTemplateId) return;
+    const wasDefault = this.getTemplateById(templateId)?.isDefault ?? false;
     this.setState({ busyTemplateId: templateId });
     this.emitStateChange('templateUpdateLoading', { templateId });
     try {
       const updated = await this._updateTemplate(detail);
       this._replaceTemplateInList(updated);
       this.emitStateChange('templateUpdateLoaded', { templateId });
+      this._emitDefaultClearedIfNeeded(wasDefault);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       this.emitStateChange('templateUpdateFailed', { message });
