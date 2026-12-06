@@ -8246,3 +8246,8 @@ buddj-savings-tracker-chart[hidden] {
 .template-detail-default-callout {
   flex-shrink: 0;
 }
+
+.info-callout-link {
+  color: var(--accent-blue);
+  font-weight: 600;
+}
