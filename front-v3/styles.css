@@ -6286,6 +6286,18 @@ buddj-screen-overview {
   color: var(--navy-soft);
 }
 
+.overview-back-link {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--navy-soft);
+  text-decoration: none;
+}
+
+.overview-back-link:hover {
+  color: var(--navy);
+}
+
 .overview-amount-badge {
   border-color: var(--coral);
   color: var(--coral);

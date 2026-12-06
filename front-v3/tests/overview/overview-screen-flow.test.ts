@@ -1,6 +1,6 @@
 /**
- * Écran « Vue d’ensemble » : projection annuelle du template par défaut et des sorties annuelles,
- * avec simulation locale (salaire, exclusions, lignes ajoutées), via bootstrap + services in-memory.
+ * Nouvelle simulation de la vue d’ensemble : projection annuelle d’une copie du template par défaut et des sorties
+ * annuelles, avec salaire, exclusions, montants et lignes ajoutées, via bootstrap + services in-memory.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/dom';
@@ -8,6 +8,7 @@ import { chooseMenuAction } from '../helpers/line-menu.js';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createTemplateServiceFromInMemory } from '../../src/adapters/template-service-from-in-memory.js';
 import { createYearlyOutflowsServiceFromInMemory } from '../../src/adapters/yearly-outflows-service-from-in-memory.js';
+import { createOverviewSimulationServiceFromInMemory } from '../../src/adapters/overview-simulation-service-from-in-memory.js';
 import type { TemplateView } from '../../src/application/template/template-view.js';
 import {
   createEmptyYearlyOutflowsView,
@@ -52,12 +53,13 @@ function shellDocument(): void {
 
 async function mountOverview({ templates = [seedTemplate()] }: { templates?: TemplateView[] } = {}): Promise<HTMLElement> {
   shellDocument();
-  window.history.replaceState(null, '', '/overview');
+  window.history.replaceState(null, '', '/overview/new');
   bootstrap({
     authService: createAuthServiceFromInMemory(true),
     monthService: monthServiceEmpty,
     templateService: createTemplateServiceFromInMemory({ templates, delayMs: 0 }),
     yearlyOutflowsService: createYearlyOutflowsServiceFromInMemory({ initial: seedYearly(), delayMs: 0 }),
+    overviewSimulationService: createOverviewSimulationServiceFromInMemory(),
   });
   await waitFor(() => {
     expect(screen.getByRole('heading', { name: "Vue d'ensemble", level: 1 })).toBeTruthy();
@@ -152,7 +154,7 @@ async function simulate({
   fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
 }
 
-describe('vue d’ensemble', () => {
+describe('vue d’ensemble, nouvelle simulation', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/');
   });
@@ -230,7 +232,6 @@ describe('vue d’ensemble', () => {
     expect(august.textContent?.trim()).toBe('-100,00 €');
     expect(august.classList.contains('overview-balance--negative')).toBe(true);
     expect(annualBalance({ main })).toBe('+930,00 €');
-    expect(screen.queryByRole('button', { name: 'Terminer la simulation' })).toBeNull();
   });
 
   it('exclut une ligne d’un seul mois', async () => {
@@ -242,7 +243,7 @@ describe('vue d’ensemble', () => {
     });
     expect(monthTotal({ main, month: 'Janvier' })).toBe('1900,00 €');
     expect(exclusionCheckbox({ section: monthSection({ main, month: 'Décembre' }), label: 'Loyer' }).checked).toBe(true);
-    expect(screen.getByRole('button', { name: 'Terminer la simulation' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Annuler les modifications' })).toBeTruthy();
   });
 
   it('exclut une ligne du template de tous les mois via le menu', async () => {
@@ -472,7 +473,7 @@ describe('vue d’ensemble', () => {
     });
   });
 
-  it('termine la simulation en gardant le salaire', async () => {
+  it('annule les modifications et revient à la copie de départ', async () => {
     const main = await mountOverview();
     await enterSalary({ main, digits: ['2', '0', '0', '0'] });
     const december = openMonth({ main, month: 'Décembre' });
@@ -482,18 +483,18 @@ describe('vue d’ensemble', () => {
       expect(monthTotal({ main, month: 'Décembre' })).toBe('1300,00 €');
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Terminer la simulation' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler les modifications' }));
 
     await waitFor(() => {
       expect(monthTotal({ main, month: 'Décembre' })).toBe('1970,00 €');
     });
-    expect(monthBalance({ main, month: 'Décembre' }).textContent?.trim()).toBe('+30,00 €');
+    expect(monthBalance({ main, month: 'Décembre' }).textContent?.trim()).toBe('-1970,00 €');
     const decemberAfter = selectTab({ section: monthSection({ main, month: 'Décembre' }), tab: 'Charges' });
     expect(exclusionCheckbox({ section: decemberAfter, label: 'Loyer' }).checked).toBe(false);
-    expect(screen.queryByRole('button', { name: 'Terminer la simulation' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Annuler les modifications' })).toBeNull();
   });
 
-  it('ne garde rien en quittant l’écran', async () => {
+  it('repart d’une copie neuve en revenant sur une nouvelle simulation', async () => {
     const main = await mountOverview();
     await enterSalary({ main, digits: ['2', '0', '0', '0'] });
     toggle(exclusionCheckbox({ section: openMonth({ main, month: 'Décembre' }), label: 'Loyer' }));
@@ -503,7 +504,7 @@ describe('vue d’ensemble', () => {
 
     window.history.pushState(null, '', '/templates');
     window.dispatchEvent(new PopStateEvent('popstate'));
-    window.history.pushState(null, '', '/overview');
+    window.history.pushState(null, '', '/overview/new');
     window.dispatchEvent(new PopStateEvent('popstate'));
 
     await waitFor(() => {
@@ -534,7 +535,7 @@ describe('vue d’ensemble', () => {
     await new Promise((r) => setTimeout(r, 150));
 
     const replaceStateSpy = vi.spyOn(window.history, 'replaceState');
-    window.history.replaceState(null, '', '/overview');
+    window.history.replaceState(null, '', '/overview/new');
     replaceStateSpy.mockClear();
     window.dispatchEvent(new PopStateEvent('popstate'));
     await new Promise((r) => setTimeout(r, 50));
