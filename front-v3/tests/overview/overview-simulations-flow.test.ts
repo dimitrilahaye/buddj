@@ -57,6 +57,7 @@ function shellDocument(): void {
     <buddj-emoji-picker-drawer id="emoji-picker-drawer"></buddj-emoji-picker-drawer>
     <buddj-overview-simulation-add-drawer id="overview-simulation-add-drawer"></buddj-overview-simulation-add-drawer>
     <buddj-overview-amount-edit-drawer id="overview-amount-edit-drawer"></buddj-overview-amount-edit-drawer>
+    <buddj-overview-simulation-name-drawer id="overview-simulation-name-drawer"></buddj-overview-simulation-name-drawer>
     <main id="screen-outlet" role="main"></main>
     <buddj-nav></buddj-nav>
     <buddj-burger-panel id="burger-panel"></buddj-burger-panel>
@@ -107,6 +108,34 @@ function monthTotal({ main, month }: { main: HTMLElement; month: string }): stri
   return within(within(main).getByRole('group', { name: month }))
     .getByRole('status', { name: `Total des sorties de ${month}` })
     .textContent!.trim();
+}
+
+async function typeOnCalculator(digits: string[]): Promise<void> {
+  const calc = document.getElementById('calculator-drawer')!;
+  await waitFor(() => {
+    expect(calc.classList.contains('calculator-drawer--open')).toBe(true);
+  });
+  fireEvent.click(calc.querySelector('[data-action="clear"]')!);
+  for (const digit of digits) fireEvent.click(calc.querySelector(`[data-digit="${digit}"]`)!);
+  const validate = Array.from(calc.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Valider');
+  fireEvent.click(validate!);
+}
+
+async function enterSalary({ main, digits }: { main: HTMLElement; digits: string[] }): Promise<void> {
+  fireEvent.click(within(main).getByRole('button', { name: 'Salaire (ouvrir la calculatrice)' }));
+  await typeOnCalculator(digits);
+}
+
+function salary(main: HTMLElement): string {
+  return within(main).getByRole('button', { name: 'Salaire (ouvrir la calculatrice)' }).textContent!.trim();
+}
+
+function nameInput(main: HTMLElement): HTMLInputElement {
+  return within(main).getByRole('textbox', { name: 'Nom de la simulation' }) as HTMLInputElement;
+}
+
+function updateButton(main: HTMLElement): HTMLButtonElement {
+  return within(main).getByRole('button', { name: 'Mettre à jour la simulation' }) as HTMLButtonElement;
 }
 
 describe('vue d’ensemble, simulations enregistrées', () => {
@@ -193,6 +222,82 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     expect(overviewSimulationService.saved().map((s) => s.name)).toEqual(['Année avec voiture']);
     expect(screen.getByText('Simulation supprimée')).toBeTruthy();
     expect(window.location.pathname).toBe('/overview');
+  });
+
+  it('sauvegarde une nouvelle simulation sous le nom demandé', async () => {
+    const { overviewSimulationService } = start({ path: '/overview/new' });
+    let main = await editor();
+    expect(within(main).queryByRole('textbox', { name: 'Nom de la simulation' })).toBeNull();
+    await enterSalary({ main, digits: ['2', '5', '0', '0'] });
+
+    fireEvent.click(within(main).getByRole('button', { name: 'Sauvegarder la simulation' }));
+    const drawer = screen.getByRole('dialog', { name: 'Sauvegarder la simulation' });
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
+    expect(screen.getByText('Le nom de la simulation est requis')).toBeTruthy();
+    fireEvent.input(within(drawer).getByRole('textbox', { name: 'Nom' }), { target: { value: '  Année avec moto ' } });
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
+
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/overview/simulation-1');
+    });
+    main = await editor();
+    expect(nameInput(main).value).toBe('Année avec moto');
+    expect(salary(main)).toBe('2500,00 €');
+    expect(updateButton(main).disabled).toBe(true);
+    expect(screen.getByText('Simulation sauvegardée')).toBeTruthy();
+    expect(overviewSimulationService.saved()[0]).toMatchObject({ name: 'Année avec moto', salary: 2500, templateName: 'Perso' });
+    expect(overviewSimulationService.saved()[0]!.lines.map((l) => [l.label, l.amount])).toEqual([['🏠 Loyer', 900]]);
+  });
+
+  it('met à jour une simulation enregistrée, nom compris', async () => {
+    const { overviewSimulationService } = start({ path: '/overview/with-car' });
+    const main = await editor();
+    expect(nameInput(main).value).toBe('Année avec voiture');
+    expect(updateButton(main).disabled).toBe(true);
+
+    fireEvent.input(nameInput(main), { target: { value: 'Année avec la vieille voiture' } });
+    await enterSalary({ main, digits: ['2', '2', '0', '0'] });
+    await waitFor(() => {
+      expect(updateButton(main).disabled).toBe(false);
+    });
+    fireEvent.click(updateButton(main));
+
+    await waitFor(() => {
+      expect(screen.getByText('Simulation mise à jour')).toBeTruthy();
+    });
+    expect(updateButton(main).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Annuler les modifications' })).toBeNull();
+    expect(overviewSimulationService.saved()[0]).toMatchObject({ name: 'Année avec la vieille voiture', salary: 2200 });
+    expect(window.location.pathname).toBe('/overview/with-car');
+  });
+
+  it('ne met pas à jour une simulation sans nom', async () => {
+    start({ path: '/overview/with-car' });
+    const main = await editor();
+    fireEvent.input(nameInput(main), { target: { value: '   ' } });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Annuler les modifications' })).toBeTruthy();
+    });
+    expect(updateButton(main).disabled).toBe(true);
+  });
+
+  it('annule les modifications non enregistrées et revient à la dernière version enregistrée', async () => {
+    start({ path: '/overview/with-car' });
+    const main = await editor();
+    fireEvent.input(nameInput(main), { target: { value: 'Brouillon' } });
+    await enterSalary({ main, digits: ['3', '0', '0', '0'] });
+    await waitFor(() => {
+      expect(salary(main)).toBe('3000,00 €');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler les modifications' }));
+
+    await waitFor(() => {
+      expect(salary(main)).toBe('2000,00 €');
+    });
+    expect(nameInput(main).value).toBe('Année avec voiture');
+    expect(monthTotal({ main, month: 'Septembre' })).toBe('950,00 €');
+    expect(updateButton(main).disabled).toBe(true);
   });
 
   it('ne supprime rien si on annule', async () => {
