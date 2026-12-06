@@ -6162,6 +6162,16 @@ buddj-screen-overview {
   color: var(--coral);
 }
 
+.overview-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.overview-strip[hidden] {
+  display: none;
+}
+
 .overview-strip {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -6298,12 +6308,14 @@ buddj-screen-overview {
 
 .overview-save-row {
   display: flex;
-  padding: 0.5rem 0 0.25rem;
+  justify-content: center;
+  padding: 0.5rem 1.25rem;
+  background: var(--bg);
 }
 
 .overview-save-btn {
-  flex: 1;
-  min-height: 2.75rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 1.5rem;
   font-family: var(--font-head);
   font-weight: 700;
   border: none;
