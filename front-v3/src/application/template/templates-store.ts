@@ -223,8 +223,9 @@ export class TemplatesStore extends Store<TemplatesState> {
     try {
       const remaining = await this._deleteTemplate({ templateId });
       this.setState({ templates: remaining });
-      this.emitStateChange('templateDeleteLoaded', { templateId });
+      // Avant templateDeleteLoaded : l’écran qui écoute quitte souvent la page à ce moment-là.
       this._emitDefaultClearedIfNeeded(wasDefault);
+      this.emitStateChange('templateDeleteLoaded', { templateId });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       this.emitStateChange('templateDeleteFailed', { message });
