@@ -5,6 +5,13 @@ class MonthlyTemplateNameCanNotBeEmptyError extends Error {
   }
 }
 
+class MonthlyTemplateNameAlreadyUsedError extends Error {
+  constructor() {
+    super("Un template porte déjà ce nom");
+    this.name = "MonthlyTemplateNameAlreadyUsedError";
+  }
+}
+
 class MonthlyTemplateDoesNotExistError extends Error {
   constructor() {
     super("Template inconnu");
@@ -58,6 +65,7 @@ export {
   MonthlyOutflowTemplateNotFoundError,
   MonthlyBudgetTemplateNotFoundError,
   MonthlyTemplateNameCanNotBeEmptyError,
+  MonthlyTemplateNameAlreadyUsedError,
   MonthlyTemplateDoesNotExistError,
   MonthlyOutflowTemplateLabelCanNotBeEmptyError,
   MonthlyBudgetTemplateNameCanNotBeEmptyError,
