@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { readHttpErrorMessageFromResponse } from '../../src/shared/http-error.js';
+import {
+  errorMessageFromUnknown,
+  handleHttpError,
+  readHttpErrorMessageFromResponse,
+} from '../../src/shared/http-error.js';
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -23,5 +27,19 @@ describe('message d’erreur HTTP montré à l’utilisateur', () => {
     const message = await readHttpErrorMessageFromResponse(response);
 
     expect(message).toBe('Le solde initial doit être positif');
+  });
+});
+
+describe('message montré quand le serveur est injoignable', () => {
+  it('remplace le message technique du navigateur', () => {
+    expect(() => handleHttpError({ err: new TypeError('Failed to fetch') })).toThrow(
+      'Impossible de joindre le serveur'
+    );
+  });
+
+  it('remplace aussi le message des erreurs réseau sans toast', () => {
+    expect(errorMessageFromUnknown(new TypeError('NetworkError when attempting to fetch resource.'))).toBe(
+      'Impossible de joindre le serveur'
+    );
   });
 });

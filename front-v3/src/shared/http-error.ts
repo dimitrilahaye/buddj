@@ -12,18 +12,23 @@ const DEFAULT_ERROR_MESSAGE = 'Erreur réseau';
 /** Message montré pour toute erreur serveur (5xx) : le détail technique reste dans les logs du back. */
 const UNEXPECTED_ERROR_MESSAGE = 'Une erreur inattendue est survenue, veuillez réessayer';
 
+/** Message montré quand fetch échoue (serveur injoignable, coupure réseau…). */
+const UNREACHABLE_SERVER_MESSAGE = 'Impossible de joindre le serveur';
+
+/** Le message du navigateur (ex. « Failed to fetch ») est technique : il reste dans la console. */
 function messageFromUnknown(err: unknown): string {
-  return err instanceof Error ? err.message : DEFAULT_ERROR_MESSAGE;
+  console.error('Requête impossible', err);
+  return UNREACHABLE_SERVER_MESSAGE;
 }
 
-/** Message d’erreur à partir d’une exception fetch (réseau, etc.) — sans toast. */
+/** Message d’erreur à partir d’une exception fetch (réseau, etc.), sans toast. */
 export function errorMessageFromUnknown(err: unknown): string {
   return messageFromUnknown(err);
 }
 
 /**
  * Affiche le message d'erreur adapté dans le toast (variant error) puis lance une Error dont le message est ce texte.
- * Accepte soit { status?, message } soit { status?, err } ; si err est fourni, message dérivé via err instanceof Error ? err.message : 'Erreur réseau'.
+ * Accepte soit { status?, message } soit { status?, err } ; si err est fourni (échec de fetch), message « Impossible de joindre le serveur ».
  */
 export function handleHttpError(
   arg: { status?: number; message: string } | { status?: number; err: unknown }
