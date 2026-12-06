@@ -100,7 +100,7 @@ export class BuddjScreenOverviewSimulations extends HTMLElement {
     main.innerHTML = `
       <div class="screen-sticky-header-wrap templates-sticky-wrap">
         <header class="screen-header">
-          <h1 class="title">Vue d'ensemble</h1>
+          <h1 class="title">Simulations</h1>
         </header>
       </div>
       <p class="templates-loading overview-simulations-loading" hidden>Chargement…</p>
