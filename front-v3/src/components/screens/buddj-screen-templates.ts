@@ -2,6 +2,7 @@
  * Écran Liste des templates : données depuis TemplatesStore (GET /months/template).
  */
 import type { TemplatesStore } from '../../application/template/templates-store.js';
+import { sortTemplatesByName } from '../../application/template/template-order.js';
 import { splitLeadingEmoji } from '../../shared/emoji-label.js';
 import { escapeAttr } from '../../shared/escape.js';
 
@@ -86,7 +87,7 @@ export class BuddjScreenTemplates extends HTMLElement {
     }
 
     wrap.innerHTML = '';
-    for (const t of templates) {
+    for (const t of sortTemplatesByName(templates)) {
       const parsed = splitLeadingEmoji({ label: t.name, defaultIcon: DEFAULT_TEMPLATE_EMOJI });
       const link = document.createElement('a');
       link.href = `/templates/${escapeAttr(t.id)}`;
