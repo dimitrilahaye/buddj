@@ -92,4 +92,19 @@ describe('charges annuelles du mois', () => {
     expect(groupOf('Charges des mois précédents')?.classList.contains('charge-group--annual')).toBe(false);
     expect(groupOf('Charges de Mars 2026')?.classList.contains('charge-group--annual')).toBe(false);
   });
+
+  it('garde le bouton d’ajout de charge quand le mois n’a que des charges annuelles', async () => {
+    shellDocument();
+    const payload = monthWithYearlyOutflows();
+    payload.account.outflows = (payload.account.outflows ?? []).filter((o) => o.isYearly);
+    const month = mapApiMonthPayloadToView(payload);
+    bootstrap({
+      authService: createAuthServiceFromInMemory(true),
+      monthService: createMonthServiceFromInMemory({ months: [month] }),
+    });
+
+    await openOutflowsScreen(month.id);
+
+    expect(screen.getByRole('button', { name: 'Ajouter une charge récurrente' })).toBeTruthy();
+  });
 });
