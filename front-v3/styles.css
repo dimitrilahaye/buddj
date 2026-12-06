@@ -8207,3 +8207,38 @@ buddj-savings-tracker-chart[hidden] {
   width: 100%;
   margin-bottom: 0.75rem;
 }
+
+/* Encart d’information (explication, rappel) dans un écran. */
+.info-callout {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--accent-blue);
+}
+
+.info-callout--warning {
+  border-left-color: var(--gold);
+}
+
+.info-callout--success {
+  border-left-color: var(--mint);
+}
+
+.info-callout-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-head);
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.info-callout-text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--navy-soft);
+}
+
+.info-callout-text + .info-callout-text {
+  margin-top: 0.35rem;
+}

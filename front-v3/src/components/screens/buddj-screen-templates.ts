@@ -90,6 +90,14 @@ export class BuddjScreenTemplates extends HTMLElement {
       <p class="templates-loading" hidden>Chargement des templates…</p>
       <p class="templates-error" role="alert" hidden></p>
       <section class="templates-list-wrap" aria-label="Liste des templates">
+        <aside class="info-callout" role="note" aria-label="À quoi servent les templates">
+          <p class="info-callout-title">À quoi servent les templates ?</p>
+          <p class="info-callout-text">Un template regroupe des charges et des budgets qui reviennent chaque mois. À la création d’un mois, tu choisis un template et ses lignes remplissent le formulaire à ta place.</p>
+          <p class="info-callout-text">Tu peux en garder plusieurs, par exemple un pour l’été et un pour l’hiver. Les sorties annuelles n’en font pas partie : elles ont leur propre écran.</p>
+        </aside>
+        <aside class="info-callout info-callout--warning" role="note" aria-label="Aucun template par défaut" data-templates-no-default hidden>
+          <p class="info-callout-text">Aucun template n’est défini par défaut. Ouvre celui que tu utilises le plus et active « Par défaut » : il sera présélectionné à la création d’un mois.</p>
+        </aside>
         <button type="button" class="btn btn-add-row templates-add" data-templates-create>+ Créer un template</button>
         <div class="templates-list-items" data-templates-items></div>
       </section>
@@ -114,6 +122,10 @@ export class BuddjScreenTemplates extends HTMLElement {
       const show = Boolean(loadErrorMessage) && !isLoading;
       errEl.hidden = !show;
       errEl.textContent = loadErrorMessage ?? '';
+    }
+    const noDefault = main.querySelector('[data-templates-no-default]');
+    if (noDefault instanceof HTMLElement) {
+      noDefault.hidden = templates.length === 0 || templates.some((t) => t.isDefault);
     }
     if (!wrap) return;
 
