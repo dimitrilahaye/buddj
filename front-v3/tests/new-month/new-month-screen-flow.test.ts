@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { screen, waitFor, fireEvent, within } from '@testing-library/dom';
+import { chooseMenuAction } from '../helpers/line-menu.js';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createMonthServiceFromInMemory } from '../../src/adapters/month-service-from-in-memory.js';
 import { createTemplateServiceFromInMemory } from '../../src/adapters/template-service-from-in-memory.js';
@@ -130,17 +131,11 @@ describe('écran création de mois', () => {
       expect(readProjectedEuros()).toBeCloseTo(2000 - 500 - 200, 5);
     });
 
-    const dd = document.querySelector(
-      'buddj-actions-dropdown[data-dropdown-role="template-charge"]'
-    ) as HTMLElement;
-    expect(dd).toBeTruthy();
-    dd.dispatchEvent(
-      new CustomEvent('buddj-dropdown-action', {
-        bubbles: true,
-        composed: true,
-        detail: { actionId: 'delete', targetId: 'o1' },
-      })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+    const chargeMenu = (await screen.findByRole('button', { name: 'Actions sur la charge' })).closest(
+      'buddj-actions-dropdown'
+    )!;
+    chooseMenuAction(chargeMenu, 'Supprimer');
     await waitFor(() => screen.getByRole('button', { name: 'Confirmer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
 

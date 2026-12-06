@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/dom';
+import { chooseMenuAction } from '../helpers/line-menu.js';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createTemplateServiceFromInMemory } from '../../src/adapters/template-service-from-in-memory.js';
 import { createYearlyOutflowsServiceFromInMemory } from '../../src/adapters/yearly-outflows-service-from-in-memory.js';
@@ -107,9 +108,7 @@ function toggle(checkbox: HTMLInputElement): void {
 
 function clickLineAction({ section, label, action }: { section: HTMLElement; label: string; action: string }): void {
   const trigger = within(section).getByRole('button', { name: `Actions sur « ${label} »` });
-  fireEvent.click(trigger);
-  const menu = trigger.closest('buddj-actions-dropdown') as HTMLElement;
-  fireEvent.click(within(menu).getByRole('button', { name: action }));
+  chooseMenuAction(trigger.closest('buddj-actions-dropdown')!, action);
 }
 
 async function typeOnCalculator(digits: string[]): Promise<void> {
