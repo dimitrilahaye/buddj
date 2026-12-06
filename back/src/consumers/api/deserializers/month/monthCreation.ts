@@ -16,6 +16,7 @@ const deserializer: MonthCreationDeserializer = (body: any) => {
       label: outflow.label,
       amount: outflow.amount,
       pendingFrom: outflow.pendingFrom ?? null,
+      isYearly: outflow.isYearly ?? false,
     })),
     weeklyBudgets: data.weeklyBudgets.map(
       (weeklyBudget: BudgetCreationCommand) => ({
@@ -23,6 +24,7 @@ const deserializer: MonthCreationDeserializer = (body: any) => {
         initialBalance: weeklyBudget.initialBalance,
         expenses: weeklyBudget.expenses,
         pendingFrom: weeklyBudget.pendingFrom ?? null,
+        isYearly: weeklyBudget.isYearly ?? false,
       })
     ),
   };

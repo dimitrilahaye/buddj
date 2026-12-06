@@ -53,6 +53,7 @@ const outflowCreationSchema = z.object({
   label: z.string({ message: "Le label est obligatoire" }),
   amount: z.number({ message: "Le montant est obligatoire" }),
   pendingFrom: dateSchema().optional().nullable(),
+  isYearly: z.boolean().optional(),
 });
 
 const expenseCreationSchema = z.object({
@@ -64,6 +65,7 @@ const expenseCreationSchema = z.object({
 const budgetCreationSchema = z.object({
   name: z.string({ message: "Le nom est obligatoire" }),
   pendingFrom: dateSchema().optional().nullable(),
+  isYearly: z.boolean().optional(),
   initialBalance: z.number({
     message: "Le solde initial est obligatoire",
   }),
