@@ -134,8 +134,13 @@ function nameInput(main: HTMLElement): HTMLInputElement {
   return within(main).getByRole('textbox', { name: 'Nom de la simulation' }) as HTMLInputElement;
 }
 
+/** Le bouton est en haut, sous le bilan, et en bas, après les mois. */
+function updateButtons(main: HTMLElement): HTMLButtonElement[] {
+  return within(main).getAllByRole('button', { name: 'Mettre à jour la simulation' }) as HTMLButtonElement[];
+}
+
 function updateButton(main: HTMLElement): HTMLButtonElement {
-  return within(main).getByRole('button', { name: 'Mettre à jour la simulation' }) as HTMLButtonElement;
+  return updateButtons(main)[0]!;
 }
 
 describe('vue d’ensemble, simulations enregistrées', () => {
@@ -230,7 +235,10 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     expect(within(main).queryByRole('textbox', { name: 'Nom de la simulation' })).toBeNull();
     await enterSalary({ main, digits: ['2', '5', '0', '0'] });
 
-    fireEvent.click(within(main).getByRole('button', { name: 'Sauvegarder la simulation' }));
+    const saveButtons = within(main).getAllByRole('button', { name: 'Sauvegarder la simulation' });
+    expect(saveButtons).toHaveLength(2);
+    expect(saveButtons[1]!.compareDocumentPosition(within(main).getByRole('group', { name: 'Décembre' })) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    fireEvent.click(saveButtons[1]!);
     const drawer = screen.getByRole('dialog', { name: 'Sauvegarder la simulation' });
     fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
     expect(screen.getByText('Le nom de la simulation est requis')).toBeTruthy();
@@ -243,7 +251,7 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     main = await editor();
     expect(nameInput(main).value).toBe('Année avec moto');
     expect(salary(main)).toBe('2500,00 €');
-    expect(updateButton(main).disabled).toBe(true);
+    expect(updateButtons(main).every((b) => b.disabled)).toBe(true);
     expect(screen.getByText('Simulation sauvegardée')).toBeTruthy();
     expect(overviewSimulationService.saved()[0]).toMatchObject({ name: 'Année avec moto', salary: 2500, templateName: 'Perso' });
     expect(overviewSimulationService.saved()[0]!.lines.map((l) => [l.label, l.amount])).toEqual([['🏠 Loyer', 900]]);
