@@ -633,6 +633,10 @@ buddj-icon-save {
   font-size: 0.85rem;
 }
 
+.recurring-list .charge-group--annual .charge-group-section-title {
+  color: var(--mint);
+}
+
 buddj-charge-item.charge-item--previous buddj-line-item {
   border-left: 3px solid rgba(242, 204, 143, 0.5);
 }
@@ -1037,6 +1041,10 @@ buddj-months-empty-placeholder {
 .budget-group--annual .budget-group-recap {
   color: var(--mint);
   font-size: 0.85rem;
+}
+
+.budget-list .budget-group--annual .budget-group-section-title {
+  color: var(--mint);
 }
 
 .budget-group-list {
