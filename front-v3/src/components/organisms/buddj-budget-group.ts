@@ -32,6 +32,7 @@ export class BuddjBudgetGroup extends HTMLElement {
     let groupClass = 'budget-group';
     if (previous) groupClass += ' budget-group--previous';
     if (annual) groupClass += ' budget-group--annual';
+    if (this.hasAttribute('yearly')) groupClass += ' budget-group--yearly';
     if (addAlignRight) groupClass += ' budget-group--add-right';
     if (this.hasAttribute('template-mode')) groupClass += ' budget-group--template';
     const sumAllocated = cards.reduce((s, c) => s + (parseFloat(c.getAttribute('allocated') ?? '0') || 0), 0);

@@ -635,8 +635,13 @@ buddj-icon-save {
   font-size: 0.85rem;
 }
 
-.recurring-list .charge-group--annual .charge-group-section-title {
+/* Charges du mois issues des sorties annuelles : titre et contour verts. */
+.charge-group--yearly .charge-group-section-title {
   color: var(--mint);
+}
+
+buddj-charge-item.charge-item--yearly buddj-line-item {
+  border-color: rgba(129, 178, 154, 0.6);
 }
 
 buddj-charge-item.charge-item--previous buddj-line-item {
@@ -1045,8 +1050,14 @@ buddj-months-empty-placeholder {
   font-size: 0.85rem;
 }
 
-.budget-list .budget-group--annual .budget-group-section-title {
+/* Budgets du mois issus des sorties annuelles : titre et contour verts. */
+.budget-group--yearly .budget-group-section-title {
   color: var(--mint);
+}
+
+buddj-budget-card.budget-card--yearly .budget-details,
+buddj-budget-card.budget-card--yearly .budget-details:hover {
+  border-color: rgba(129, 178, 154, 0.6);
 }
 
 .budget-group-list {

@@ -398,7 +398,7 @@ export class BuddjScreenBudgets extends HTMLElement {
       groupEl.setAttribute('hide-inline-add', '');
       if (group.title) groupEl.setAttribute('section-title', group.title);
       if (group.previous) groupEl.setAttribute('previous', '');
-      if (group.annual) groupEl.setAttribute('annual', '');
+      if (group.annual) groupEl.setAttribute('yearly', '');
       if (group.showAdd) groupEl.setAttribute('show-add', '');
       for (const budget of group.budgets) {
         const cardEl = document.createElement('buddj-budget-card');
@@ -406,6 +406,7 @@ export class BuddjScreenBudgets extends HTMLElement {
         cardEl.setAttribute('icon', budget.icon);
         cardEl.setAttribute('allocated', String(budget.allocated));
         if (budget.weeklyBudgetId) cardEl.setAttribute('weekly-budget-id', budget.weeklyBudgetId);
+        if (budget.yearly) cardEl.setAttribute('yearly', '');
         for (const exp of budget.expenses) {
           const itemEl = document.createElement('buddj-expense-item');
           itemEl.setAttribute('icon', exp.icon);

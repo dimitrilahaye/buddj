@@ -16,6 +16,8 @@ export interface Budget {
   allocated: number;
   /** Id hebdomadaire API (`account.weeklyBudgets[].id`). */
   weeklyBudgetId?: string;
+  /** Budget issu des sorties annuelles. */
+  yearly?: boolean;
   expenses: BudgetExpense[];
 }
 
@@ -36,6 +38,8 @@ export interface ChargeItemData {
   amount: number;
   taken?: boolean;
   previous?: boolean;
+  /** Charge issue des sorties annuelles. */
+  yearly?: boolean;
 }
 
 export interface OutflowData {
