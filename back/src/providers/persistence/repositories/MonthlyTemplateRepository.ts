@@ -1,5 +1,6 @@
 import MonthlyTemplate from "../../../core/models/monthly-template/MonthlyTemplate.js";
 import MonthlyTemplateRepository from "../../../core/ports/repositories/MonthlyTemplateRepository.js";
+import { Not } from "typeorm";
 import { MonthlyTemplateDao } from "../entities/MonthlyTemplate.js";
 
 export default class TypeOrmMonthlyTemplateRepository
@@ -38,10 +39,21 @@ export default class TypeOrmMonthlyTemplateRepository
   }
 
   async save(template: MonthlyTemplate): Promise<MonthlyTemplate> {
-    await MonthlyTemplateDao.update(template.id, {
-      name: template.name,
-      isDefault: template.isDefault,
-    });
+    await MonthlyTemplateDao.getRepository().manager.transaction(
+      async (manager) => {
+        if (template.isDefault) {
+          await manager.update(
+            MonthlyTemplateDao,
+            { isDefault: true, id: Not(template.id) },
+            { isDefault: false }
+          );
+        }
+        await manager.update(MonthlyTemplateDao, template.id, {
+          name: template.name,
+          isDefault: template.isDefault,
+        });
+      }
+    );
     const updatedTemplate = await MonthlyTemplateDao.findOne({
       where: {
         id: template.id,
