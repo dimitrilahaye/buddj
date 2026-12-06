@@ -11,6 +11,7 @@ export function updateExpenseInMonthView({
   expenseId,
   label,
   amount,
+  day,
 }: {
   month: MonthView;
   weeklyBudgetId: string;
@@ -18,6 +19,8 @@ export function updateExpenseInMonthView({
   /** Libellé API (ex. « 🔥 Kebab »). */
   label: string;
   amount: number;
+  /** Nouveau jour (YYYY-MM-DD) ; inchangé si absent. */
+  day?: string;
 }): MonthView {
   const next = JSON.parse(JSON.stringify(month)) as MonthView;
   const { icon, text } = splitLeadingEmoji({ label, defaultIcon: '💰' });
@@ -29,6 +32,7 @@ export function updateExpenseInMonthView({
       expense.icon = icon;
       expense.desc = text;
       expense.amount = amount;
+      if (day) expense.day = day;
       return next;
     }
   }

@@ -77,6 +77,8 @@ export type CreateExpenseActionDetail = {
   /** Libellé envoyé à l’API (ex. « 🔥 Toto »). */
   label: string;
   amount: number;
+  /** Jour de la dépense (YYYY-MM-DD) ; aujourd’hui si absent. */
+  date?: string;
 };
 
 export type CreateBudgetActionDetail = {
@@ -102,6 +104,8 @@ export type UpdateExpenseActionDetail = {
   /** Libellé API (ex. « 🔥 Kebab »). */
   label: string;
   amount: number;
+  /** Nouveau jour de la dépense (YYYY-MM-DD) ; inchangé si absent. */
+  date?: string;
 };
 
 export type UpdateOutflowActionDetail = {
@@ -571,6 +575,7 @@ export class MonthStore extends Store<MonthState> {
         weeklyBudgetId: detail.weeklyBudgetId,
         label: detail.label,
         amount: detail.amount,
+        ...(detail.date ? { date: detail.date } : {}),
       });
       const months = state.months.map((m) => (m.id === updated.id ? updated : m));
       this.setState({ months });
@@ -661,6 +666,7 @@ export class MonthStore extends Store<MonthState> {
         expenseId: detail.expenseId,
         label: detail.label.trim(),
         amount: detail.amount,
+        ...(detail.date ? { date: detail.date } : {}),
       });
       const months = state.months.map((m) => (m.id === updated.id ? updated : m));
       this.setState({ months });
