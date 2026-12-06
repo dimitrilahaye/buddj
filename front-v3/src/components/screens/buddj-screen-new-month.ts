@@ -12,7 +12,7 @@ import { formatEuros, parseEurosToNumber } from '../../shared/goal.js';
 import { splitLeadingEmoji } from '../../shared/emoji-label.js';
 import type { TemplateService } from '../../application/template/template-service.js';
 import type { TemplateView } from '../../application/template/template-view.js';
-import { pickInitialTemplate } from '../../application/template/template-order.js';
+import { pickInitialTemplate, sortTemplatesByName } from '../../application/template/template-order.js';
 import type { MonthStore } from '../../application/month/month-store.js';
 import type { YearlyOutflowsStore } from '../../application/yearly-outflows/yearly-outflows-store.js';
 import {
@@ -155,6 +155,8 @@ export class BuddjScreenNewMonth extends HTMLElement {
   private _templates: TemplateView[] = [];
   private _selectedTemplateId: string | null = null;
   private _pendingDebits: PendingDebitsForNewMonth = emptyPendingDebits();
+  /** État du formulaire juste après son (ré)initialisation, pour savoir si l’utilisateur l’a modifié. */
+  private _pristineSnapshot = '';
   private _loadError: string | null = null;
   private _loading = true;
   private _submitting = false;
@@ -245,7 +247,9 @@ export class BuddjScreenNewMonth extends HTMLElement {
 
     yearlyStore.emitAction('loadYearlyOutflows');
     const onYearly = (): void => {
+      const wasPristine = !this._isFormDirty();
       this._applyYearlySliceFromStore();
+      if (wasPristine) this._pristineSnapshot = this._formSnapshot();
       if (!this._loading) {
         this.render();
         this.attachListeners();
@@ -332,6 +336,57 @@ export class BuddjScreenNewMonth extends HTMLElement {
     this._activeStep = 1;
     this._pendingScrollStep = null;
     this._applyYearlySliceFromStore();
+    this._pristineSnapshot = this._formSnapshot();
+  }
+
+  private _formSnapshot(): string {
+    return JSON.stringify({
+      month: this._month,
+      year: this._year,
+      initialBalance: this._initialBalance,
+      charges: this._charges,
+      budgets: this._budgets,
+      yearlyOutflows: this._yearlyOutflows,
+      yearlyBudgets: this._yearlyBudgets,
+      pendingCharges: this._pendingCharges.map((r) => r.id),
+      pendingBudgets: this._pendingBudgets.map((r) => r.id),
+      rappel: [
+        this._rappelYearlyChargesIncluded,
+        this._rappelYearlyBudgetsIncluded,
+        this._rappelChargesIncluded,
+        this._rappelBudgetsIncluded,
+      ],
+    });
+  }
+
+  private _isFormDirty(): boolean {
+    return this._formSnapshot() !== this._pristineSnapshot;
+  }
+
+  private _onTemplateSelected(templateId: string): void {
+    if (templateId === this._selectedTemplateId) return;
+    const apply = (): void => {
+      this._selectedTemplateId = templateId;
+      this._resetFormState();
+      this.render();
+      this.attachListeners();
+    };
+    if (!this._isFormDirty()) {
+      apply();
+      return;
+    }
+    const next = this._templates.find((t) => t.id === templateId);
+    const modal = document.getElementById('delete-confirm-modal') as BuddjConfirmModalElement;
+    modal?.show({
+      title: 'Changer de template ?',
+      description: `Le formulaire repart de zéro avec « ${next?.name ?? ''} ». Ce que tu as saisi ou modifié sera perdu.`,
+      confirmLabel: 'Changer',
+      onConfirm: apply,
+      onCancel: () => {
+        this.render();
+        this.attachListeners();
+      },
+    });
   }
 
   private _applyYearlySliceFromStore(): void {
@@ -546,6 +601,12 @@ export class BuddjScreenNewMonth extends HTMLElement {
           <span class="new-month-projected" data-new-month-projected>${escapeHtml(formatAmount(projected))}</span>
         </div>
         <div class="new-month-body">
+          <nav class="new-month-stepper" aria-label="Étapes de création du mois">
+            <button type="button" class="new-month-stepper-btn ${this._activeStep === 1 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="1" ${this._visibleStep >= 1 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 1">1</button>
+            <button type="button" class="new-month-stepper-btn ${this._activeStep === 2 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="2" ${this._visibleStep >= 2 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 2">2</button>
+            <button type="button" class="new-month-stepper-btn ${this._activeStep === 3 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="3" ${this._visibleStep >= 3 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 3">3</button>
+            <button type="button" class="new-month-stepper-btn ${this._activeStep === 4 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="4" ${this._visibleStep >= 4 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 4">4</button>
+          </nav>
           ${
             this._templates.length === 0
               ? `<aside class="info-callout new-month-no-template" role="note" aria-label="Aucun template">
@@ -553,14 +614,18 @@ export class BuddjScreenNewMonth extends HTMLElement {
             <p class="info-callout-text">Un template retient les charges et budgets qui reviennent chaque mois. Au prochain mois, ils rempliront ce formulaire à ta place.</p>
             <p class="info-callout-text"><a href="/templates" class="info-callout-link" data-new-month-templates-link>Créer mon premier template</a></p>
           </aside>`
-              : ''
+              : `<div class="new-month-field new-month-template-field">
+            <label class="new-month-label" for="new-month-template">Template</label>
+            <select id="new-month-template" class="new-month-template-select" data-new-month-template>
+              ${sortTemplatesByName(this._templates)
+                .map(
+                  (t) =>
+                    `<option value="${escapeAttr(t.id)}"${t.id === this._selectedTemplateId ? ' selected' : ''}>${escapeHtml(t.name)}${t.isDefault ? ' (par défaut)' : ''}</option>`,
+                )
+                .join('')}
+            </select>
+          </div>`
           }
-          <nav class="new-month-stepper" aria-label="Étapes de création du mois">
-            <button type="button" class="new-month-stepper-btn ${this._activeStep === 1 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="1" ${this._visibleStep >= 1 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 1">1</button>
-            <button type="button" class="new-month-stepper-btn ${this._activeStep === 2 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="2" ${this._visibleStep >= 2 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 2">2</button>
-            <button type="button" class="new-month-stepper-btn ${this._activeStep === 3 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="3" ${this._visibleStep >= 3 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 3">3</button>
-            <button type="button" class="new-month-stepper-btn ${this._activeStep === 4 ? 'new-month-stepper-btn--active' : ''}" data-new-month-stepper-target="4" ${this._visibleStep >= 4 ? '' : 'disabled aria-disabled="true"'} aria-label="Étape 4">4</button>
-          </nav>
           <section class="${stepClass(1)}" data-new-month-step="1">
             <h2 class="new-month-section-title" data-new-month-step-title="1">1. Mois et solde initial</h2>
             <div class="new-month-fields-row">
@@ -745,6 +810,9 @@ export class BuddjScreenNewMonth extends HTMLElement {
       e.preventDefault();
       if (this._navigateToPath) this._navigateToPath('/templates');
     });
+
+    const templateSelect = this.querySelector('[data-new-month-template]') as HTMLSelectElement | null;
+    templateSelect?.addEventListener('change', () => this._onTemplateSelected(templateSelect.value));
 
     const dateInput = this.querySelector('[data-new-month-date]') as HTMLInputElement;
     dateInput?.addEventListener('change', () => {
