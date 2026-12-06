@@ -505,6 +505,11 @@ describe('vue d’ensemble, nouvelle simulation', () => {
 
     window.history.pushState(null, '', '/templates');
     window.dispatchEvent(new PopStateEvent('popstate'));
+    const modal = screen.getByRole('dialog', { name: 'Attention, vous allez perdre vos modifications' });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Quitter sans enregistrer' }));
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/templates');
+    });
     window.history.pushState(null, '', '/overview/new');
     window.dispatchEvent(new PopStateEvent('popstate'));
 

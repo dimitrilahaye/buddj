@@ -368,6 +368,7 @@ export function bootstrap(options: BootstrapOptions): void {
     templateService,
     navigateToPath: (path: string) => navigateHolder.navigate?.(path),
     replacePath: (path: string) => navigateHolder.replace?.(path),
+    setLeaveGuard: (guard) => router?.setLeaveGuard(guard),
     redirectToHome: () => {
       const target = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (isSpaInternalPath(window.location.pathname)) {

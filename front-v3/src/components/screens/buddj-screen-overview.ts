@@ -12,6 +12,8 @@ import type {
 } from '../../application/overview/overview-simulations-store.js';
 import type { OverviewSimulationView } from '../../application/overview/overview-simulation-service.js';
 import type { BuddjOverviewSimulationNameDrawerElement } from '../organisms/buddj-overview-simulation-name-drawer.js';
+import type { BuddjConfirmModalElement } from '../molecules/buddj-confirm-modal.js';
+import type { LeaveGuard } from '../../router.js';
 import type { BuddjCalculatorDrawerElement } from '../organisms/buddj-calculator-drawer.js';
 import type { BuddjOverviewSimulationAddDrawerElement } from '../organisms/buddj-overview-simulation-add-drawer.js';
 import type { BuddjOverviewAmountEditDrawerElement } from '../organisms/buddj-overview-amount-edit-drawer.js';
@@ -113,6 +115,7 @@ export class BuddjScreenOverview extends HTMLElement {
   private _simulationId: string | null = null;
   private _navigateToPath: ((path: string) => void) | null = null;
   private _replacePath: ((path: string) => void) | null = null;
+  private _setLeaveGuard: ((guard: LeaveGuard | null) => void) | null = null;
   /** Écriture demandée par cet écran, pour ne réagir qu’à ses propres retours. */
   private _pendingWrite: OverviewSimulationWriteAction | null = null;
   /** Dernière version enregistrée (pour un brouillon, la copie de départ). */
@@ -126,16 +129,19 @@ export class BuddjScreenOverview extends HTMLElement {
     simulationId,
     navigateToPath,
     replacePath,
+    setLeaveGuard,
   }: {
     overviewSimulationsStore: OverviewSimulationsStore;
     simulationId: string | null;
     navigateToPath: (path: string) => void;
     replacePath: (path: string) => void;
+    setLeaveGuard: (guard: LeaveGuard | null) => void;
   }): void {
     this._store = overviewSimulationsStore;
     this._simulationId = simulationId;
     this._navigateToPath = navigateToPath;
     this._replacePath = replacePath;
+    this._setLeaveGuard = setLeaveGuard;
   }
 
   connectedCallback(): void {
@@ -147,6 +153,7 @@ export class BuddjScreenOverview extends HTMLElement {
     store.addEventListener('overviewSimulationsStateUpdated', this._onStore);
     store.addEventListener('overviewSimulationSaved', this._onSaved);
     store.addEventListener('overviewSimulationFailed', this._onFailed);
+    window.addEventListener('beforeunload', this._onBeforeUnload);
     if (this._simulationId === null) store.emitAction('loadOverviewDraft');
     else if (store.getState().simulations === null) store.emitAction('loadOverviewSimulations');
     this._ensureSimulation();
@@ -157,6 +164,39 @@ export class BuddjScreenOverview extends HTMLElement {
     this._store?.removeEventListener('overviewSimulationsStateUpdated', this._onStore);
     this._store?.removeEventListener('overviewSimulationSaved', this._onSaved);
     this._store?.removeEventListener('overviewSimulationFailed', this._onFailed);
+    window.removeEventListener('beforeunload', this._onBeforeUnload);
+    this._setLeaveGuard?.(null);
+  }
+
+  /** Fermeture ou rechargement de l’onglet : le navigateur demande confirmation. */
+  private _onBeforeUnload = (e: BeforeUnloadEvent): void => {
+    if (!this._hasChanges()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  };
+
+  private _confirmLeave: LeaveGuard = (proceed) => {
+    const modal = document.getElementById('delete-confirm-modal') as BuddjConfirmModalElement | null;
+    if (!modal) {
+      proceed();
+      return;
+    }
+    modal.show({
+      title: 'Attention, vous allez perdre vos modifications',
+      description:
+        this._simulationId === null
+          ? 'Cette simulation n’est pas sauvegardée.'
+          : 'Les modifications faites depuis la dernière mise à jour ne sont pas enregistrées.',
+      cancelLabel: 'Rester',
+      confirmLabel: 'Quitter sans enregistrer',
+      onConfirm: proceed,
+      onCancel: () => {},
+    });
+  };
+
+  /** La garde de sortie n’est posée que s’il y a quelque chose à perdre. */
+  private _syncLeaveGuard(): void {
+    this._setLeaveGuard?.(this._hasChanges() ? this._confirmLeave : null);
   }
 
   private _onSaved = (e: Event): void => {
@@ -167,6 +207,7 @@ export class BuddjScreenOverview extends HTMLElement {
     if (message) getToast()?.show({ message });
     this._saved = contentOf(detail.simulation);
     this._simulation = this._saved;
+    this._syncLeaveGuard();
     if (detail.action === 'create') {
       this._replacePath?.(`/overview/${encodeURIComponent(detail.simulation.id)}`);
       return;
@@ -465,6 +506,7 @@ export class BuddjScreenOverview extends HTMLElement {
 
     const projection = projectOverview({ simulation });
     const simulating = this._hasChanges();
+    this._syncLeaveGuard();
 
     const salaryBtn = main.querySelector('[data-overview-salary]');
     if (salaryBtn) salaryBtn.textContent = formatEuros(simulation.salary);
