@@ -155,6 +155,14 @@ import {
 import getSavingsAccountTrackerDeserializer, {
   GetSavingsAccountTrackerDeserializer,
 } from "../consumers/api/deserializers/savings-account/getSavingsAccountTracker.js";
+import GetOverviewSimulations from "../core/usecases/overview-simulation/GetOverviewSimulations.js";
+import GetOverviewSimulation from "../core/usecases/overview-simulation/GetOverviewSimulation.js";
+import CreateOverviewSimulation from "../core/usecases/overview-simulation/CreateOverviewSimulation.js";
+import UpdateOverviewSimulation from "../core/usecases/overview-simulation/UpdateOverviewSimulation.js";
+import RemoveOverviewSimulation from "../core/usecases/overview-simulation/RemoveOverviewSimulation.js";
+import overviewSimulationDto, {
+  OverviewSimulationDtoBuilder,
+} from "../consumers/api/dtos/overviewSimulationDto.js";
 import { client, userRepository } from "./persistence.js";
 import * as usecases from "./usecases.js";
 import { eventBus } from "./events.js";
@@ -222,6 +230,12 @@ export type Deps = {
   updateSavingsAccountOperationDeserializer: UpdateSavingsAccountOperationDeserializer;
   deleteSavingsAccountOperationDeserializer: DeleteSavingsAccountOperationDeserializer;
   getSavingsAccountTrackerDeserializer: GetSavingsAccountTrackerDeserializer;
+  getOverviewSimulationsUsecase: GetOverviewSimulations;
+  getOverviewSimulationUsecase: GetOverviewSimulation;
+  createOverviewSimulationUsecase: CreateOverviewSimulation;
+  updateOverviewSimulationUsecase: UpdateOverviewSimulation;
+  removeOverviewSimulationUsecase: RemoveOverviewSimulation;
+  overviewSimulationDto: OverviewSimulationDtoBuilder;
   addOutflowDeserializer: AddOutflowDeserializer;
   addBudgetDeserializer: AddBudgetDeserializer;
   updateBudgetDeserializer: UpdateBudgetDeserializer;
@@ -292,4 +306,5 @@ export default {
   updateSavingsAccountOperationDeserializer,
   deleteSavingsAccountOperationDeserializer,
   getSavingsAccountTrackerDeserializer,
+  overviewSimulationDto,
 } as const;
