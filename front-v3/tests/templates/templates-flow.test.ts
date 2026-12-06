@@ -76,6 +76,27 @@ describe('écran templates (API in-memory)', () => {
     });
   });
 
+  it('affiche les templates par ordre alphabétique', async () => {
+    shellDocument();
+    window.history.replaceState(null, '', '/templates');
+    bootstrap({
+      authService: createAuthServiceFromInMemory(true),
+      monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
+      templateService: createTemplateServiceFromInMemory({
+        templates: [
+          { ...seedTemplate(), id: 'id-z', name: '🌴 Vacances' },
+          { ...seedTemplate(), id: 'id-a', name: 'Automne' },
+        ],
+        delayMs: 0,
+      }),
+    });
+
+    await waitFor(() => {
+      const ids = [...document.querySelectorAll('a[data-template-id]')].map((a) => a.getAttribute('data-template-id'));
+      expect(ids).toEqual(['id-a', 'id-z']);
+    });
+  });
+
   it('affiche le détail avec charges et budgets', async () => {
     shellDocument();
     bootstrapTemplates(`/templates/${TEMPLATE_ID}`);
