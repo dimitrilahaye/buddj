@@ -4,11 +4,13 @@ export type OutflowCreationCommand = {
   label: string;
   amount: number;
   pendingFrom?: Date | null;
+  isYearly?: boolean;
 };
 export type BudgetCreationCommand = {
   name: string;
   initialBalance: number;
   pendingFrom?: Date | null;
+  isYearly?: boolean;
   expenses?: WeeklyExpense[];
 };
 interface MonthCreationCommand {

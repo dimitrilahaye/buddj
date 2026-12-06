@@ -28,6 +28,7 @@ describe("Unit | Core | Factories | AccountBudgetFactory", function () {
         ...command,
         currentBalance: 100,
         pendingFrom: null,
+        isYearly: false,
         expenses: [],
         startAt: null,
         endAt: null,

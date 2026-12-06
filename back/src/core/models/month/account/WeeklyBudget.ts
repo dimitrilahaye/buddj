@@ -11,6 +11,7 @@ export default class WeeklyBudget {
   endAt: Date | null;
   expenses: WeeklyExpense[];
   pendingFrom: Date | null = null;
+  isYearly: boolean;
 
   constructor(props: {
     id: string;
@@ -18,6 +19,7 @@ export default class WeeklyBudget {
     initialBalance: number;
     expenses?: WeeklyExpense[];
     pendingFrom?: Date;
+    isYearly?: boolean;
   }) {
     this.initialBalance = Number(props.initialBalance.toFixed(2));
     this.id = props.id;
@@ -28,6 +30,7 @@ export default class WeeklyBudget {
     this.startAt = null;
     this.endAt = null;
     this.expenses = props.expenses ?? [];
+    this.isYearly = props.isYearly ?? false;
     if (props.pendingFrom) {
       this.pendingFrom = props.pendingFrom;
     }

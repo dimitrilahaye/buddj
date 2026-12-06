@@ -41,6 +41,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
           initialBalance: 200,
           currentBalance: 170,
           pendingFrom: null,
+          isYearly: false,
           startAt: null,
           endAt: null,
         });
@@ -110,6 +111,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
           currentBalance: 200,
           expenses: [],
           pendingFrom: null,
+          isYearly: false,
           startAt: null,
           endAt: null,
         });
@@ -163,6 +165,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
         initialBalance: 200,
         currentBalance: -20,
         pendingFrom: null,
+        isYearly: false,
         startAt: null,
         endAt: null,
       });
@@ -184,6 +187,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
         currentBalance: 200,
         initialBalance: 200,
         pendingFrom: null,
+        isYearly: false,
         startAt: null,
         endAt: null,
         expenses: [],

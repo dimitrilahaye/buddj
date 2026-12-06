@@ -23,6 +23,7 @@ export default class MonthFactory {
           amount: outflow.amount,
           label: outflow.label,
           pendingFrom: outflow.pendingFrom,
+          isYearly: outflow.isYearly,
         });
       }),
       weeklyBudgets: command.weeklyBudgets.map((weeklyBudget) => {
@@ -31,6 +32,7 @@ export default class MonthFactory {
           initialBalance: weeklyBudget.initialBalance,
           name: weeklyBudget.name,
           pendingFrom: weeklyBudget.pendingFrom,
+          isYearly: weeklyBudget.isYearly,
           expenses:
             weeklyBudget.expenses?.map(
               (expense) =>

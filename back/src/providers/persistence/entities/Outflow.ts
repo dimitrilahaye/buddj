@@ -39,6 +39,9 @@ export class OutflowDao extends BaseEntity {
   })
   pendingFrom: Date | null;
 
+  @Column({ type: "boolean", name: "is_yearly", default: false })
+  isYearly: boolean;
+
   @ManyToOne(() => AccountDao, (account) => account.outflows, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
@@ -54,6 +57,7 @@ export class OutflowDao extends BaseEntity {
       isChecked: model.isChecked,
       checkedAt: null,
       pendingFrom: model.pendingFrom ? new Date(model.pendingFrom) : null,
+      isYearly: model.isYearly,
     });
   }
 
@@ -64,6 +68,7 @@ export class OutflowDao extends BaseEntity {
       isChecked: this.isChecked,
       label: this.label,
       pendingFrom: this.pendingFrom ? new Date(this.pendingFrom) : null,
+      isYearly: this.isYearly,
     });
   }
 }
