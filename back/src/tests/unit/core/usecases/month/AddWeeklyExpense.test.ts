@@ -22,6 +22,7 @@ describe("Unit | Core | Usecases | AddWeeklyExpense", function () {
       weeklyBudgetId: "budget-id",
       label: "JOW",
       amount: 10,
+      date: "2026-11-13",
     };
 
     const weeklyExpenseFactory = {
@@ -55,6 +56,7 @@ describe("Unit | Core | Usecases | AddWeeklyExpense", function () {
       weeklyExpenseFactory.create.calledOnceWithExactly({
         label: command.label,
         amount: command.amount,
+        date: "2026-11-13",
       })
     ).to.be.true;
     expect(

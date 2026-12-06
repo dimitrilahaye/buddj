@@ -1,4 +1,5 @@
 import WeeklyExpense from "../models/month/account/WeeklyExpense.js";
+import ParisCalendar from "../models/spending-tracker/ParisCalendar.js";
 import IdProvider from "../ports/providers/IdProvider.js";
 
 export default class WeeklyExpenseFactory {
@@ -6,11 +7,12 @@ export default class WeeklyExpenseFactory {
     }
 
     create(command: any): WeeklyExpense {
+        const now = new Date();
         return new WeeklyExpense({
             id: this.idProvider.get(),
             amount: command.amount,
             label: command.label,
-            date: new Date(),
+            date: command.date ? ParisCalendar.atTimeOfDayOf(command.date, now) : now,
             isChecked: false,
         });
     }
