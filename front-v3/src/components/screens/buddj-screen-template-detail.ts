@@ -2,7 +2,7 @@
  * Écran Détail d’un template : TemplatesStore + renommage, défaut, charges / budgets (API).
  */
 import type { TemplatesStore } from '../../application/template/templates-store.js';
-import type { BuddjConfirmModalElement } from '../molecules/buddj-confirm-modal.js';
+import { confirmTemplateDeletion, showNoDefaultTemplateModal } from '../../shared/template-dialogs.js';
 import type { TemplateOutflowView, TemplateView } from '../../application/template/template-view.js';
 import type { ChargeItemData } from '../../application/month/month-types.js';
 import { getToast } from '../atoms/buddj-toast.js';
@@ -179,37 +179,15 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
   };
 
   private _onDefaultCleared = (): void => {
-    const modal = document.getElementById('delete-confirm-modal') as BuddjConfirmModalElement | null;
-    modal?.show({
-      title: 'Tu n’as plus de template par défaut',
-      description:
-        'À la création d’un mois, le premier template par ordre alphabétique sera présélectionné. Tu peux en définir un autre par défaut quand tu veux.',
-      cancelLabel: 'Fermer',
-      confirmLabel: 'Voir les templates',
-      onConfirm: () => this._navigateToPath?.('/templates'),
-      onCancel: () => {},
-    });
+    showNoDefaultTemplateModal({ onShowTemplates: () => this._navigateToPath?.('/templates') });
   };
 
   private _confirmDelete(): void {
-    const t = this._currentTemplate();
-    if (!t || !this._store) return;
-    const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
-    const lines = [
-      t.outflows.length > 0 ? plural(t.outflows.length, 'charge') : '',
-      t.budgets.length > 0 ? plural(t.budgets.length, 'budget') : '',
-    ].filter(Boolean);
-    const description =
-      lines.length > 0
-        ? `Il contient ${lines.join(' et ')}, supprimés avec lui. Les mois déjà créés ne changent pas.`
-        : 'Il ne contient aucune charge ni aucun budget. Les mois déjà créés ne changent pas.';
-    const modal = document.getElementById('delete-confirm-modal') as BuddjConfirmModalElement | null;
-    modal?.show({
-      title: `Supprimer le template « ${t.name} » ?`,
-      description,
-      confirmLabel: 'Supprimer',
+    const template = this._currentTemplate();
+    if (!template || !this._store) return;
+    confirmTemplateDeletion({
+      template,
       onConfirm: () => this._store?.emitAction('deleteTemplate', { templateId: this._templateId }),
-      onCancel: () => {},
     });
   }
 
