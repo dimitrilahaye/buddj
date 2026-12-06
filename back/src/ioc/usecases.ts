@@ -49,6 +49,11 @@ import AddSavingsAccountOperation from "../core/usecases/savings-account/AddSavi
 import UpdateSavingsAccountOperation from "../core/usecases/savings-account/UpdateSavingsAccountOperation.js";
 import DeleteSavingsAccountOperation from "../core/usecases/savings-account/DeleteSavingsAccountOperation.js";
 import GetSavingsAccountTracker from "../core/usecases/savings-account/GetSavingsAccountTracker.js";
+import GetOverviewSimulations from "../core/usecases/overview-simulation/GetOverviewSimulations.js";
+import GetOverviewSimulation from "../core/usecases/overview-simulation/GetOverviewSimulation.js";
+import CreateOverviewSimulation from "../core/usecases/overview-simulation/CreateOverviewSimulation.js";
+import UpdateOverviewSimulation from "../core/usecases/overview-simulation/UpdateOverviewSimulation.js";
+import RemoveOverviewSimulation from "../core/usecases/overview-simulation/RemoveOverviewSimulation.js";
 import { eventBus } from "./events.js";
 import {
   monthRepository,
@@ -60,6 +65,7 @@ import {
   projectRepository,
   trackedSpendingRepository,
   savingsAccountRepository,
+  overviewSimulationRepository,
 } from "./persistence.js";
 import {
   monthFactory,
@@ -262,6 +268,27 @@ const getSavingsAccountTrackerUsecase = new GetSavingsAccountTracker(
   savingsAccountRepository
 );
 
+const getOverviewSimulationsUsecase = new GetOverviewSimulations(
+  overviewSimulationRepository
+);
+
+const getOverviewSimulationUsecase = new GetOverviewSimulation(
+  overviewSimulationRepository
+);
+
+const createOverviewSimulationUsecase = new CreateOverviewSimulation(
+  idProvider,
+  overviewSimulationRepository
+);
+
+const updateOverviewSimulationUsecase = new UpdateOverviewSimulation(
+  overviewSimulationRepository
+);
+
+const removeOverviewSimulationUsecase = new RemoveOverviewSimulation(
+  overviewSimulationRepository
+);
+
 export {
   createNewMonthUsecase,
   getUnarchivedMonthsUsecase,
@@ -314,4 +341,9 @@ export {
   updateSavingsAccountOperationUsecase,
   deleteSavingsAccountOperationUsecase,
   getSavingsAccountTrackerUsecase,
+  getOverviewSimulationsUsecase,
+  getOverviewSimulationUsecase,
+  createOverviewSimulationUsecase,
+  updateOverviewSimulationUsecase,
+  removeOverviewSimulationUsecase,
 };

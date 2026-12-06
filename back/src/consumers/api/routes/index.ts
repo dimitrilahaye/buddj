@@ -4,6 +4,7 @@ import * as project from "./project/index.js";
 import * as yearlySaving from "./yearly-saving/index.js";
 import * as spendingTracker from "./spending-tracker/index.js";
 import * as savingsAccount from "./savings-account/index.js";
+import * as overviewSimulation from "./overview-simulation/index.js";
 
 export default {
   month,
@@ -12,4 +13,5 @@ export default {
   yearlySaving,
   spendingTracker,
   savingsAccount,
+  overviewSimulation,
 };

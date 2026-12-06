@@ -13,6 +13,7 @@ import MonthlyBudgetTemplateRepository from "../providers/persistence/repositori
 import UserRepository from "../providers/persistence/repositories/UserRepository.js";
 import TrackedSpendingRepository from "../providers/persistence/repositories/TrackedSpendingRepository.js";
 import SavingsAccountRepository from "../providers/persistence/repositories/SavingsAccountRepository.js";
+import OverviewSimulationRepository from "../providers/persistence/repositories/OverviewSimulationRepository.js";
 
 if (process.env.MOCHA_TEST !== "unit") {
   await typeormDataSource.initialize();
@@ -46,6 +47,8 @@ const trackedSpendingRepository = new TrackedSpendingRepository();
 
 const savingsAccountRepository = new SavingsAccountRepository();
 
+const overviewSimulationRepository = new OverviewSimulationRepository();
+
 export {
   client,
   userRepository,
@@ -58,4 +61,5 @@ export {
   projectRepository,
   trackedSpendingRepository,
   savingsAccountRepository,
+  overviewSimulationRepository,
 };

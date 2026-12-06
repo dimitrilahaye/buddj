@@ -455,6 +455,36 @@ function buildApi(
   );
 
   api.use(
+    routes.overviewSimulation.getOverviewSimulations(router, {
+      usecase: dependencies.getOverviewSimulationsUsecase,
+      dto: dependencies.overviewSimulationDto,
+    })
+  );
+  api.use(
+    routes.overviewSimulation.getOverviewSimulation(router, {
+      usecase: dependencies.getOverviewSimulationUsecase,
+      dto: dependencies.overviewSimulationDto,
+    })
+  );
+  api.use(
+    routes.overviewSimulation.createOverviewSimulation(router, {
+      usecase: dependencies.createOverviewSimulationUsecase,
+      dto: dependencies.overviewSimulationDto,
+    })
+  );
+  api.use(
+    routes.overviewSimulation.updateOverviewSimulation(router, {
+      usecase: dependencies.updateOverviewSimulationUsecase,
+      dto: dependencies.overviewSimulationDto,
+    })
+  );
+  api.use(
+    routes.overviewSimulation.removeOverviewSimulation(router, {
+      usecase: dependencies.removeOverviewSimulationUsecase,
+    })
+  );
+
+  api.use(
     routes.month.updateExpense(router, {
       updateExpenseUsecase: dependencies.updateExpenseUsecase,
       monthDto: dependencies.monthDto,

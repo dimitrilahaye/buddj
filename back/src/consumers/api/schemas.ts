@@ -81,6 +81,47 @@ const monthCreationSchema = z.object({
   weeklyBudgets: z.array(budgetCreationSchema).default([]),
 });
 
+const simulationMonthSchema = z
+  .number({ message: "Le mois n'est pas valide" })
+  .int({ message: "Le mois n'est pas valide" })
+  .min(0, { message: "Le mois n'est pas valide" })
+  .max(11, { message: "Le mois n'est pas valide" });
+
+const overviewSimulationLineSchema = z.object({
+  id: z.string().min(1, { message: "L'id de la ligne est obligatoire" }),
+  kind: z.enum(["charge", "budget"], {
+    message: "Le type de ligne n'est pas valide",
+  }),
+  origin: z.enum(["template", "annual", "added"], {
+    message: "L'origine de la ligne n'est pas valide",
+  }),
+  label: z.string({ message: "Le libellé est obligatoire" }),
+  amount: z.number({ message: "Le montant n'est pas valide" }),
+  months: z.array(simulationMonthSchema),
+  monthAmounts: z.array(
+    z.object({
+      month: simulationMonthSchema,
+      amount: z.number({ message: "Le montant n'est pas valide" }),
+    })
+  ),
+});
+
+const overviewSimulationContentSchema = z.object({
+  name: z.string({ message: "Le nom est obligatoire" }),
+  salary: z.number({ message: "Le salaire n'est pas valide" }),
+  lines: z.array(overviewSimulationLineSchema),
+  exclusions: z.array(
+    z.object({
+      lineId: z.string().min(1, { message: "L'id de la ligne est obligatoire" }),
+      month: simulationMonthSchema,
+    })
+  ),
+});
+
+const overviewSimulationCreationSchema = overviewSimulationContentSchema.extend({
+  templateName: z.string().nullable(),
+});
+
 export {
   validSchema,
   monthCreationSchema,
@@ -89,4 +130,6 @@ export {
   addProjectSchema,
   addAmountProjectSchema,
   projectCategorySchema,
+  overviewSimulationContentSchema,
+  overviewSimulationCreationSchema,
 };

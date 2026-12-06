@@ -28,6 +28,7 @@ const errorHandler = (
     case "ProjectNotFoundError":
     case "SavingsAccountNotFoundError":
     case "SavingsAccountOperationNotFoundError":
+    case "OverviewSimulationNotFoundError":
       statusCode = 404;
       break;
     case "AccountInitialBalanceError":
@@ -56,6 +57,7 @@ const errorHandler = (
     case "SpendingTrackerRangeError":
     case "SavingsAccountOperationAmountMustBePositiveError":
     case "SavingsAccountTrackerRangeError":
+    case "OverviewSimulationNameCanNotBeEmptyError":
       statusCode = 422;
       break;
     default:
