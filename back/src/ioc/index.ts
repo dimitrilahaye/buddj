@@ -1,5 +1,4 @@
 import UserRepository from "../providers/persistence/repositories/UserRepository.js";
-import GetDefaultMonthlyTemplate from "../core/usecases/monthly-template/GetDefaultMonthlyTemplate.js";
 import CreateNewMonth from "../core/usecases/month/CreateNewMonth.js";
 import GetUnarchivedMonths from "../core/usecases/month/GetUnarchivedMonths.js";
 import AddWeeklyExpense from "../core/usecases/month/AddWeeklyExpense.js";
@@ -169,7 +168,6 @@ export type Deps = {
   monthDto: MonthDtoBuilder;
   spendingTrackerDto: SpendingTrackerDtoBuilder;
   yearlyOutflowsDto: YearlyOutflowsDtoBuilder;
-  getDefaultMonthlyTemplateUsecase: GetDefaultMonthlyTemplate;
   deleteMonthlyOutflowUsecase: DeleteMonthlyOutflow;
   deleteMonthlyBudgetUsecase: DeleteMonthlyBudget;
   updateMonthlyTemplateUsecase: UpdateMonthlyTemplate;

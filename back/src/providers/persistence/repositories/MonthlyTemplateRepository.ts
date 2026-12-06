@@ -8,19 +8,6 @@ import { MonthlyBudgetTemplateDao } from "../entities/MonthlyBudgetTemplate.js";
 export default class TypeOrmMonthlyTemplateRepository
   implements MonthlyTemplateRepository
 {
-  async getDefault(): Promise<MonthlyTemplate | null> {
-    const template = await MonthlyTemplateDao.findOne({
-      where: {
-        isDefault: true,
-      },
-    });
-    if (!template) {
-      return null;
-    }
-
-    return template.toDomain();
-  }
-
   async getAll(): Promise<MonthlyTemplate[]> {
     const templates = await MonthlyTemplateDao.find();
 

@@ -25,7 +25,6 @@ import AddMonthlyOutflow from "../core/usecases/monthly-template/AddMonthlyOutfl
 import DeleteMonthlyBudget from "../core/usecases/monthly-template/DeleteMonthlyBudget.js";
 import DeleteMonthlyOutflow from "../core/usecases/monthly-template/DeleteMonthlyOutflow.js";
 import GetAllMonthlyTemplates from "../core/usecases/monthly-template/GetAllMonthlyTemplates.js";
-import GetDefaultMonthlyTemplate from "../core/usecases/monthly-template/GetDefaultMonthlyTemplate.js";
 import UpdateMonthlyTemplate from "../core/usecases/monthly-template/UpdateMonthlyTemplate.js";
 import GetPendingDebits from "../core/usecases/month/GetPendingDebits.js";
 import DuplicateMonthlyTemplate from "../core/usecases/monthly-template/DuplicateMonthlyTemplate.js";
@@ -87,13 +86,6 @@ const manageExpensesCheckingUsecase = new ManageExpensesChecking(
 const manageOutflowsCheckingUsecase = new ManageOutflowsChecking(
   monthRepository,
   eventBus
-);
-
-const getDefaultMonthlyTemplateUsecase = new GetDefaultMonthlyTemplate(
-  monthlyTemplateRepository,
-  monthlyOutflowTemplateRepository,
-  monthlyBudgetTemplateRepository,
-  pendingDebitRepository
 );
 
 const getAllMonthlyTemplatesUsecase = new GetAllMonthlyTemplates(
@@ -276,7 +268,6 @@ export {
   getArchivedMonthsUsecase,
   manageExpensesCheckingUsecase,
   manageOutflowsCheckingUsecase,
-  getDefaultMonthlyTemplateUsecase,
   getAllMonthlyTemplatesUsecase,
   updateMonthlyTemplateUsecase,
   deleteMonthlyTemplateUsecase,
