@@ -1,5 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 
+export const UNEXPECTED_ERROR_MESSAGE =
+  "Une erreur inattendue est survenue, veuillez réessayer";
+
 const errorHandler = (
   error: Error,
   request: Request,
@@ -58,10 +61,12 @@ const errorHandler = (
       statusCode = 500;
       break;
   }
-  console.error(statusCode, error.message);
+  // Les erreurs inattendues (base, réseau, bugs) restent dans les logs serveur : leur message est interne.
+  const isUnexpected = statusCode >= 500;
+  console.error(statusCode, isUnexpected ? error : error.message);
   response.status(statusCode).json({
     success: false,
-    message: error.message,
+    message: isUnexpected ? UNEXPECTED_ERROR_MESSAGE : error.message,
   });
 };
 

@@ -8,7 +8,7 @@ import express, {
 import cors from "cors";
 import cookieSession from "cookie-session";
 import passport from "passport";
-import errorHandler from "./errorHandler.js";
+import errorHandler, { UNEXPECTED_ERROR_MESSAGE } from "./errorHandler.js";
 import routes from "./routes/index.js";
 import { Deps } from "../../ioc/index.js";
 
@@ -477,8 +477,9 @@ function buildApi(
   router.get("/me", isLoggedIn, async (req, res) => {
     try {
       res.send(req.user);
-    } catch (e: any) {
-      res.status(500).send(e.message);
+    } catch (e: unknown) {
+      console.error(500, e);
+      res.status(500).json({ success: false, message: UNEXPECTED_ERROR_MESSAGE });
     }
   });
 
