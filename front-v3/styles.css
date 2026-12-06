@@ -2336,12 +2336,16 @@ buddj-search-drawer.search-drawer--open .search-drawer-panel {
 /* ========== Drawer ajout charge ========== */
 buddj-charge-add-drawer,
 buddj-annual-charge-add-drawer,
+buddj-overview-amount-edit-drawer,
+buddj-overview-simulation-name-drawer,
 buddj-overview-simulation-add-drawer {
   display: contents;
 }
 
 buddj-charge-add-drawer.charge-add-drawer--open,
 buddj-annual-charge-add-drawer.charge-add-drawer--open,
+buddj-overview-amount-edit-drawer.charge-add-drawer--open,
+buddj-overview-simulation-name-drawer.charge-add-drawer--open,
 buddj-overview-simulation-add-drawer.charge-add-drawer--open {
   display: block;
   position: fixed;
@@ -2354,7 +2358,11 @@ buddj-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
 buddj-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel,
 buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
 buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel,
+buddj-overview-amount-edit-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
+buddj-overview-simulation-name-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
 buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
+buddj-overview-amount-edit-drawer.charge-add-drawer--open .charge-add-drawer-panel,
+buddj-overview-simulation-name-drawer.charge-add-drawer--open .charge-add-drawer-panel,
 buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-panel {
   pointer-events: auto;
 }
@@ -2374,6 +2382,8 @@ buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-
 
 buddj-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
 buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
+buddj-overview-amount-edit-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
+buddj-overview-simulation-name-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
 buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-backdrop {
   opacity: 1;
   visibility: visible;
@@ -2398,6 +2408,8 @@ buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-
 
 buddj-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel,
 buddj-annual-charge-add-drawer.charge-add-drawer--open .charge-add-drawer-panel,
+buddj-overview-amount-edit-drawer.charge-add-drawer--open .charge-add-drawer-panel,
+buddj-overview-simulation-name-drawer.charge-add-drawer--open .charge-add-drawer-panel,
 buddj-overview-simulation-add-drawer.charge-add-drawer--open .charge-add-drawer-panel {
   transform: translateY(0);
 }
