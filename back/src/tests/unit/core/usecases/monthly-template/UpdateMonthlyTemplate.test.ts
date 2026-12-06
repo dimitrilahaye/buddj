@@ -1,6 +1,9 @@
 import expect from "../../../../test-helpers.js";
 import UpdateMonthlyTemplate from "../../../../../core/usecases/monthly-template/UpdateMonthlyTemplate.js";
-import { MonthlyTemplateDoesNotExistError } from "../../../../../core/errors/MonthlyTemplateErrors.js";
+import {
+  MonthlyTemplateDoesNotExistError,
+  MonthlyTemplateNameAlreadyUsedError,
+} from "../../../../../core/errors/MonthlyTemplateErrors.js";
 import {
   monthlyBudgetTemplateRepositoryStub,
   monthlyOutflowTemplateRepositoryStub,
@@ -47,6 +50,10 @@ describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
         budgets: [],
       };
       monthlyTemplateRepositoryStub.getById.resolves(templateGetByIdSpy);
+      monthlyTemplateRepositoryStub.getAll.resolves([
+        { id: command.id, name: command.name },
+        { id: "other-id", name: "otherName" },
+      ]);
       const templateSaveSpy = {
         id: command.id,
         outflows: [],
@@ -96,5 +103,33 @@ describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
       expect(monthlyTemplate.budgets).to.be.equals(expectedTemplateBudgets);
       expect(monthlyTemplate.outflows).to.be.equals(expectedTemplateOutflows);
     });
+  
+  describe("when another template already has this name", () => {
+    it("should throw an error without saving", async () => {
+      // given
+      const command = { id: "id", name: "Vacances", isDefault: false };
+      monthlyTemplateRepositoryStub.getById.resolves({
+        id: command.id,
+        name: "Hiver",
+        updateName: sinon.spy(),
+        updateIsDefault: sinon.spy(),
+      });
+      monthlyTemplateRepositoryStub.getAll.resolves([
+        { id: command.id, name: "Hiver" },
+        { id: "other-id", name: " vacances " },
+      ]);
+      const usecase = new UpdateMonthlyTemplate(
+        monthlyTemplateRepositoryStub,
+        monthlyOutflowTemplateRepositoryStub,
+        monthlyBudgetTemplateRepositoryStub
+      );
+
+      // when / then
+      await expect(usecase.execute(command)).to.be.rejectedWith(
+        MonthlyTemplateNameAlreadyUsedError
+      );
+      expect(monthlyTemplateRepositoryStub.save).not.to.have.been.called;
+    });
   });
+});
 });

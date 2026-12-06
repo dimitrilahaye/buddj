@@ -39,6 +39,7 @@ const errorHandler = (
     case "YearlySavingLabelCanNotBeEmptyError":
     case "YearlySavingAmountMustBePositiveError":
     case "MonthlyTemplateNameCanNotBeEmptyError":
+    case "MonthlyTemplateNameAlreadyUsedError":
     case "MonthlyOutflowTemplateLabelCanNotBeEmptyError":
     case "MonthlyBudgetTemplateNameCanNotBeEmptyError":
     case "MonthlyOutflowTemplateAmountMustBeGreaterThanZeroError":
