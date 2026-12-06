@@ -27,6 +27,7 @@ import DeleteMonthlyOutflow from "../core/usecases/monthly-template/DeleteMonthl
 import GetAllMonthlyTemplates from "../core/usecases/monthly-template/GetAllMonthlyTemplates.js";
 import GetDefaultMonthlyTemplate from "../core/usecases/monthly-template/GetDefaultMonthlyTemplate.js";
 import UpdateMonthlyTemplate from "../core/usecases/monthly-template/UpdateMonthlyTemplate.js";
+import CreateMonthlyTemplate from "../core/usecases/monthly-template/CreateMonthlyTemplate.js";
 import DeleteMonthlyTemplate from "../core/usecases/monthly-template/DeleteMonthlyTemplate.js";
 import AddAmountProject from "../core/usecases/project/AddAmountProject.js";
 import CreateProject from "../core/usecases/project/CreateProject.js";
@@ -103,6 +104,11 @@ const updateMonthlyTemplateUsecase = new UpdateMonthlyTemplate(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
   monthlyBudgetTemplateRepository
+);
+
+const createMonthlyTemplateUsecase = new CreateMonthlyTemplate(
+  monthlyTemplateRepository,
+  idProvider
 );
 
 const deleteMonthlyTemplateUsecase = new DeleteMonthlyTemplate(
@@ -263,6 +269,7 @@ export {
   getAllMonthlyTemplatesUsecase,
   updateMonthlyTemplateUsecase,
   deleteMonthlyTemplateUsecase,
+  createMonthlyTemplateUsecase,
   deleteMonthlyOutflowUsecase,
   deleteMonthlyBudgetUsecase,
   addMonthlyOutflowUsecase,

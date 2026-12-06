@@ -8,3 +8,4 @@ export * from "./updateMonthlyTemplate.js";
 export * from "./updateMonthlyOutflow.js";
 export * from "./updateMonthlyBudget.js";
 export * from "./deleteMonthlyTemplate.js";
+export * from "./createMonthlyTemplate.js";
