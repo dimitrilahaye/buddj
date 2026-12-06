@@ -63,9 +63,9 @@ async function mountOverview({ templates = [seedTemplate()] }: { templates?: Tem
     overviewSimulationService: createOverviewSimulationServiceFromInMemory(),
   });
   await waitFor(() => {
-    expect(screen.getByRole('heading', { name: "Vue d'ensemble", level: 1 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Simulation', level: 1 })).toBeTruthy();
   });
-  const main = screen.getByRole('heading', { name: "Vue d'ensemble", level: 1 }).closest('main') as HTMLElement;
+  const main = screen.getByRole('heading', { name: 'Simulation', level: 1 }).closest('main') as HTMLElement;
   await waitFor(() => {
     expect(monthSection({ main, month: 'Décembre' })).toBeTruthy();
     expect((within(main).getByText('Chargement…') as HTMLElement).hidden).toBe(true);
@@ -170,8 +170,8 @@ describe('vue d’ensemble, nouvelle simulation', () => {
     await mountOverview();
     const menu = screen.getByRole('dialog', { name: 'Menu', hidden: true });
     const links = within(menu).getAllByRole('link', { hidden: true }).map((a) => a.textContent?.trim());
-    expect(links.indexOf("Vue d'ensemble")).toBe(links.indexOf('Suivi des dépenses') + 1);
-    expect(within(menu).getByRole('link', { name: "Vue d'ensemble", hidden: true }).getAttribute('href')).toBe('/overview');
+    expect(links.indexOf('Simulations')).toBe(links.indexOf('Suivi des dépenses') + 1);
+    expect(within(menu).getByRole('link', { name: 'Simulations', hidden: true }).getAttribute('href')).toBe('/overview');
   });
 
   it('affiche les 12 mois de janvier à décembre avec leurs totaux', async () => {
@@ -514,7 +514,7 @@ describe('vue d’ensemble, nouvelle simulation', () => {
     window.dispatchEvent(new PopStateEvent('popstate'));
 
     await waitFor(() => {
-      const fresh = screen.getByRole('heading', { name: "Vue d'ensemble", level: 1 }).closest('main') as HTMLElement;
+      const fresh = screen.getByRole('heading', { name: 'Simulation', level: 1 }).closest('main') as HTMLElement;
       expect(monthTotal({ main: fresh, month: 'Décembre' })).toBe('1970,00 €');
       expect(monthBalance({ main: fresh, month: 'Décembre' }).textContent?.trim()).toBe('-1970,00 €');
     });

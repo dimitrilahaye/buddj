@@ -79,7 +79,7 @@ export class BuddjBurgerPanel extends HTMLElement {
           <ul class="burger-panel-list">
             <li><a href="/savings-tracker" class="burger-panel-link">Suivi des épargnes</a></li>
             <li><a href="/spending-tracker" class="burger-panel-link">Suivi des dépenses</a></li>
-            <li><a href="/overview" class="burger-panel-link">Vue d'ensemble</a></li>
+            <li><a href="/overview" class="burger-panel-link">Simulations</a></li>
           </ul>
           <div class="burger-panel-divider" aria-hidden="true"></div>
           <ul class="burger-panel-list">
