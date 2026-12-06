@@ -141,6 +141,72 @@ describe('écran templates (API in-memory)', () => {
     expect(screen.queryByRole('note', { name: 'Aucun template par défaut' })).toBeNull();
   });
 
+  function listItemMenu(templateId: string): Element {
+    const menu = document.querySelector(`a[data-template-id="${templateId}"] buddj-actions-dropdown`);
+    if (!menu) throw new Error(`Menu introuvable pour ${templateId}`);
+    return menu;
+  }
+
+  it('duplique un template depuis la liste sans quitter la liste', async () => {
+    shellDocument();
+    bootstrapTemplates('/templates');
+    await waitFor(() => {
+      expect(document.querySelector(`a[data-template-id="${TEMPLATE_ID}"]`)).toBeTruthy();
+    });
+
+    chooseMenuAction(listItemMenu(TEMPLATE_ID), 'Dupliquer');
+
+    await waitFor(() => {
+      const labels = [...document.querySelectorAll('a[data-template-id] buddj-line-item')].map((l) =>
+        l.getAttribute('label'),
+      );
+      expect(labels).toEqual(['Modèle test', 'Modèle test (copie)']);
+    });
+    expect(window.location.pathname).toBe('/templates');
+  });
+
+  it('supprime un template depuis la liste après confirmation', async () => {
+    shellDocument();
+    bootstrapTemplates('/templates');
+    await waitFor(() => {
+      expect(document.querySelector(`a[data-template-id="${TEMPLATE_ID}"]`)).toBeTruthy();
+    });
+
+    chooseMenuAction(listItemMenu(TEMPLATE_ID), 'Supprimer');
+    const dialog = await screen.findByRole('dialog', { name: 'Supprimer le template « 📆 Modèle test » ?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Supprimer' }));
+
+    await waitFor(() => {
+      expect(document.querySelector(`a[data-template-id="${TEMPLATE_ID}"]`)).toBeNull();
+    });
+    expect(window.location.pathname).toBe('/templates');
+  });
+
+  it('prévient depuis la liste quand on supprime le template par défaut', async () => {
+    shellDocument();
+    window.history.replaceState(null, '', '/templates');
+    bootstrap({
+      authService: createAuthServiceFromInMemory(true),
+      monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
+      templateService: createTemplateServiceFromInMemory({
+        templates: [{ ...seedTemplate(), isDefault: true }],
+        delayMs: 0,
+      }),
+    });
+    await waitFor(() => {
+      expect(document.querySelector(`a[data-template-id="${TEMPLATE_ID}"]`)).toBeTruthy();
+    });
+
+    chooseMenuAction(listItemMenu(TEMPLATE_ID), 'Supprimer');
+    const confirm = await screen.findByRole('dialog');
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Supprimer' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Tu n’as plus de template par défaut' });
+    expect(within(dialog).queryByRole('button', { name: 'Fermer' })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Compris' }));
+    expect(window.location.pathname).toBe('/templates');
+  });
+
   it('affiche le détail avec charges et budgets', async () => {
     shellDocument();
     bootstrapTemplates(`/templates/${TEMPLATE_ID}`);
