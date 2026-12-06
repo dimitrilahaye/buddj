@@ -307,7 +307,10 @@ export class BuddjScreenOverview extends HTMLElement {
           <a href="/overview" class="overview-back-link">← Toutes les simulations</a>
           <div class="annual-outflows-header-row overview-header-row">
             <h1 class="new-month-title">Vue d'ensemble</h1>
-            <buddj-toggle-all target-selector="details.overview-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
+            <div class="overview-header-actions">
+              <button type="button" class="btn btn--toggle-all" data-overview-strip-toggle aria-expanded="false" aria-controls="overview-strip" aria-label="Afficher les soldes par mois" title="Afficher les soldes par mois">Soldes</button>
+              <buddj-toggle-all target-selector="details.overview-month" title-expand="Déplier tous les mois" title-collapse="Replier tous les mois"></buddj-toggle-all>
+            </div>
           </div>
         </header>
         <label class="new-month-projected-sticky overview-name-row" data-overview-name-row hidden>
@@ -325,10 +328,10 @@ export class BuddjScreenOverview extends HTMLElement {
             <button type="button" class="btn projected-simulation-end" data-end-projected-simulation hidden aria-label="Annuler les modifications" title="Annuler les modifications">${PROJECTED_SIMULATION_RESET_ICON_SVG}</button>
           </div>
         </div>
-        <nav class="overview-strip" aria-label="Soldes par mois"></nav>
         <div class="overview-save-row">
           <button type="button" class="btn overview-save-btn" data-overview-save hidden></button>
         </div>
+        <nav class="overview-strip" id="overview-strip" aria-label="Soldes par mois" hidden></nav>
       </div>
       <p class="annual-outflows-loading overview-loading" hidden>Chargement…</p>
       <p class="annual-outflows-error overview-error" role="alert" hidden></p>
@@ -354,6 +357,11 @@ export class BuddjScreenOverview extends HTMLElement {
           this._setSimulation(this._saved);
           this._syncNameInput();
         }
+        return;
+      }
+      const stripToggle = target.closest<HTMLButtonElement>('[data-overview-strip-toggle]');
+      if (stripToggle) {
+        this._toggleStrip(stripToggle);
         return;
       }
       if (target.closest('[data-overview-save]')) {
@@ -473,6 +481,17 @@ export class BuddjScreenOverview extends HTMLElement {
       panel.hidden = !active;
       panel.classList.toggle('template-detail-panel--hidden', !active);
     });
+  }
+
+  /** Frise des soldes repliée par défaut : elle prend de la place et « Déplier tout » ne la touche pas. */
+  private _toggleStrip(toggle: HTMLButtonElement): void {
+    const strip = this.querySelector<HTMLElement>('.overview-strip');
+    if (!strip) return;
+    strip.hidden = !strip.hidden;
+    const label = strip.hidden ? 'Afficher les soldes par mois' : 'Masquer les soldes par mois';
+    toggle.setAttribute('aria-expanded', String(!strip.hidden));
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
   }
 
   private _focusMonth(monthIndex: number): void {
