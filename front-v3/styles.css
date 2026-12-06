@@ -8201,3 +8201,9 @@ buddj-savings-tracker-chart[hidden] {
   stroke: var(--bg-card);
   stroke-width: 1.5;
 }
+
+/* Liste des templates : bouton de création au-dessus de la liste. */
+.templates-add {
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
