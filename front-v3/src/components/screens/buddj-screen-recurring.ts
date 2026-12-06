@@ -5,7 +5,7 @@
 import type { BuddjChargeAddDrawerElement } from '../organisms/buddj-charge-add-drawer.js';
 import { entryMatchesSearch } from '../../shared/search.js';
 import type { ChargeGroupData } from '../../application/month/month-types.js';
-import { escapeAttr } from '../../shared/escape.js';
+import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import type { MonthStore } from '../../application/month/month-store.js';
 import {
   LOADING_CREATE_OUTFLOW_TEXT,
@@ -21,10 +21,19 @@ import {
 import type { MonthView } from '../../application/month/month-view.js';
 import { getCurrentMonth } from '../../application/month/month-state.js';
 import type { BuddjLoadingModal } from '../molecules/buddj-loading-modal.js';
-import { parseEurosToNumber } from '../../shared/goal.js';
+import { formatEuros, parseEurosToNumber } from '../../shared/goal.js';
 import { getToast } from '../atoms/buddj-toast.js';
 
 const LOADING_MONTHS_TEXT = 'Chargement des mois en cours';
+
+/** Reste à prélever : somme des charges non cochées, mois précédents compris. */
+function remainingToWithdraw(groups: ChargeGroupData[]): number {
+  const sum = groups
+    .flatMap((g) => g.charges)
+    .filter((c) => !c.taken)
+    .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+  return Math.round(sum * 100) / 100;
+}
 
 export class BuddjScreenRecurring extends HTMLElement {
   static readonly tagName = 'buddj-screen-recurring';
@@ -118,6 +127,9 @@ export class BuddjScreenRecurring extends HTMLElement {
                 : ''
             }
           </div>
+          <p class="screen-header-recap" aria-live="polite">${escapeHtml(
+            `${formatEuros(remainingToWithdraw(this._chargeGroups))} à prélever`
+          )}</p>
         </header>
       </div>
       <section class="recurring-list"></section>
