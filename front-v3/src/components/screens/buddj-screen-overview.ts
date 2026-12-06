@@ -1,5 +1,5 @@
 /**
- * Écran « Vue d’ensemble » : projection de janvier à décembre du template par défaut et des sorties annuelles,
+ * Écran « Vue d’ensemble » : projection de janvier à décembre d’une copie du template par défaut et des sorties annuelles,
  * total et solde (salaire moins total) par mois, bilan annuel.
  * Simulation locale, jamais persistée : salaire, exclusions par mois ou sur tous les mois, lignes simulées.
  */
@@ -8,20 +8,19 @@ import type { YearlyOutflowsStore } from '../../application/yearly-outflows/year
 import type { BuddjCalculatorDrawerElement } from '../organisms/buddj-calculator-drawer.js';
 import type { BuddjOverviewSimulationAddDrawerElement } from '../organisms/buddj-overview-simulation-add-drawer.js';
 import {
-  addSimulatedLine,
-  emptyOverviewSimulation,
+  addLine,
+  createOverviewDraft,
   excludeFromAllMonths,
-  isOverviewSimulating,
-  OVERVIEW_MONTH_COUNT,
+  hasOverviewChanges,
+  isAllMonths,
   projectOverview,
-  removeSimulatedLine,
-  removeSimulatedLineFromMonth,
-  resetOverviewSimulation,
+  removeLine,
+  removeLineFromMonth,
   setLineExcluded,
   setOverviewSalary,
   type OverviewLine,
   type OverviewLineKind,
-  type OverviewLineSource,
+  type OverviewLineOrigin,
   type OverviewMonth,
   type OverviewSimulation,
 } from '../../application/overview/overview-projection.js';
@@ -53,18 +52,17 @@ function balanceClass(value: number): string {
 }
 
 function scopeBadgeLabel(line: OverviewLine): string {
-  if (line.scope === undefined || line.scope === 'all') return 'Tous les mois';
-  return line.scope.length === 1 ? 'Ce mois' : `${line.scope.length} mois`;
+  if (isAllMonths(line.months)) return 'Tous les mois';
+  return line.months.length === 1 ? 'Ce mois' : `${line.months.length} mois`;
 }
 
 function scopeTitle(line: OverviewLine): string {
-  if (line.scope === undefined || line.scope === 'all' || line.scope.length === 1) return '';
-  return ` title="${escapeAttr(line.scope.map((m) => MONTH_NAMES_FR[m]).join(', '))}"`;
+  if (isAllMonths(line.months) || line.months.length === 1) return '';
+  return ` title="${escapeAttr(line.months.map((m) => MONTH_NAMES_FR[m]).join(', '))}"`;
 }
 
 function simulatedMenuItems(line: OverviewLine): string {
-  const singleMonth = line.scope !== undefined && line.scope !== 'all' && line.scope.length === 1;
-  if (singleMonth) return '<button type="button" slot="items" data-action="remove" data-variant="danger">Retirer</button>';
+  if (line.months.length === 1) return '<button type="button" slot="items" data-action="remove" data-variant="danger">Retirer</button>';
   return `<button type="button" slot="items" data-action="exclude-all">Exclure de tous les mois</button>
           <hr slot="items" class="dropdown-menu-separator" aria-hidden="true" />
           <button type="button" slot="items" data-action="remove-month" data-variant="danger">Retirer de ce mois</button>
@@ -80,8 +78,9 @@ export class BuddjScreenOverview extends HTMLElement {
 
   private _templatesStore?: TemplatesStore;
   private _yearlyOutflowsStore?: YearlyOutflowsStore;
-  private _simulation: OverviewSimulation = emptyOverviewSimulation();
-  private _simulatedLineCounter = 0;
+  /** Copie de départ, construite une fois le template par défaut et les sorties annuelles chargés. */
+  private _initial: OverviewSimulation | null = null;
+  private _simulation: OverviewSimulation | null = null;
   /** Onglet affiché par mois (charges par défaut), conservé entre les re-renders. */
   private _activeTabByMonth = new Map<number, OverviewLineKind>();
 
@@ -108,6 +107,7 @@ export class BuddjScreenOverview extends HTMLElement {
     yearlyOutflowsStore.addEventListener('yearlyOutflowsStateUpdated', this._onStore);
     if (templatesStore.getState().templates.length === 0) templatesStore.emitAction('loadTemplates');
     yearlyOutflowsStore.emitAction('loadYearlyOutflows');
+    this._ensureDraft();
     this._render();
   }
 
@@ -117,12 +117,35 @@ export class BuddjScreenOverview extends HTMLElement {
   }
 
   private _onStore = (): void => {
+    this._ensureDraft();
     this._render();
   };
+
+  /** Copie le template par défaut et les sorties annuelles quand les deux sont chargés. */
+  private _ensureDraft(): void {
+    if (this._simulation || !this._templatesStore || !this._yearlyOutflowsStore) return;
+    const templatesState = this._templatesStore.getState();
+    const yearlyState = this._yearlyOutflowsStore.getState();
+    if (templatesState.isLoading || yearlyState.isLoading) return;
+    if (templatesState.loadErrorMessage || yearlyState.loadErrorMessage) return;
+    const template = templatesState.templates.find((t) => t.isDefault) ?? null;
+    this._initial = createOverviewDraft({ template, yearly: yearlyState.view });
+    this._simulation = this._initial;
+  }
+
+  /** En simulation dès qu’autre chose que le salaire a changé depuis la copie de départ. */
+  private _isSimulating(): boolean {
+    if (!this._simulation || !this._initial) return false;
+    return hasOverviewChanges({ current: { ...this._simulation, salary: this._initial.salary }, saved: this._initial });
+  }
 
   private _setSimulation(simulation: OverviewSimulation): void {
     this._simulation = simulation;
     this._render();
+  }
+
+  private _updateSimulation(change: (simulation: OverviewSimulation) => OverviewSimulation): void {
+    if (this._simulation) this._setSimulation(change(this._simulation));
   }
 
   private _renderShell(): void {
@@ -170,7 +193,8 @@ export class BuddjScreenOverview extends HTMLElement {
       }
       if (target.closest('[data-end-projected-simulation]')) {
         e.preventDefault();
-        this._setSimulation(resetOverviewSimulation(this._simulation));
+        const initial = this._initial;
+        if (initial) this._updateSimulation((simulation) => ({ ...initial, salary: simulation.salary }));
         return;
       }
       const tab = target.closest<HTMLElement>('[data-overview-tab]');
@@ -195,39 +219,27 @@ export class BuddjScreenOverview extends HTMLElement {
 
     this.addEventListener('change', (e) => {
       const input = e.target;
-      if (!(input instanceof HTMLInputElement) || !input.dataset.overviewId) return;
-      this._setSimulation(
-        setLineExcluded(this._simulation, {
-          monthIndex: Number(input.dataset.overviewMonth),
-          source: input.dataset.overviewSource as OverviewLineSource,
-          kind: input.dataset.overviewKind as OverviewLineKind,
-          id: input.dataset.overviewId,
-          excluded: input.checked,
-        }),
+      const lineId = input instanceof HTMLInputElement ? input.dataset.overviewLineId : undefined;
+      if (!(input instanceof HTMLInputElement) || !lineId) return;
+      this._updateSimulation((simulation) =>
+        setLineExcluded(simulation, { lineId, month: Number(input.dataset.overviewMonth), excluded: input.checked }),
       );
     });
 
     this.addEventListener('buddj-dropdown-action', (e) => {
       const dropdown = e.target as HTMLElement;
-      const id = dropdown.dataset.overviewId;
-      if (!id) return;
+      const lineId = dropdown.dataset.overviewLineId;
+      if (!lineId) return;
       e.stopPropagation();
       const actionId = (e as CustomEvent<{ actionId: string }>).detail?.actionId;
       if (actionId === 'exclude-all') {
-        this._setSimulation(
-          excludeFromAllMonths(this._simulation, {
-            source: dropdown.dataset.overviewSource as OverviewLineSource,
-            kind: dropdown.dataset.overviewKind as OverviewLineKind,
-            id,
-          }),
-        );
+        this._updateSimulation((simulation) => excludeFromAllMonths(simulation, { lineId }));
       } else if (actionId === 'remove') {
-        this._setSimulation(removeSimulatedLine(this._simulation, { id }));
+        this._updateSimulation((simulation) => removeLine(simulation, { lineId }));
         getToast()?.show({ message: 'Ligne simulée retirée' });
       } else if (actionId === 'remove-month') {
-        this._setSimulation(
-          removeSimulatedLineFromMonth(this._simulation, { id, monthIndex: Number(dropdown.dataset.overviewMonth) }),
-        );
+        const month = Number(dropdown.dataset.overviewMonth);
+        this._updateSimulation((simulation) => removeLineFromMonth(simulation, { lineId, month }));
         getToast()?.show({ message: 'Ligne simulée retirée de ce mois' });
       }
     });
@@ -235,13 +247,13 @@ export class BuddjScreenOverview extends HTMLElement {
 
   private _openSalaryCalculator(): void {
     const calculator = document.getElementById('calculator-drawer') as BuddjCalculatorDrawerElement | null;
-    const current = formatEuros(this._simulation.salary);
+    const salary = this._simulation?.salary ?? 0;
     calculator?.open({
       title: 'Salaire',
-      initialValue: current,
-      startWithInitialValue: this._simulation.salary > 0,
+      initialValue: formatEuros(salary),
+      startWithInitialValue: salary > 0,
       onValidate: (value: string) => {
-        this._setSimulation(setOverviewSalary(this._simulation, parseEurosToNumber(value)));
+        this._updateSimulation((simulation) => setOverviewSalary(simulation, parseEurosToNumber(value)));
       },
       onCancel: () => {},
     });
@@ -253,15 +265,8 @@ export class BuddjScreenOverview extends HTMLElement {
       kind,
       monthIndex,
       onSubmit: ({ label, emoji, amount, months }) => {
-        this._simulatedLineCounter += 1;
-        this._setSimulation(
-          addSimulatedLine(this._simulation, {
-            id: `simulated-${this._simulatedLineCounter}`,
-            kind,
-            label: `${emoji || DEFAULT_ICON} ${label}`,
-            amount,
-            scope: months.length === OVERVIEW_MONTH_COUNT ? 'all' : months,
-          }),
+        this._updateSimulation((simulation) =>
+          addLine(simulation, { kind, label: `${emoji || DEFAULT_ICON} ${label}`, amount, months }),
         );
       },
     });
@@ -300,7 +305,7 @@ export class BuddjScreenOverview extends HTMLElement {
     const yearlyState = yearlyOutflowsStore.getState();
     const isLoading = templatesState.isLoading || yearlyState.isLoading;
     const errorMessage = templatesState.loadErrorMessage ?? yearlyState.loadErrorMessage;
-    const template = templatesState.templates.find((t) => t.isDefault) ?? null;
+    const simulation = this._simulation;
 
     const loadingEl = main.querySelector<HTMLElement>('.overview-loading');
     if (loadingEl) loadingEl.hidden = !isLoading;
@@ -310,13 +315,14 @@ export class BuddjScreenOverview extends HTMLElement {
       errorEl.textContent = errorMessage ?? '';
     }
     const noDefaultEl = main.querySelector<HTMLElement>('.overview-no-default');
-    if (noDefaultEl) noDefaultEl.hidden = isLoading || Boolean(errorMessage) || template !== null;
+    if (noDefaultEl) noDefaultEl.hidden = !simulation || simulation.templateName !== null;
+    if (!simulation) return;
 
-    const projection = projectOverview({ template, yearly: yearlyState.view, simulation: this._simulation });
-    const simulating = isOverviewSimulating(this._simulation);
+    const projection = projectOverview({ simulation });
+    const simulating = this._isSimulating();
 
     const salaryBtn = main.querySelector('[data-overview-salary]');
-    if (salaryBtn) salaryBtn.textContent = formatEuros(this._simulation.salary);
+    if (salaryBtn) salaryBtn.textContent = formatEuros(simulation.salary);
     main.querySelector('[data-overview-annual-sticky]')?.classList.toggle('new-month-projected-sticky--simulating', simulating);
     const annualEl = main.querySelector('[data-overview-annual-balance]');
     if (annualEl) {
@@ -350,7 +356,7 @@ export class BuddjScreenOverview extends HTMLElement {
       if (d.open && d.dataset.monthIndex) openMonths.add(d.dataset.monthIndex);
     });
     sections.innerHTML = projection.months
-      .map((m) => this._monthHtml({ month: m, templateName: template?.name ?? null, open: openMonths.has(String(m.monthIndex)) }))
+      .map((m) => this._monthHtml({ month: m, templateName: simulation.templateName, open: openMonths.has(String(m.monthIndex)) }))
       .join('');
   }
 
@@ -410,24 +416,21 @@ export class BuddjScreenOverview extends HTMLElement {
     templateName: string | null;
   }): string {
     const isCharge = kind === 'charge';
-    const ofKind = (lines: OverviewLine[]): OverviewLine[] => lines.filter((l) => l.kind === kind);
+    const linesOf = (origin: OverviewLineOrigin): OverviewLine[] =>
+      month.lines.filter((l) => l.kind === kind && l.origin === origin);
     const templateBlock =
       templateName !== null
         ? this._blockHtml({
             title: `Template « ${splitLeadingEmoji({ label: templateName, defaultIcon: '' }).text} »`,
             month,
-            lines: isCharge ? month.templateCharges : month.templateBudgets,
+            lines: linesOf('template'),
           })
         : '';
-    const annualBlock = this._blockHtml({
-      title: 'Annuels',
-      month,
-      lines: isCharge ? month.annualCharges : month.annualBudgets,
-    });
+    const annualBlock = this._blockHtml({ title: 'Annuels', month, lines: linesOf('annual') });
     const simulatedBlock = this._blockHtml({
       title: 'Simulés',
       month,
-      lines: ofKind(month.simulatedLines),
+      lines: linesOf('added'),
       extraClass: 'overview-block--simulated',
     });
     const addLabel = isCharge ? 'Simuler une charge' : 'Simuler un budget';
@@ -474,16 +477,16 @@ export class BuddjScreenOverview extends HTMLElement {
 
   private _lineHtml({ month, line }: { month: OverviewMonth; line: OverviewLine }): string {
     const { icon, text } = splitLeadingEmoji({ label: line.label, defaultIcon: DEFAULT_ICON });
-    const checkboxId = `overview-cb-${month.monthIndex}-${line.source}-${line.kind}-${line.id}`.replace(/[^\w-]/g, '_');
-    const dataAttrs = `data-overview-month="${month.monthIndex}" data-overview-source="${line.source}" data-overview-kind="${line.kind}" data-overview-id="${escapeAttr(line.id)}"`;
+    const checkboxId = `overview-cb-${month.monthIndex}-${line.id}`.replace(/[^\w-]/g, '_');
+    const dataAttrs = `data-overview-month="${month.monthIndex}" data-overview-line-id="${escapeAttr(line.id)}"`;
     const menuItem =
-      line.source === 'template'
+      line.origin === 'template'
         ? '<button type="button" slot="items" data-action="exclude-all">Exclure de tous les mois</button>'
-        : line.source === 'simulated'
+        : line.origin === 'added'
           ? simulatedMenuItems(line)
           : '';
     const scopeBadge =
-      line.source === 'simulated'
+      line.origin === 'added'
         ? `<span class="overview-scope-badge" slot="actions"${scopeTitle(line)}>${escapeHtml(scopeBadgeLabel(line))}</span>`
         : '';
     const menu = menuItem
