@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1b23">
+  <meta name="description" content="Buddj! est une PWA de gestion de budget mensuel : charges, enveloppes, épargnes, simulations. Projet personnel, non ouvert au public.">
+  <title>Buddj! · Ton budget, à la main</title>
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="site-top">
+    <div class="warning-banner" role="note">
+      <span class="warning-banner__icon" aria-hidden="true">⚠️</span>
+      <p><strong>Buddj! n'est pas ouvert au public.</strong> C'est un projet personnel, développé pour mon propre usage : il n'y a ni inscription ni compte à créer. Cette page présente simplement ce que l'app sait faire.</p>
+    </div>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="#top" aria-label="Buddj!">
+          <img src="assets/logo.png" alt="" width="28" height="36">
+          <span>Buddj!</span>
+        </a>
+        <button type="button" class="site-burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="site-nav">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Sections">
+          <a href="#approche">L'approche</a>
+          <a href="#fonctionnalites">Fonctionnalités</a>
+          <a href="#sous-le-capot">Sous le capot</a>
+          <a href="https://github.com/dimitrilahaye/buddj" target="_blank" rel="noopener noreferrer" class="site-nav__gh">GitHub</a>
+        </nav>
+      </div>
+    </header>
+  </div>
+
+  <main id="top">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__text">
+        <p class="eyebrow">PWA de gestion de budget mensuel</p>
+        <h1>Ton budget, <span class="grad nowrap">à la main</span>.<br>Et c'est voulu.</h1>
+        <p class="lead">Buddj! organise chaque mois en charges, en enveloppes et en épargne. Pas de synchronisation bancaire : chaque dépense se saisit et se coche à la main. C'est un peu plus d'effort, et c'est exactement ce qui te fait reprendre la main sur ton argent.</p>
+        <ul class="hero__chips">
+          <li>💸 Charges récurrentes</li>
+          <li>✉️ Budgets en enveloppes</li>
+          <li>🐷 Épargnes et objectifs</li>
+          <li>📈 Suivi et simulations</li>
+        </ul>
+      </div>
+      <div class="hero__phone">
+
+        <!-- Écran : charges -->
+        <div class="phone" data-screen="charges" aria-label="Écran des charges récurrentes">
+          <div class="ph-status"><span>9:41</span><span class="ph-status__icons">▂▄▆ ◔</span></div>
+          <div class="ph-header">
+            <nav class="ph-nav"><span class="ph-nav__link is-active">Charges</span><span class="ph-nav__link">Budgets</span><span class="ph-nav__link">Épargnes</span><span class="ph-burger">☰</span></nav>
+            <div class="ph-summary">
+              <div class="ph-date"><span class="ph-navbtn">←</span><span class="ph-date__label">Décembre 2026 <span class="ph-dots">⋮</span></span><span class="ph-navbtn">→</span></div>
+              <div class="ph-balances"><span class="ph-bal">2 340,00 €</span><span class="ph-sep">→</span><span class="ph-bal ph-bal--proj">1 641,23 €</span></div>
+            </div>
+          </div>
+          <div class="ph-body">
+            <div class="ph-title-row"><h3>Charges récurrentes</h3><span class="ph-recap">200,77 € à prélever</span></div>
+
+            <p class="ph-group">Charges annuelles</p>
+            <ul class="ph-list">
+              <li class="line line--yearly"><span class="check"></span><span class="ico">☁️</span><span class="lbl">Abonnement cloud</span><span class="amt">59,99 €</span><span class="dots">⋮</span></li>
+            </ul>
+
+            <p class="ph-group">Charges de décembre 2026</p>
+            <ul class="ph-list">
+              <li class="line is-done"><span class="check is-on"></span><span class="ico">🏠</span><span class="lbl">Loyer</span><span class="amt">850,00 €</span><span class="dots">⋮</span></li>
+              <li class="line"><span class="check"></span><span class="ico">⚡</span><span class="lbl">Électricité</span><span class="amt">64,90 €</span><span class="dots">⋮</span></li>
+              <li class="line is-done"><span class="check is-on"></span><span class="ico">📱</span><span class="lbl">Forfait mobile</span><span class="amt">12,99 €</span><span class="dots">⋮</span></li>
+              <li class="line"><span class="check"></span><span class="ico">🌐</span><span class="lbl">Box internet</span><span class="amt">29,99 €</span><span class="dots">⋮</span></li>
+              <li class="line"><span class="check"></span><span class="ico">🎵</span><span class="lbl">Streaming musique</span><span class="amt">10,99 €</span><span class="dots">⋮</span></li>
+              <li class="line"><span class="check"></span><span class="ico">🏋️</span><span class="lbl">Salle de sport</span><span class="amt">34,90 €</span><span class="dots">⋮</span></li>
+            </ul>
+          </div>
+          <span class="ph-fab">+</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Approche pédagogique -->
+    <section class="approach" id="approche">
+      <div class="section-head">
+        <p class="eyebrow">L'approche</p>
+        <h2>Saisir, cocher, comprendre</h2>
+        <p class="section-lead">Les applis bancaires agrègent tout automatiquement, et on finit par ne plus rien regarder. Buddj! prend le parti inverse : la friction est volontaire, parce qu'on ne retient bien que ce qu'on a écrit soi-même.</p>
+      </div>
+      <div class="approach__grid">
+        <article class="card">
+          <span class="card__num">1</span>
+          <h3>Tu saisis chaque dépense</h3>
+          <p>Un café, un plein, un billet de train : chaque dépense s'ajoute à la main dans l'enveloppe concernée, avec une calculatrice intégrée. Ce petit geste suffit à rendre chaque euro visible au moment où il part.</p>
+        </article>
+        <article class="card">
+          <span class="card__num">2</span>
+          <h3>Tu coches quand ça passe en banque</h3>
+          <p>Une charge prélevée ou une dépense débitée se coche. Tant qu'elle ne l'est pas, elle reste « en attente » et continue de peser sur ton solde prévisionnel. Pointer ses comptes redevient une habitude, pas une corvée.</p>
+        </article>
+        <article class="card">
+          <span class="card__num">3</span>
+          <h3>Tu sais ce qu'il te reste vraiment</h3>
+          <p>En haut de chaque écran, ton solde actuel mène à ton solde prévisionnel : ce qu'il restera une fois toutes les charges prélevées et toutes les enveloppes dépensées. Un seul chiffre, et il est honnête.</p>
+        </article>
+      </div>
+      <div class="formula" aria-label="Calcul du solde prévisionnel">
+        <span class="formula__item"><b>2 340,00 €</b><small>solde actuel</small></span>
+        <span class="formula__op">−</span>
+        <span class="formula__item"><b>200,77 €</b><small>charges à prélever</small></span>
+        <span class="formula__op">−</span>
+        <span class="formula__item"><b>450,70 €</b><small>restant des budgets</small></span>
+        <span class="formula__op">−</span>
+        <span class="formula__item"><b>47,30 €</b><small>dépenses en attente</small></span>
+        <span class="formula__op">=</span>
+        <span class="formula__item formula__item--result"><b>1 641,23 €</b><small>solde prévisionnel</small></span>
+      </div>
+    </section>
+
+    <!-- Fonctionnalités -->
+    <section class="features" id="fonctionnalites">
+      <div class="section-head">
+        <p class="eyebrow">Fonctionnalités</p>
+        <h2>Tout le cycle du mois, et au-delà</h2>
+        <p class="section-lead">Du premier jour du mois aux grands projets de l'année, chaque écran répond à une question précise.</p>
+      </div>
+
+      <!-- Budgets -->
+      <article class="feature">
+        <div class="feature__text">
+          <p class="feature__tag">✉️ Budgets</p>
+          <h3>Des enveloppes pour chaque poste</h3>
+          <p>Courses, sorties, transport : chaque budget part d'un montant alloué et affiche ce qu'il reste au fil des dépenses. Les dépenses non débitées remontent en tête de liste pour ne rien oublier.</p>
+          <ul class="ticks">
+            <li>Montant alloué → restant, en un coup d'œil</li>
+            <li>Transfert d'un budget à l'autre, ou vers le solde prévisionnel</li>
+            <li>Budgets des mois précédents et budgets annuels regroupés à part</li>
+            <li>Recherche par libellé ou par montant, insensible aux accents</li>
+          </ul>
+        </div>
+        <div class="feature__visual">
+          <div class="phone" data-screen="budgets" aria-label="Écran des budgets">
+            <div class="ph-status"><span>9:41</span><span class="ph-status__icons">▂▄▆ ◔</span></div>
+            <div class="ph-header">
+              <nav class="ph-nav"><span class="ph-nav__link">Charges</span><span class="ph-nav__link is-active">Budgets</span><span class="ph-nav__link">Épargnes</span><span class="ph-burger">☰</span></nav>
+              <div class="ph-summary">
+                <div class="ph-date"><span class="ph-navbtn">←</span><span class="ph-date__label">Décembre 2026 <span class="ph-dots">⋮</span></span><span class="ph-navbtn">→</span></div>
+                <div class="ph-balances"><span class="ph-bal">2 340,00 €</span><span class="ph-sep">→</span><span class="ph-bal ph-bal--proj">1 641,23 €</span></div>
+              </div>
+            </div>
+            <div class="ph-body">
+              <div class="ph-title-row"><h3>Mes budgets</h3><span class="ph-recap ph-recap--mint">450,70 € restants</span></div>
+
+              <div class="bcard">
+                <div class="bcard__head"><span class="bcard__toggle">▼</span><span class="bcard__name">🛒 Courses</span><span class="bcard__actions"><span class="bcard__add">+</span><span class="dots">⋮</span></span></div>
+                <div class="bcard__amounts"><span class="alloc">400,00 €</span><span class="sep">→</span><span class="rem">162,70 €</span></div>
+                <p class="bcard__pending">2 dépenses en attente</p>
+                <ul class="ph-list ph-list--tight">
+                  <li class="line"><span class="check"></span><span class="ico">🥖</span><span class="lbl">Boulangerie</span><span class="amt">8,40 €</span></li>
+                  <li class="line"><span class="check"></span><span class="ico">🛒</span><span class="lbl">Supermarché</span><span class="amt">38,90 €</span></li>
+                  <li class="line is-done"><span class="check is-on"></span><span class="ico">🧀</span><span class="lbl">Marché</span><span class="amt">26,00 €</span></li>
+                  <li class="line is-done"><span class="check is-on"></span><span class="ico">🛒</span><span class="lbl">Supermarché</span><span class="amt">164,00 €</span></li>
+                </ul>
+              </div>
+
+              <div class="bcard bcard--closed">
+                <div class="bcard__head"><span class="bcard__toggle">▶</span><span class="bcard__name">🍻 Sorties</span><span class="bcard__actions"><span class="bcard__add">+</span><span class="dots">⋮</span></span></div>
+                <div class="bcard__amounts"><span class="alloc">150,00 €</span><span class="sep">→</span><span class="rem">88,00 €</span></div>
+              </div>
+
+              <div class="bcard bcard--closed">
+                <div class="bcard__head"><span class="bcard__toggle">▶</span><span class="bcard__name">🚆 Transport</span><span class="bcard__actions"><span class="bcard__add">+</span><span class="dots">⋮</span></span></div>
+                <div class="bcard__amounts"><span class="alloc">80,00 €</span><span class="sep">→</span><span class="rem">80,00 €</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Nouveau mois -->
+      <article class="feature feature--reverse">
+        <div class="feature__text">
+          <p class="feature__tag">🗓️ Nouveau mois et templates</p>
+          <h3>Un mois prêt en quatre étapes</h3>
+          <p>Un template regroupe les charges et les budgets qui reviennent chaque mois. À la création d'un mois, tu choisis le template, Buddj! ajoute les sorties annuelles qui tombent ce mois-là et reporte ce qui n'a pas été coché le mois précédent.</p>
+          <ul class="ticks">
+            <li>Plusieurs templates (un pour l'été, un pour l'hiver), dont un par défaut</li>
+            <li>Chaque ligne s'inclut ou s'exclut du solde prévisionnel</li>
+            <li>Charges et dépenses en attente reportées automatiquement</li>
+            <li>Mois archivables, puis désarchivables si besoin</li>
+          </ul>
+        </div>
+        <div class="feature__visual">
+          <div class="phone" data-screen="new-month" aria-label="Assistant de création de mois">
+            <div class="ph-status"><span>9:41</span><span class="ph-status__icons">▂▄▆ ◔</span></div>
+            <div class="ph-header ph-header--title"><span class="ph-back">←</span><span class="ph-header__title">Créer un nouveau mois</span></div>
+            <div class="ph-body">
+              <ol class="stepper">
+                <li class="is-done">1</li><li class="is-current">2</li><li>3</li><li>4</li>
+              </ol>
+              <h4 class="ph-step-title">Charges et budgets template</h4>
+              <p class="ph-muted">Template : <b>☀️ Mois classique</b></p>
+
+              <p class="ph-group">Charges <span class="ph-group__count">6</span></p>
+              <ul class="ph-list ph-list--tight">
+                <li class="line"><span class="toggle is-on"></span><span class="ico">🏠</span><span class="lbl">Loyer</span><span class="amt">850,00 €</span></li>
+                <li class="line"><span class="toggle is-on"></span><span class="ico">⚡</span><span class="lbl">Électricité</span><span class="amt">64,90 €</span></li>
+                <li class="line"><span class="toggle is-on"></span><span class="ico">📱</span><span class="lbl">Forfait mobile</span><span class="amt">12,99 €</span></li>
+                <li class="line"><span class="toggle is-on"></span><span class="ico">🌐</span><span class="lbl">Box internet</span><span class="amt">29,99 €</span></li>
+                <li class="line"><span class="toggle is-on"></span><span class="ico">🎵</span><span class="lbl">Streaming musique</span><span class="amt">10,99 €</span></li>
+                <li class="line is-excluded"><span class="toggle"></span><span class="ico">🏋️</span><span class="lbl">Salle de sport</span><span class="amt">34,90 €</span></li>
+              </ul>
+
+              <p class="ph-group">Budgets <span class="ph-group__count">3</span></p>
+              <ul class="ph-list ph-list--tight">
+                <li class="line"><span class="toggle is-on"></span><span class="ico">🛒</span><span class="lbl">Courses</span><span class="amt">400,00 €</span></li>
+                <li class="line"><span class="toggle is-on"></span><span class="ico">🍻</span><span class="lbl">Sorties</span><span class="amt">150,00 €</span></li>
+                <li class="line"><span class="toggle is-on"></span><span class="ico">🚆</span><span class="lbl">Transport</span><span class="amt">80,00 €</span></li>
+              </ul>
+              <div class="ph-actions"><span class="ph-btn ph-btn--ghost">Précédent</span><span class="ph-btn">Suivant</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Sorties annuelles -->
+      <article class="feature">
+        <div class="feature__text">
+          <p class="feature__tag">📆 Sorties annuelles</p>
+          <h3>Les grosses échéances, lissées sur douze mois</h3>
+          <p>Taxe foncière, assurance auto, cadeaux de Noël : les charges et budgets annuels se rangent dans leur mois d'échéance. Buddj! calcule ce qu'il faut mettre de côté chaque mois pour ne jamais être pris de court.</p>
+          <ul class="ticks">
+            <li>Vue sur les douze mois de l'année</li>
+            <li>Total mensuel à provisionner, calculé automatiquement</li>
+            <li>Mode simulation pour exclure temporairement des lignes</li>
+          </ul>
+        </div>
+        <div class="feature__visual">
+          <div class="phone" data-screen="annual-outflows" aria-label="Écran des sorties annuelles">
+            <div class="ph-status"><span>9:41</span><span class="ph-status__icons">▂▄▆ ◔</span></div>
+            <div class="ph-header ph-header--title"><span class="ph-back">←</span><span class="ph-header__title">Sorties annuelles</span></div>
+            <div class="ph-body">
+              <div class="ph-highlight">
+                <span>Total par mois</span>
+                <b>214,17 €</b>
+                <small>2 569,99 € sur l'année ÷ 12</small>
+              </div>
+              <p class="ph-group">Mois de l'année</p>
+              <div class="months">
+                <span class="has">Jan</span><span>Fév</span><span class="has">Mar</span><span>Avr</span><span>Mai</span><span class="has">Juin</span>
+                <span>Juil</span><span>Août</span><span class="has">Sep</span><span class="has">Oct</span><span>Nov</span><span class="has is-current">Déc</span>
+              </div>
+              <p class="ph-group">Décembre</p>
+              <ul class="ph-list ph-list--tight">
+                <li class="line"><span class="ico">☁️</span><span class="lbl">Abonnement cloud <em class="pill">charge</em></span><span class="amt">59,99 €</span></li>
+                <li class="line"><span class="ico">🎁</span><span class="lbl">Cadeaux de Noël <em class="pill pill--budget">budget</em></span><span class="amt">300,00 €</span></li>
+              </ul>
+              <p class="ph-group">Le reste de l'année</p>
+              <ul class="ph-list ph-list--tight">
+                <li class="line"><span class="ico">🛡️</span><span class="lbl">Assurance habitation <small class="ph-when">jan.</small></span><span class="amt">216,00 €</span></li>
+                <li class="line"><span class="ico">🚗</span><span class="lbl">Assurance auto <small class="ph-when">mars</small></span><span class="amt">624,00 €</span></li>
+                <li class="line"><span class="ico">🔧</span><span class="lbl">Entretien chaudière <small class="ph-when">juin</small></span><span class="amt">140,00 €</span></li>
+                <li class="line"><span class="ico">🎒</span><span class="lbl">Rentrée <small class="ph-when">sept.</small></span><span class="amt">250,00 €</span></li>
+                <li class="line"><span class="ico">🏛️</span><span class="lbl">Taxe foncière <small class="ph-when">oct.</small></span><span class="amt">980,00 €</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Suivi des dépenses -->
+      <article class="feature feature--reverse">
+        <div class="feature__text">
+          <p class="feature__tag">📊 Suivi des dépenses</p>
+          <h3>Un journal de tout ce qui sort</h3>
+          <p>Chaque dépense et chaque charge ajoutée à un mois s'inscrit dans un journal horodaté, qui survit même à la suppression d'un mois. Filtre par période et par type, puis lis le résultat en courbes et en camembert.</p>
+          <ul class="ticks">
+            <li>Raccourcis « Aujourd'hui », « Cette semaine », « Ce mois », ou plage libre</li>
+            <li>Totaux et moyennes par jour, par semaine, par mois</li>
+            <li>Catégories déduites de l'emoji de chaque ligne</li>
+            <li>Courbe cumulée et camembert en plein écran</li>
+          </ul>
+        </div>
+        <div class="feature__visual">
+          <div class="phone" data-screen="spending-tracker" aria-label="Écran du suivi des dépenses">
+            <div class="ph-status"><span>9:41</span><span class="ph-status__icons">▂▄▆ ◔</span></div>
+            <div class="ph-header ph-header--title"><span class="ph-back">←</span><span class="ph-header__title">Suivi des dépenses</span></div>
+            <div class="ph-body">
+              <div class="chips"><span>Aujourd'hui</span><span>Cette semaine</span><span class="is-on">Ce mois</span><span>📅</span></div>
+              <div class="dash">
+                <p class="dash__label">Total · 1er au 7 déc.</p>
+                <p class="dash__total">1 162,29 €</p>
+                <div class="dash__split">
+                  <span><i class="dot dot--blue"></i>Dépenses <b>299,30 €</b></span>
+                  <span><i class="dot dot--pink"></i>Sorties <b>862,99 €</b></span>
+                </div>
+                <p class="dash__avg">Moyenne par jour : <b>166,04 €</b></p>
+              </div>
+              <div class="chart-card">
+                <p class="dash__label">Cumul sur la période</p>
+                <svg viewBox="0 0 280 120" class="area" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="g-pink" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e8a0b8" stop-opacity=".7"/><stop offset="1" stop-color="#e8a0b8" stop-opacity=".08"/></linearGradient>
+                    <linearGradient id="g-blue" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7eb8da" stop-opacity=".8"/><stop offset="1" stop-color="#7eb8da" stop-opacity=".1"/></linearGradient>
+                  </defs>
+                  <g stroke="rgba(255,255,255,.06)"><line x1="0" y1="30" x2="280" y2="30"/><line x1="0" y1="60" x2="280" y2="60"/><line x1="0" y1="90" x2="280" y2="90"/></g>
+                  <path d="M0 118 L0 30 L46 28 L93 26 L140 26 L186 25 L233 22 L280 18 L280 118 Z" fill="url(#g-pink)"/>
+                  <path d="M0 118 L0 112 L46 104 L93 101 L140 94 L186 88 L233 84 L280 78 L280 118 Z" fill="url(#g-blue)"/>
+                  <path d="M0 30 L46 28 L93 26 L140 26 L186 25 L233 22 L280 18" fill="none" stroke="#e8a0b8" stroke-width="2"/>
+                  <path d="M0 112 L46 104 L93 101 L140 94 L186 88 L233 84 L280 78" fill="none" stroke="#7eb8da" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="chart-card chart-card--pie">
+                <svg viewBox="0 0 42 42" class="donut" aria-hidden="true">
+                  <circle cx="21" cy="21" r="15.9" fill="none" stroke="#e8a0b8" stroke-width="7" stroke-dasharray="73.2 26.8" stroke-dashoffset="25"/>
+                  <circle cx="21" cy="21" r="15.9" fill="none" stroke="#81b29a" stroke-width="7" stroke-dasharray="20.4 79.6" stroke-dashoffset="-48.2"/>
+                  <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f2cc8f" stroke-width="7" stroke-dasharray="5.3 94.7" stroke-dashoffset="-68.6"/>
+                  <circle cx="21" cy="21" r="15.9" fill="none" stroke="#9b8faf" stroke-width="7" stroke-dasharray="1.1 98.9" stroke-dashoffset="-73.9"/>
+                </svg>
+                <ul class="legend">
+                  <li><i class="dot dot--pink"></i>Logement <b>850,00 €</b></li>
+                  <li><i class="dot dot--mint"></i>Alimentation <b>237,30 €</b></li>
+                  <li><i class="dot dot--gold"></i>Loisirs <b>62,00 €</b></li>
+                  <li><i class="dot dot--purple"></i>Télécom <b>12,99 €</b></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Épargnes -->
+      <article class="feature">
+        <div class="feature__text">
+          <p class="feature__tag">🏦 Épargnes</p>
+          <h3>Tes comptes d'épargne, comme sur une appli bancaire</h3>
+          <p>Un livret, un compte joint, une épargne de précaution : chaque compte a son solde et son historique d'ajouts et de retraits, jour par jour. Le suivi des épargnes trace ensuite la courbe du solde sur la période de ton choix.</p>
+          <ul class="ticks">
+            <li>Opérations datées, avec libellé facultatif</li>
+            <li>Ajouté, retiré, net et solde de fin de période</li>
+            <li>Courbe d'évolution par compte</li>
+          </ul>
+        </div>
+        <div class="feature__visual">
+          <div class="phone" data-screen="savings-accounts" aria-label="Écran des comptes d'épargne">
+            <div class="ph-status"><span>9:41</span><span class="ph-status__icons">▂▄▆ ◔</span></div>
+            <div class="ph-header">
+              <nav class="ph-nav"><span class="ph-nav__link">Charges</span><span class="ph-nav__link">Budgets</span><span class="ph-nav__link is-active">Épargnes</span><span class="ph-burger">☰</span></nav>
+            </div>
+            <div class="ph-body">
+              <div class="account">
+                <span class="ph-navbtn">←</span>
+                <div class="account__main"><span class="account__name">🏦 Livret A</span><span class="account__balance">4 820,00 €</span></div>
+                <span class="ph-navbtn">→</span>
+              </div>
+              <div class="chart-card">
+                <svg viewBox="0 0 280 90" class="area" aria-hidden="true">
+                  <defs><linearGradient id="g-mint" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#81b29a" stop-opacity=".6"/><stop offset="1" stop-color="#81b29a" stop-opacity=".05"/></linearGradient></defs>
+                  <path d="M0 88 L0 62 L40 58 L80 60 L120 46 L160 48 L200 34 L240 38 L280 22 L280 88 Z" fill="url(#g-mint)"/>
+                  <path d="M0 62 L40 58 L80 60 L120 46 L160 48 L200 34 L240 38 L280 22" fill="none" stroke="#81b29a" stroke-width="2"/>
+                </svg>
+              </div>
+              <p class="ph-group">3 décembre</p>
+              <ul class="ph-list ph-list--tight">
+                <li class="line"><span class="ico op op--in">＋</span><span class="lbl">Virement mensuel</span><span class="amt amt--in">+200,00 €</span></li>
+              </ul>
+              <p class="ph-group">18 novembre</p>
+              <ul class="ph-list ph-list--tight">
+                <li class="line"><span class="ico op op--out">−</span><span class="lbl">Trou de trésorerie</span><span class="amt amt--out">−150,00 €</span></li>
+              </ul>
+              <p class="ph-group">3 novembre</p>
+              <ul class="ph-list ph-list--tight">
+                <li class="line"><span class="ico op op--in">＋</span><span class="lbl">Virement mensuel</span><span class="amt amt--in">+200,00 €</span></li>
+              </ul>
+              <p class="ph-group">12 octobre</p>
+              <ul class="ph-list ph-list--tight">
+                <li class="line"><span class="ico op op--in">＋</span><span class="lbl">Prime</span><span class="amt amt--in">+500,00 €</span></li>
+              </ul>
+            </div>
+            <span class="ph-fab">+</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Économies et remboursements -->
+      <article class="feature feature--reverse">
+        <div class="feature__text">
+          <p class="feature__tag">🐷 Économies et remboursements</p>
+          <h3>Des objectifs qui avancent mois après mois</h3>
+          <p>Vacances, vélo, nouvel ordinateur : chaque objectif affiche ce qu'il reste à économiser. Les remboursements fonctionnent pareil pour suivre ce que tu dois remettre sur ton épargne après une avance.</p>
+          <ul class="ticks">
+            <li>Ajout d'une somme, ou de la somme restante d'un coup</li>
+            <li>Retour arrière et retour avant sur chaque objectif</li>
+            <li>Injection du solde prévisionnel pour boucler un objectif</li>
+          </ul>
+        </div>
+        <div class="feature__visual">
+          <div class="phone" data-screen="savings-goals" aria-label="Écran des économies">
+            <div class="ph-status"><span>9:41</span><span class="ph-status__icons">▂▄▆ ◔</span></div>
+            <div class="ph-header ph-header--title"><span class="ph-back">←</span><span class="ph-header__title">Économies</span></div>
+            <div class="ph-body">
+              <div class="ph-highlight ph-highlight--gold">
+                <span>Total restant à économiser</span>
+                <b>1 200,00 €</b>
+              </div>
+              <div class="goal">
+                <div class="goal__head"><span class="goal__name">🏖️ Vacances d'été</span><span class="dots">⋮</span></div>
+                <div class="goal__bar"><span style="width:62.5%"></span></div>
+                <div class="goal__nums"><span>750,00 € / 1 200,00 €</span><b>reste 450,00 €</b></div>
+                <div class="goal__actions"><span>↶</span><span>↷</span><span class="ph-btn ph-btn--sm">Ajouter une somme</span></div>
+              </div>
+              <div class="goal">
+                <div class="goal__head"><span class="goal__name">💻 Ordinateur</span><span class="dots">⋮</span></div>
+                <div class="goal__bar"><span style="width:83.3%"></span></div>
+                <div class="goal__nums"><span>750,00 € / 900,00 €</span><b>reste 150,00 €</b></div>
+                <div class="goal__actions"><span>↶</span><span>↷</span><span class="ph-btn ph-btn--sm">Ajouter une somme</span></div>
+              </div>
+              <div class="goal">
+                <div class="goal__head"><span class="goal__name">🚲 Vélo</span><span class="dots">⋮</span></div>
+                <div class="goal__bar"><span style="width:0%"></span></div>
+                <div class="goal__nums"><span>0,00 € / 600,00 €</span><b>reste 600,00 €</b></div>
+                <div class="goal__actions"><span>↶</span><span>↷</span><span class="ph-btn ph-btn--sm">Ajouter une somme</span></div>
+              </div>
+              <div class="ph-inject">💡 Injecter un montant depuis le solde prévisionnel</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Simulations -->
+      <article class="feature">
+        <div class="feature__text">
+          <p class="feature__tag">🔮 Simulations</p>
+          <h3>Projeter son année avant de la vivre</h3>
+          <p>Une simulation part du template par défaut et des sorties annuelles pour projeter chaque mois de janvier à décembre. Change le salaire, ajoute une ligne pour un mois ou pour tous, et lis tout de suite le bilan annuel.</p>
+          <ul class="ticks">
+            <li>Sorties, solde et bilan annuel mois par mois</li>
+            <li>Lignes ponctuelles ou récurrentes, modifiables à la volée</li>
+            <li>Simulations nommées, avec emoji, dupliquables</li>
+          </ul>
+        </div>
+        <div class="feature__visual">
+          <div class="phone" data-screen="simulations" aria-label="Écran d'une simulation">
+            <div class="ph-status"><span>9:41</span><span class="ph-status__icons">▂▄▆ ◔</span></div>
+            <div class="ph-header ph-header--title"><span class="ph-back">←</span><span class="ph-header__title">🏡 Année 2027</span></div>
+            <div class="ph-body">
+              <div class="sim-head">
+                <div><span class="ph-muted">Salaire</span><b>2 600,00 €</b></div>
+                <div><span class="ph-muted">Bilan annuel</span><b class="mint">+7 824,77 €</b></div>
+              </div>
+              <table class="sim">
+                <thead><tr><th>Mois</th><th>Sorties</th><th>Solde</th></tr></thead>
+                <tbody>
+                  <tr><td>Janvier</td><td>1 849,77 €</td><td class="mint">+750,23 €</td></tr>
+                  <tr><td>Février</td><td>1 633,77 €</td><td class="mint">+966,23 €</td></tr>
+                  <tr><td>Mars</td><td>2 257,77 €</td><td class="mint">+342,23 €</td></tr>
+                  <tr><td>Avril</td><td>1 633,77 €</td><td class="mint">+966,23 €</td></tr>
+                  <tr><td>Mai</td><td>1 633,77 €</td><td class="mint">+966,23 €</td></tr>
+                  <tr><td>Juin</td><td>1 773,77 €</td><td class="mint">+826,23 €</td></tr>
+                  <tr class="is-edited"><td>Juillet <small>✈️</small></td><td>2 833,77 €</td><td class="coral">−233,77 €</td></tr>
+                  <tr><td>Août</td><td>1 633,77 €</td><td class="mint">+966,23 €</td></tr>
+                  <tr><td>Septembre</td><td>1 883,77 €</td><td class="mint">+716,23 €</td></tr>
+                  <tr><td>Octobre</td><td>2 613,77 €</td><td class="coral">−13,77 €</td></tr>
+                  <tr><td>Novembre</td><td>1 633,77 €</td><td class="mint">+966,23 €</td></tr>
+                  <tr><td>Décembre</td><td>1 993,76 €</td><td class="mint">+606,24 €</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Sous le capot -->
+    <section class="tech" id="sous-le-capot">
+      <div class="section-head">
+        <p class="eyebrow">Sous le capot</p>
+        <h2>Une PWA légère, faite maison</h2>
+      </div>
+      <div class="tech__grid">
+        <article class="card card--flat">
+          <h3>📱 Installable</h3>
+          <p>Une Progressive Web App qui s'installe sur l'écran d'accueil, en plein écran et en portrait, avec écrans de démarrage pour iPhone et iPad.</p>
+        </article>
+        <article class="card card--flat">
+          <h3>🧩 Sans framework</h3>
+          <p>Un front en TypeScript et Web Components natifs, organisé en use-cases, stores et adapters, et couvert par des tests de flux.</p>
+        </article>
+        <article class="card card--flat">
+          <h3>⚙️ Une API dédiée</h3>
+          <p>Un back Node.js et PostgreSQL, avec connexion Google, qui garde aussi l'historique du suivi des dépenses.</p>
+        </article>
+        <article class="card card--flat">
+          <h3>🧮 Pensée pour le pouce</h3>
+          <p>Calculatrice intégrée pour chaque montant, sélecteur d'emoji, tiroirs glissants, recherche instantanée : tout se fait d'une main.</p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <img src="assets/logo.png" alt="" width="22" height="28">
+    <p><strong>Buddj!</strong> est un projet personnel, non ouvert au public. Les écrans présentés ici utilisent des données fictives.</p>
+    <a href="https://github.com/dimitrilahaye/buddj" target="_blank" rel="noopener noreferrer">Voir le code sur GitHub</a>
+  </footer>
+
+  <script>
+    // Menu burger (mobile) : ouvre et ferme la navigation, la referme au clic sur un lien.
+    const header = document.querySelector('.site-header');
+    const burger = document.querySelector('.site-burger');
+    const setOpen = (open) => {
+      header.classList.toggle('is-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    };
+    burger.addEventListener('click', () => setOpen(!header.classList.contains('is-open')));
+    document.querySelectorAll('.site-nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+
+    // Hauteur réelle du bandeau et de l'en-tête collants, pour que les ancres ne passent pas dessous.
+    const siteTop = document.querySelector('.site-top');
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--top-h', `${siteTop.offsetHeight}px`);
+    }).observe(siteTop);
+  </script>
+</body>
+</html>
