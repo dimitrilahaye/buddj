@@ -411,6 +411,7 @@ export class BuddjScreenBudgets extends HTMLElement {
           itemEl.setAttribute('desc', exp.desc);
           itemEl.setAttribute('amount', String(exp.amount));
           if (exp.id) itemEl.setAttribute('expense-id', exp.id);
+          if (exp.day) itemEl.setAttribute('day', exp.day);
           if (exp.taken) itemEl.setAttribute('taken', '');
           cardEl.appendChild(itemEl);
         }
@@ -461,9 +462,15 @@ export class BuddjScreenBudgets extends HTMLElement {
     main.addEventListener('buddj-expense-update-confirmed', (e) => {
       if (!this._monthStore) return;
       const ev = e as CustomEvent<Partial<UpdateExpenseActionDetail>>;
-      const { expenseId, weeklyBudgetId, label, amount } = ev.detail ?? {};
+      const { expenseId, weeklyBudgetId, label, amount, date } = ev.detail ?? {};
       if (!expenseId || !weeklyBudgetId || !label?.trim() || amount === undefined || amount <= 0) return;
-      this._monthStore.emitAction('updateExpense', { expenseId, weeklyBudgetId, label: label.trim(), amount });
+      this._monthStore.emitAction('updateExpense', {
+        expenseId,
+        weeklyBudgetId,
+        label: label.trim(),
+        amount,
+        ...(date ? { date } : {}),
+      });
     });
   }
 

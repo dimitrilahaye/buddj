@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { screen, waitFor, fireEvent, within } from '@testing-library/dom';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createMonthServiceFromInMemory } from '../../src/adapters/month-service-from-in-memory.js';
@@ -110,5 +110,59 @@ describe('modification dépense → PUT (in-memory)', () => {
     const updated = screen.getByRole('checkbox', { name: /Kebab frites/ }) as HTMLInputElement;
     expect(updated.getAttribute('aria-label')).toBe(`Dépense Kebab frites, ${formatEuros(18)}`);
     expect(updated.checked).toBe(true);
+  });
+
+  describe('date de la dépense', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 6, 10, 0) });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('drawer pré-rempli avec le jour de la dépense, envoi du nouveau jour choisi', async () => {
+      shellDocument();
+      const months = seedMonths();
+      months[0]!.budgetGroups[0]!.budgets[0]!.expenses[0]!.day = '2026-12-03';
+      const service = createMonthServiceFromInMemory({ months });
+      const calls: Parameters<MonthService['updateExpense']>[0][] = [];
+      const spied: MonthService = {
+        ...service,
+        updateExpense: (input) => {
+          calls.push(input);
+          return service.updateExpense(input);
+        },
+      };
+      bootstrap({ authService: createAuthServiceFromInMemory(true), monthService: spied });
+      await screen.findByRole('heading', { name: 'Mes budgets', level: 1 });
+      fireEvent.click(screen.getByRole('heading', { name: 'Semaine 1', level: 2 }).closest('summary')!);
+
+      clickLineMenuAction(screen.getByRole('checkbox', { name: /Kebab/ }).closest('buddj-expense-item')!, 'edit');
+      const drawer = screen.getByRole('dialog', { name: 'Modifier la dépense' });
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Date : jeu. 3 déc. 2026' }));
+      const picker = screen.getByRole('dialog', { name: 'Choisir une date' });
+      fireEvent.click(within(picker).getByRole('button', { name: 'mardi 1 décembre 2026' }));
+      fireEvent.click(within(picker).getByRole('button', { name: 'Valider' }));
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
+
+      await waitFor(() => expect(calls).toHaveLength(1));
+      expect(calls[0]).toEqual({
+        monthId: '52bd55a5-9fb6-4f49-a56e-9a965985cf2e',
+        weeklyBudgetId: WEEK_A,
+        expenseId: EXP_KEBAB,
+        label: '🌯 Kebab',
+        amount: 15,
+        date: '2026-12-01',
+      });
+
+      await waitFor(() => {
+        const row = screen.getByRole('checkbox', { name: /Kebab/ }).closest('buddj-expense-item')!;
+        expect(row.getAttribute('day')).toBe('2026-12-01');
+      });
+      clickLineMenuAction(screen.getByRole('checkbox', { name: /Kebab/ }).closest('buddj-expense-item')!, 'edit');
+      const reopened = screen.getByRole('dialog', { name: 'Modifier la dépense' });
+      expect(within(reopened).getByRole('button', { name: 'Date : mar. 1 déc. 2026' })).toBeTruthy();
+    });
   });
 });
