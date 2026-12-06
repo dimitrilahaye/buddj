@@ -13,6 +13,7 @@ import './components/screens/buddj-screen-annual-outflows.js';
 import './components/screens/buddj-screen-archived.js';
 import './components/screens/buddj-screen-spending-tracker.js';
 import './components/screens/buddj-screen-overview.js';
+import './components/screens/buddj-screen-overview-simulations.js';
 import './components/screens/buddj-screen-savings-accounts.js';
 import './components/screens/buddj-screen-savings-tracker.js';
 import type { DefaultRoute, RouteContext, RouteDef } from './router.js';
@@ -26,6 +27,8 @@ import type { BuddjScreenNewMonth } from './components/screens/buddj-screen-new-
 import type { BuddjScreenArchived } from './components/screens/buddj-screen-archived.js';
 import type { BuddjScreenSpendingTracker } from './components/screens/buddj-screen-spending-tracker.js';
 import type { BuddjScreenOverview } from './components/screens/buddj-screen-overview.js';
+import type { BuddjScreenOverviewSimulations } from './components/screens/buddj-screen-overview-simulations.js';
+import type { OverviewSimulationsStore } from './application/overview/overview-simulations-store.js';
 import type { SpendingTrackerStore } from './application/spending-tracker/spending-tracker-store.js';
 import type { BuddjScreenSavingsAccounts } from './components/screens/buddj-screen-savings-accounts.js';
 import type { BuddjScreenSavingsTracker } from './components/screens/buddj-screen-savings-tracker.js';
@@ -78,6 +81,7 @@ export function createRoutes({
   spendingTrackerStore,
   savingsAccountsStore,
   savingsTrackerStore,
+  overviewSimulationsStore,
   templateService,
   navigateToPath,
   redirectToHome,
@@ -92,6 +96,7 @@ export function createRoutes({
   spendingTrackerStore: SpendingTrackerStore;
   savingsAccountsStore: SavingsAccountsStore;
   savingsTrackerStore: SavingsTrackerStore;
+  overviewSimulationsStore: OverviewSimulationsStore;
   templateService: TemplateService;
   navigateToPath: (path: string) => void;
   redirectToHome: () => void;
@@ -119,8 +124,26 @@ export function createRoutes({
       name: 'overview',
       pattern: '/overview',
       handle: wrapGuard(authStore, redirectToHome, (ctx) => {
+        const el = document.createElement('buddj-screen-overview-simulations') as BuddjScreenOverviewSimulations;
+        el.init({ overviewSimulationsStore, navigateToPath });
+        ctx.outlet.replaceChildren(el);
+      }),
+    },
+    {
+      name: 'overview-new',
+      pattern: '/overview/new',
+      handle: wrapGuard(authStore, redirectToHome, (ctx) => {
         const el = document.createElement('buddj-screen-overview') as BuddjScreenOverview;
-        el.init({ templatesStore, yearlyOutflowsStore });
+        el.init({ overviewSimulationsStore, simulationId: null, navigateToPath });
+        ctx.outlet.replaceChildren(el);
+      }),
+    },
+    {
+      name: 'overview-simulation',
+      pattern: '/overview/:simulationId',
+      handle: wrapGuard(authStore, redirectToHome, (ctx) => {
+        const el = document.createElement('buddj-screen-overview') as BuddjScreenOverview;
+        el.init({ overviewSimulationsStore, simulationId: ctx.params.simulationId ?? null, navigateToPath });
         ctx.outlet.replaceChildren(el);
       }),
     },
