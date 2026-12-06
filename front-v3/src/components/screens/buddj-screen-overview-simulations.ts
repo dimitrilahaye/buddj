@@ -107,7 +107,7 @@ export class BuddjScreenOverviewSimulations extends HTMLElement {
       <p class="templates-loading overview-simulations-loading" hidden>Chargement…</p>
       <p class="templates-error overview-simulations-error" role="alert" hidden></p>
       <section class="templates-list-wrap" aria-label="Simulations enregistrées">
-        <button type="button" class="btn btn-add-row" data-overview-simulation-new>+ Commencer une nouvelle simulation</button>
+        <button type="button" class="btn btn-add-row overview-simulations-add" data-overview-simulation-new>+ Commencer une nouvelle simulation</button>
         <div class="templates-list-items" data-overview-simulations-items></div>
       </section>
     `;

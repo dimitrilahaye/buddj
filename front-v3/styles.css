@@ -8266,7 +8266,8 @@ buddj-savings-tracker-chart[hidden] {
 }
 
 /* Liste des templates : bouton de création au-dessus de la liste. */
-.templates-add {
+.templates-add,
+.overview-simulations-add {
   width: 100%;
   margin-bottom: 0.75rem;
 }
