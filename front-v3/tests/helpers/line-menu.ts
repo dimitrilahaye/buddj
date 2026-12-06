@@ -1,13 +1,25 @@
-import { fireEvent } from '@testing-library/dom';
+import { fireEvent, within } from '@testing-library/dom';
+
+/**
+ * Ouvre un menu ⋮ (`buddj-actions-dropdown`) par son bouton, comme un utilisateur, puis choisit l’action
+ * par son libellé. Échoue si le menu ne s’ouvre pas ou ne se referme pas après le choix.
+ */
+export function chooseMenuAction(dropdown: Element, actionName: string): void {
+  const trigger = dropdown.querySelector(':scope > [slot="trigger"]');
+  if (!trigger) throw new Error('Bouton ⋮ introuvable dans le menu');
+  fireEvent.click(trigger);
+  if (!dropdown.hasAttribute('open')) throw new Error('Le menu ⋮ ne s’est pas ouvert');
+  fireEvent.click(within(dropdown as HTMLElement).getByRole('button', { name: actionName }));
+  if (dropdown.hasAttribute('open')) throw new Error(`Le menu ⋮ est resté ouvert après « ${actionName} »`);
+}
+
+const LINE_ACTION_NAMES = { edit: 'Modifier', delete: 'Supprimer' } as const;
 
 /** Ouvre le menu ⋮ d’une ligne (dépense, charge, budget de template/annuel) et clique sur l’action. */
 export function clickLineMenuAction(row: Element, action: 'edit' | 'delete'): void {
-  const trigger = row.querySelector('buddj-actions-dropdown .btn-menu-dots');
-  if (!trigger) throw new Error('Menu ⋮ introuvable sur la ligne');
-  fireEvent.click(trigger);
-  const item = row.querySelector(`buddj-actions-dropdown [data-action="${action}"]`);
-  if (!item) throw new Error(`Action « ${action} » introuvable dans le menu`);
-  fireEvent.click(item);
+  const dropdown = row.querySelector('buddj-actions-dropdown');
+  if (!dropdown) throw new Error('Menu ⋮ introuvable sur la ligne');
+  chooseMenuAction(dropdown, LINE_ACTION_NAMES[action]);
 }
 
 /**

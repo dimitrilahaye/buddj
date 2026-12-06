@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { screen, waitFor, fireEvent, within } from '@testing-library/dom';
+import { chooseMenuAction } from '../helpers/line-menu.js';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createMonthServiceFromInMemory } from '../../src/adapters/month-service-from-in-memory.js';
 import {
@@ -39,15 +40,8 @@ function openBudgetCardByTitle(title: string): HTMLElement {
 }
 
 function openBudgetDeleteConfirmFromCard(card: HTMLElement): void {
-  const dropdown = card.querySelector('buddj-actions-dropdown');
-  expect(dropdown).toBeTruthy();
-  dropdown!.dispatchEvent(
-    new CustomEvent('buddj-dropdown-action', {
-      bubbles: true,
-      composed: true,
-      detail: { actionId: 'delete', targetId: '' },
-    }),
-  );
+  const trigger = within(card).getByRole('button', { name: 'Options du budget' });
+  chooseMenuAction(trigger.closest('buddj-actions-dropdown')!, 'Supprimer');
 }
 
 function confirmGlobalDeleteModal(): void {
