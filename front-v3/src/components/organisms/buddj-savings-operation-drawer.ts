@@ -11,18 +11,7 @@ import type { BuddjDateRangePickerDrawerElement } from './buddj-date-range-picke
 import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import { attachInputClear } from '../../shared/input-clear.js';
 import { formatEuros, parseEurosToNumber } from '../../shared/goal.js';
-
-const dayFormatter = new Intl.DateTimeFormat('fr-FR', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-export function formatOperationDay(day: string): string {
-  return dayFormatter.format(new Date(`${day}T00:00:00Z`));
-}
+import { formatDay } from '../../shared/format-day.js';
 
 const TYPE_LABELS: Record<SavingsOperationType, string> = {
   deposit: 'Ajout',
@@ -106,7 +95,7 @@ export class BuddjSavingsOperationDrawer extends HTMLElement {
           </div>
           <div class="expense-add-drawer-field">
             <span class="expense-add-drawer-label">Date</span>
-            <button type="button" class="expense-add-drawer-amount" data-savings-operation-date aria-haspopup="dialog" aria-label="Date : ${escapeAttr(formatOperationDay(this._date))}">${escapeHtml(formatOperationDay(this._date))}</button>
+            <button type="button" class="expense-add-drawer-amount" data-savings-operation-date aria-haspopup="dialog" aria-label="Date : ${escapeAttr(formatDay(this._date))}">${escapeHtml(formatDay(this._date))}</button>
           </div>
         </div>
         <div class="expense-add-drawer-footer">
@@ -161,8 +150,8 @@ export class BuddjSavingsOperationDrawer extends HTMLElement {
         this._date = from;
         const button = this.querySelector('[data-savings-operation-date]');
         if (button) {
-          button.textContent = formatOperationDay(from);
-          button.setAttribute('aria-label', `Date : ${formatOperationDay(from)}`);
+          button.textContent = formatDay(from);
+          button.setAttribute('aria-label', `Date : ${formatDay(from)}`);
         }
       },
     });
