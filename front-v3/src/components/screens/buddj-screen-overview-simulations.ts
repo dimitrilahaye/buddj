@@ -8,10 +8,9 @@ import type {
   OverviewSimulationsStore,
 } from '../../application/overview/overview-simulations-store.js';
 import { escapeAttr } from '../../shared/escape.js';
+import { splitSimulationName } from '../../shared/overview-simulation-name.js';
 import { getToast } from '../atoms/buddj-toast.js';
 import type { BuddjConfirmModalElement } from '../molecules/buddj-confirm-modal.js';
-
-const SIMULATION_ICON = '📊';
 
 export class BuddjScreenOverviewSimulations extends HTMLElement {
   static readonly tagName = 'buddj-screen-overview-simulations';
@@ -75,7 +74,7 @@ export class BuddjScreenOverviewSimulations extends HTMLElement {
     if (!simulation) return;
     const modal = document.getElementById('delete-confirm-modal') as BuddjConfirmModalElement | null;
     modal?.show({
-      title: `Supprimer la simulation « ${simulation.name} » ?`,
+      title: `Supprimer la simulation « ${splitSimulationName(simulation.name).text} » ?`,
       description: 'Elle disparaît pour de bon. Le template et les sorties annuelles ne changent pas.',
       confirmLabel: 'Supprimer',
       onConfirm: () => this._store?.emitAction('deleteOverviewSimulation', { id: targetId }),
@@ -142,11 +141,12 @@ export class BuddjScreenOverviewSimulations extends HTMLElement {
       const link = document.createElement('a');
       link.href = `/overview/${encodeURIComponent(simulation.id)}`;
       link.className = 'template-list-item';
+      const { icon, text } = splitSimulationName(simulation.name);
       const lineItem = document.createElement('buddj-line-item');
-      lineItem.setAttribute('icon', SIMULATION_ICON);
-      lineItem.setAttribute('label', simulation.name);
+      lineItem.setAttribute('icon', icon);
+      lineItem.setAttribute('label', text);
       lineItem.setAttribute('hide-amount', '');
-      lineItem.appendChild(this._itemMenu({ id: simulation.id, name: simulation.name, busy }));
+      lineItem.appendChild(this._itemMenu({ id: simulation.id, name: text, busy }));
       link.appendChild(lineItem);
       wrap.appendChild(link);
     }

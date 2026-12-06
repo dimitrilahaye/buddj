@@ -14,6 +14,8 @@ import type { OverviewSimulationView } from '../../application/overview/overview
 import type { BuddjOverviewSimulationNameDrawerElement } from '../organisms/buddj-overview-simulation-name-drawer.js';
 import type { BuddjConfirmModalElement } from '../molecules/buddj-confirm-modal.js';
 import type { LeaveGuard } from '../../router.js';
+import type { BuddjEmojiPickerDrawerElement } from '../organisms/buddj-emoji-picker-drawer.js';
+import { composeSimulationName, splitSimulationName } from '../../shared/overview-simulation-name.js';
 import type { BuddjCalculatorDrawerElement } from '../organisms/buddj-calculator-drawer.js';
 import type { BuddjOverviewSimulationAddDrawerElement } from '../organisms/buddj-overview-simulation-add-drawer.js';
 import type { BuddjOverviewAmountEditDrawerElement } from '../organisms/buddj-overview-amount-edit-drawer.js';
@@ -118,6 +120,8 @@ export class BuddjScreenOverview extends HTMLElement {
   private _setLeaveGuard: ((guard: LeaveGuard | null) => void) | null = null;
   /** Écriture demandée par cet écran, pour ne réagir qu’à ses propres retours. */
   private _pendingWrite: OverviewSimulationWriteAction | null = null;
+  /** Emoji du nom, gardé à part pendant que le texte est vide. */
+  private _nameIcon = splitSimulationName('').icon;
   /** Dernière version enregistrée (pour un brouillon, la copie de départ). */
   private _saved: OverviewSimulation | null = null;
   private _simulation: OverviewSimulation | null = null;
@@ -244,9 +248,33 @@ export class BuddjScreenOverview extends HTMLElement {
     store.emitAction('updateOverviewSimulation', { id: this._simulationId, simulation });
   }
 
+  /** Le champ montre le texte du nom, l’emoji est sur le bouton à côté. */
   private _syncNameInput(): void {
+    if (!this._simulation) return;
+    const { icon, text } = splitSimulationName(this._simulation.name);
+    this._nameIcon = icon;
     const input = this.querySelector<HTMLInputElement>('[data-overview-name]');
-    if (input && this._simulation) input.value = this._simulation.name;
+    if (input) input.value = text;
+    const emojiBtn = this.querySelector('[data-overview-name-emoji]');
+    if (emojiBtn) emojiBtn.textContent = icon;
+  }
+
+  private _setNameFromFields(): void {
+    const text = this.querySelector<HTMLInputElement>('[data-overview-name]')?.value ?? '';
+    this._updateSimulation((simulation) => setOverviewName(simulation, composeSimulationName({ icon: this._nameIcon, text })));
+  }
+
+  private _openNameEmojiPicker(): void {
+    const picker = document.getElementById('emoji-picker-drawer') as BuddjEmojiPickerDrawerElement | null;
+    picker?.open({
+      defaultEmoji: this._nameIcon,
+      onSelect: (emoji: string) => {
+        this._nameIcon = emoji;
+        const emojiBtn = this.querySelector('[data-overview-name-emoji]');
+        if (emojiBtn) emojiBtn.textContent = emoji;
+        this._setNameFromFields();
+      },
+    });
   }
 
   private _onStore = (): void => {
@@ -314,10 +342,13 @@ export class BuddjScreenOverview extends HTMLElement {
       </div>
       <div class="overview-scroll">
         <div class="overview-summary">
-          <label class="overview-summary-row overview-name-row" data-overview-name-row hidden>
+          <div class="overview-summary-row overview-name-row" data-overview-name-row hidden>
             <span class="new-month-projected-label">Nom</span>
-            <input type="text" class="charge-add-drawer-input overview-name-input" data-overview-name aria-label="Nom de la simulation" autocomplete="off">
-          </label>
+            <div class="charge-add-drawer-label-row overview-name-fields">
+              <button type="button" class="charge-add-emoji-btn" data-overview-name-emoji aria-label="Choisir l’emoji de la simulation"></button>
+              <input type="text" class="charge-add-drawer-input overview-name-input" data-overview-name aria-label="Nom de la simulation" autocomplete="off">
+            </div>
+          </div>
           <div class="overview-summary-row overview-salary-row">
             <span class="new-month-projected-label">Salaire</span>
             <button type="button" class="overview-salary-btn" data-overview-salary aria-label="Salaire (ouvrir la calculatrice)"></button>
@@ -363,6 +394,10 @@ export class BuddjScreenOverview extends HTMLElement {
         }
         return;
       }
+      if (target.closest('[data-overview-name-emoji]')) {
+        this._openNameEmojiPicker();
+        return;
+      }
       if (target.closest('[data-overview-save]')) {
         this._save();
         return;
@@ -390,7 +425,7 @@ export class BuddjScreenOverview extends HTMLElement {
     this.addEventListener('input', (e) => {
       const input = e.target;
       if (!(input instanceof HTMLInputElement) || !input.hasAttribute('data-overview-name')) return;
-      this._updateSimulation((simulation) => setOverviewName(simulation, input.value));
+      this._setNameFromFields();
     });
 
     this.addEventListener('change', (e) => {
