@@ -73,6 +73,19 @@ function addDays(day: string, days: number): string {
   return toIso(date);
 }
 
+/**
+ * Instant du jour donné, à la même heure (heure de Paris) que l'instant de référence.
+ * Reste borné au jour donné (les jours de changement d'heure ne durent pas 24 h).
+ */
+function atTimeOfDayOf(day: string, reference: Date): Date {
+  const elapsed =
+    reference.getTime() - parisMidnight(parisDayOf(reference)).getTime();
+  const lastInstantOfDay = parisMidnight(addDays(day, 1)).getTime() - 1;
+  return new Date(
+    Math.min(parisMidnight(day).getTime() + elapsed, lastInstantOfDay)
+  );
+}
+
 function addMonths(day: string, months: number): string {
   const date = fromIso(day);
   date.setUTCMonth(date.getUTCMonth() + months);
@@ -94,6 +107,7 @@ export default {
   isCalendarDay,
   parisDayOf,
   parisMidnight,
+  atTimeOfDayOf,
   addDays,
   addMonths,
   startOfWeek,
