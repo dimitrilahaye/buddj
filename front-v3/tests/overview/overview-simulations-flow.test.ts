@@ -34,7 +34,7 @@ function currentTemplate(): TemplateView {
 function withCar(): OverviewSimulationView {
   return {
     id: 'with-car',
-    name: 'Année avec voiture',
+    name: '🚙 Année avec voiture',
     salary: 2000,
     templateName: 'Perso',
     lines: [
@@ -46,7 +46,7 @@ function withCar(): OverviewSimulationView {
 }
 
 function quiet(): OverviewSimulationView {
-  return { id: 'quiet', name: 'Année tranquille', salary: 1500, templateName: 'Perso', lines: [], exclusions: [] };
+  return { id: 'quiet', name: '🌿 Année tranquille', salary: 1500, templateName: 'Perso', lines: [], exclusions: [] };
 }
 
 function shellDocument(): void {
@@ -135,6 +135,10 @@ function nameInput(main: HTMLElement): HTMLInputElement {
 }
 
 /** Le bouton est en haut, sous le bilan, et en bas, après les mois. */
+function nameEmoji(main: HTMLElement): HTMLElement {
+  return within(main).getByRole('button', { name: 'Choisir l’emoji de la simulation' });
+}
+
 function updateButtons(main: HTMLElement): HTMLButtonElement[] {
   return within(main).getAllByRole('button', { name: 'Mettre à jour la simulation' }) as HTMLButtonElement[];
 }
@@ -154,9 +158,12 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('liste les simulations sous le bouton pour en commencer une nouvelle', async () => {
+  it('liste les simulations avec leur emoji sous le bouton pour en commencer une nouvelle', async () => {
     start();
     expect(await listedNames()).toEqual(['Année avec voiture', 'Année tranquille']);
+    expect(
+      within(simulationList()).getAllByRole('link').map((l) => l.querySelector('buddj-line-item')!.getAttribute('icon')),
+    ).toEqual(['🚙', '🌿']);
     const newButton = within(outlet()).getByRole('button', { name: '+ Commencer une nouvelle simulation' });
     expect(newButton.compareDocumentPosition(within(simulationList()).getAllByRole('link')[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -224,7 +231,7 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     await waitFor(() => {
       expect(within(simulationList()).getAllByRole('link')).toHaveLength(1);
     });
-    expect(overviewSimulationService.saved().map((s) => s.name)).toEqual(['Année avec voiture']);
+    expect(overviewSimulationService.saved().map((s) => s.name)).toEqual(['🚙 Année avec voiture']);
     expect(screen.getByText('Simulation supprimée')).toBeTruthy();
     expect(window.location.pathname).toBe('/overview');
   });
@@ -240,8 +247,11 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     expect(saveButtons[1]!.compareDocumentPosition(within(main).getByRole('group', { name: 'Décembre' })) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     fireEvent.click(saveButtons[1]!);
     const drawer = screen.getByRole('dialog', { name: 'Sauvegarder la simulation' });
+    expect(within(drawer).getByRole('button', { name: 'Choisir un emoji' }).textContent?.trim()).toBe('📊');
     fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
     expect(screen.getByText('Le nom de la simulation est requis')).toBeTruthy();
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Choisir un emoji' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Choisir un emoji' })).getByRole('button', { name: 'Choisir 🚗' }));
     fireEvent.input(within(drawer).getByRole('textbox', { name: 'Nom' }), { target: { value: '  Année avec moto ' } });
     fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
 
@@ -250,19 +260,23 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     });
     main = await editor();
     expect(nameInput(main).value).toBe('Année avec moto');
+    expect(nameEmoji(main).textContent).toBe('🚗');
     expect(salary(main)).toBe('2500,00 €');
     expect(updateButtons(main).every((b) => b.disabled)).toBe(true);
     expect(screen.getByText('Simulation sauvegardée')).toBeTruthy();
-    expect(overviewSimulationService.saved()[0]).toMatchObject({ name: 'Année avec moto', salary: 2500, templateName: 'Perso' });
+    expect(overviewSimulationService.saved()[0]).toMatchObject({ name: '🚗 Année avec moto', salary: 2500, templateName: 'Perso' });
     expect(overviewSimulationService.saved()[0]!.lines.map((l) => [l.label, l.amount])).toEqual([['🏠 Loyer', 900]]);
   });
 
-  it('met à jour une simulation enregistrée, nom compris', async () => {
+  it('met à jour une simulation enregistrée, nom et emoji compris', async () => {
     const { overviewSimulationService } = start({ path: '/overview/with-car' });
     const main = await editor();
     expect(nameInput(main).value).toBe('Année avec voiture');
+    expect(nameEmoji(main).textContent).toBe('🚙');
     expect(updateButton(main).disabled).toBe(true);
 
+    fireEvent.click(nameEmoji(main));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Choisir un emoji' })).getByRole('button', { name: 'Choisir 🚗' }));
     fireEvent.input(nameInput(main), { target: { value: 'Année avec la vieille voiture' } });
     await enterSalary({ main, digits: ['2', '2', '0', '0'] });
     await waitFor(() => {
@@ -275,7 +289,7 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     });
     expect(updateButton(main).disabled).toBe(true);
     expect(screen.queryByRole('button', { name: 'Annuler les modifications' })).toBeNull();
-    expect(overviewSimulationService.saved()[0]).toMatchObject({ name: 'Année avec la vieille voiture', salary: 2200 });
+    expect(overviewSimulationService.saved()[0]).toMatchObject({ name: '🚗 Année avec la vieille voiture', salary: 2200 });
     expect(window.location.pathname).toBe('/overview/with-car');
   });
 
@@ -304,6 +318,7 @@ describe('vue d’ensemble, simulations enregistrées', () => {
       expect(salary(main)).toBe('2000,00 €');
     });
     expect(nameInput(main).value).toBe('Année avec voiture');
+    expect(nameEmoji(main).textContent).toBe('🚙');
     expect(monthTotal({ main, month: 'Septembre' })).toBe('950,00 €');
     expect(updateButton(main).disabled).toBe(true);
   });
