@@ -6,6 +6,7 @@ import { sortTemplatesByName } from '../../application/template/template-order.j
 import { splitLeadingEmoji } from '../../shared/emoji-label.js';
 import { escapeAttr } from '../../shared/escape.js';
 import { getToast } from '../atoms/buddj-toast.js';
+import { confirmTemplateDeletion, showNoDefaultTemplateModal } from '../../shared/template-dialogs.js';
 
 const DEFAULT_TEMPLATE_EMOJI = '📆';
 
@@ -36,6 +37,13 @@ export class BuddjScreenTemplates extends HTMLElement {
     store.addEventListener('templateCreateLoading', this._onCreateLoading);
     store.addEventListener('templateCreateLoaded', this._onCreateLoaded);
     store.addEventListener('templateCreateFailed', this._onCreateFailed);
+    store.addEventListener('templateDuplicateLoaded', this._onDuplicated);
+    store.addEventListener('templateDuplicateFailed', this._onMutationFailed);
+    store.addEventListener('templateDeleteLoaded', this._onDeleted);
+    store.addEventListener('templateDeleteFailed', this._onMutationFailed);
+    store.addEventListener('defaultTemplateCleared', this._onDefaultCleared);
+    this.addEventListener('buddj-dropdown-action', this._onMenuAction);
+    this.querySelector('[data-templates-items]')?.addEventListener('click', this._keepMenuClicksOnPage);
     this.querySelector('[data-templates-create]')?.addEventListener('click', this._onCreateClick);
     store.emitAction('loadTemplates');
     this._syncFromStore();
@@ -46,7 +54,54 @@ export class BuddjScreenTemplates extends HTMLElement {
     this._store?.removeEventListener('templateCreateLoading', this._onCreateLoading);
     this._store?.removeEventListener('templateCreateLoaded', this._onCreateLoaded);
     this._store?.removeEventListener('templateCreateFailed', this._onCreateFailed);
+    this._store?.removeEventListener('templateDuplicateLoaded', this._onDuplicated);
+    this._store?.removeEventListener('templateDuplicateFailed', this._onMutationFailed);
+    this._store?.removeEventListener('templateDeleteLoaded', this._onDeleted);
+    this._store?.removeEventListener('templateDeleteFailed', this._onMutationFailed);
+    this._store?.removeEventListener('defaultTemplateCleared', this._onDefaultCleared);
   }
+
+  /** Le menu ⋮ est dans le lien de la ligne : un clic dans le menu ne doit pas ouvrir le détail. */
+  private _keepMenuClicksOnPage = (e: Event): void => {
+    if ((e.target as Element | null)?.closest?.('buddj-actions-dropdown')) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  private _onMenuAction = (e: Event): void => {
+    const dropdown = (e.target as Element | null)?.closest?.('buddj-actions-dropdown');
+    if (dropdown?.getAttribute('data-dropdown-role') !== 'template' || !this._store) return;
+    const { actionId, targetId } = (e as CustomEvent<{ actionId: string; targetId: string }>).detail ?? {};
+    if (!targetId) return;
+    if (actionId === 'duplicate') {
+      this._store.emitAction('duplicateTemplate', { templateId: targetId });
+    } else if (actionId === 'delete') {
+      const template = this._store.getTemplateById(targetId);
+      if (!template) return;
+      confirmTemplateDeletion({
+        template,
+        onConfirm: () => this._store?.emitAction('deleteTemplate', { templateId: targetId }),
+      });
+    }
+  };
+
+  private _onDuplicated = (): void => {
+    getToast()?.show({ message: 'Template dupliqué' });
+  };
+
+  private _onDeleted = (): void => {
+    getToast()?.show({ message: 'Template supprimé' });
+  };
+
+  private _onDefaultCleared = (): void => {
+    showNoDefaultTemplateModal();
+  };
+
+  private _onMutationFailed = (e: Event): void => {
+    const message = (e as CustomEvent<{ message?: string }>).detail?.message;
+    getToast()?.show({ message: message ?? 'Une erreur est survenue', variant: 'error', durationMs: 3500 });
+  };
 
   private _onCreateClick = (): void => {
     this._store?.emitAction('createTemplate');
@@ -105,12 +160,28 @@ export class BuddjScreenTemplates extends HTMLElement {
     this.appendChild(main);
   }
 
+  private _createItemMenu({ templateId, name, busy }: { templateId: string; name: string; busy: boolean }): HTMLElement {
+    const dropdown = document.createElement('buddj-actions-dropdown');
+    dropdown.className = 'line-actions-menu';
+    dropdown.slot = 'actions';
+    dropdown.setAttribute('position', 'right');
+    dropdown.setAttribute('target-id', templateId);
+    dropdown.setAttribute('data-dropdown-role', 'template');
+    dropdown.innerHTML = `
+      <button type="button" class="btn btn-menu-dots" slot="trigger" title="${escapeAttr(`Actions sur « ${name} »`)}" aria-label="${escapeAttr(`Actions sur « ${name} »`)}"${busy ? ' disabled' : ''}>⋮</button>
+      <button type="button" slot="items" data-action="duplicate">Dupliquer</button>
+      <hr slot="items" class="dropdown-menu-separator" aria-hidden="true" />
+      <button type="button" slot="items" data-action="delete" data-variant="danger">Supprimer</button>
+    `;
+    return dropdown;
+  }
+
   private _syncFromStore(): void {
     const store = this._store;
     const main = this.querySelector('#templates');
     if (!store || !main) return;
 
-    const { templates, isLoading, loadErrorMessage } = store.getState();
+    const { templates, isLoading, loadErrorMessage, busyTemplateId } = store.getState();
     const loadingEl = main.querySelector('.templates-loading');
     const errEl = main.querySelector('.templates-error');
     const wrap = main.querySelector('[data-templates-items]');
@@ -160,6 +231,7 @@ export class BuddjScreenTemplates extends HTMLElement {
         badge.textContent = 'Par défaut';
         lineItem.appendChild(badge);
       }
+      lineItem.appendChild(this._createItemMenu({ templateId: t.id, name: parsed.text || t.name, busy: Boolean(busyTemplateId) }));
       link.appendChild(lineItem);
       wrap.appendChild(link);
     }
