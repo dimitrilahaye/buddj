@@ -43,6 +43,7 @@ function shellDocument(): void {
     <buddj-calculator-drawer id="calculator-drawer"></buddj-calculator-drawer>
     <buddj-emoji-picker-drawer id="emoji-picker-drawer"></buddj-emoji-picker-drawer>
     <buddj-overview-simulation-add-drawer id="overview-simulation-add-drawer"></buddj-overview-simulation-add-drawer>
+    <buddj-overview-amount-edit-drawer id="overview-amount-edit-drawer"></buddj-overview-amount-edit-drawer>
     <main id="screen-outlet" role="main"></main>
     <buddj-nav></buddj-nav>
     <buddj-burger-panel id="burger-panel"></buddj-burger-panel>
@@ -254,10 +255,75 @@ describe('vue d’ensemble', () => {
     expect(monthTotal({ main, month: 'Décembre' })).toBe('1270,00 €');
   });
 
-  it('ne propose pas de menu sur une ligne annuelle', async () => {
+  it('ne propose que la modification du montant sur une ligne annuelle', async () => {
     const main = await mountOverview();
     const december = openMonth({ main, month: 'Décembre' });
-    expect(within(december).queryByRole('button', { name: 'Actions sur « Poubelles »' })).toBeNull();
+    const menu = within(december).getByRole('button', { name: 'Actions sur « Poubelles »' }).closest('buddj-actions-dropdown') as HTMLElement;
+    expect(within(menu).getAllByRole('button', { hidden: true }).map((b) => b.textContent?.trim()).filter((t) => t !== '⋮')).toEqual([
+      'Modifier le montant',
+    ]);
+  });
+
+  it('modifie le montant d’une charge du template sur ce mois seulement', async () => {
+    const main = await mountOverview();
+    const september = openMonth({ main, month: 'Septembre' });
+    clickLineAction({ section: september, label: 'Loyer', action: 'Modifier le montant' });
+    const drawer = screen.getByRole('dialog', { name: 'Modifier le montant' });
+    expect((within(drawer).getByRole('radio', { name: 'Ce mois-ci' }) as HTMLInputElement).checked).toBe(true);
+    expect(within(drawer).queryByRole('checkbox', { name: 'Septembre' })).toBeTruthy();
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Montant (ouvrir la calculatrice)' }));
+    await typeOnCalculator(['8', '5', '0']);
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
+
+    await waitFor(() => {
+      expect(monthTotal({ main, month: 'Septembre' })).toBe('2050,00 €');
+    });
+    expect(monthTotal({ main, month: 'Octobre' })).toBe('1900,00 €');
+    expect(within(monthSection({ main, month: 'Septembre' })).getByText('Modifié')).toBeTruthy();
+    expect(within(monthSection({ main, month: 'Octobre' })).queryByText('Modifié')).toBeNull();
+  });
+
+  it('modifie le montant sur les mois choisis puis partout', async () => {
+    const main = await mountOverview();
+    clickLineAction({ section: openMonth({ main, month: 'Septembre' }), label: 'Loyer', action: 'Modifier le montant' });
+    let drawer = screen.getByRole('dialog', { name: 'Modifier le montant' });
+    fireEvent.click(within(drawer).getByRole('checkbox', { name: 'Octobre' }));
+    fireEvent.click(within(drawer).getByRole('checkbox', { name: 'Novembre' }));
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Montant (ouvrir la calculatrice)' }));
+    await typeOnCalculator(['8', '5', '0']);
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
+    await waitFor(() => {
+      expect(monthTotal({ main, month: 'Novembre' })).toBe('2050,00 €');
+    });
+    expect(monthTotal({ main, month: 'Août' })).toBe('2100,00 €');
+    expect(monthTotal({ main, month: 'Décembre' })).toBe('1970,00 €');
+
+    clickLineAction({ section: openMonth({ main, month: 'Janvier' }), label: 'Loyer', action: 'Modifier le montant' });
+    drawer = screen.getByRole('dialog', { name: 'Modifier le montant' });
+    fireEvent.click(within(drawer).getByRole('radio', { name: 'Modifier partout' }));
+    expect((within(drawer).getByRole('checkbox', { name: 'Septembre' }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Montant (ouvrir la calculatrice)' }));
+    await typeOnCalculator(['8', '2', '0']);
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
+    await waitFor(() => {
+      expect(monthTotal({ main, month: 'Janvier' })).toBe('2020,00 €');
+    });
+    expect(monthTotal({ main, month: 'Septembre' })).toBe('2020,00 €');
+    expect(within(monthSection({ main, month: 'Septembre' })).queryByText('Modifié')).toBeNull();
+  });
+
+  it('modifie le montant d’une ligne annuelle sans choix de mois', async () => {
+    const main = await mountOverview();
+    clickLineAction({ section: openMonth({ main, month: 'Décembre' }), label: 'Poubelles', action: 'Modifier le montant' });
+    const drawer = screen.getByRole('dialog', { name: 'Modifier le montant' });
+    expect(within(drawer).queryByRole('radio')).toBeNull();
+    expect(within(drawer).queryByRole('checkbox')).toBeNull();
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Montant (ouvrir la calculatrice)' }));
+    await typeOnCalculator(['9', '0']);
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Valider' }));
+    await waitFor(() => {
+      expect(monthTotal({ main, month: 'Décembre' })).toBe('1990,00 €');
+    });
   });
 
   it('propose le bouton d’ajout en haut et en bas de la liste', async () => {
