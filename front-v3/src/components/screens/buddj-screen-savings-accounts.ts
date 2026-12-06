@@ -17,10 +17,8 @@ import type { BuddjConfirmModalElement } from '../molecules/buddj-confirm-modal.
 import '../organisms/buddj-savings-account-switcher.js';
 import type { BuddjSavingsAccountSwitcher } from '../organisms/buddj-savings-account-switcher.js';
 import '../organisms/buddj-savings-operation-drawer.js';
-import {
-  formatOperationDay,
-  type BuddjSavingsOperationDrawerElement,
-} from '../organisms/buddj-savings-operation-drawer.js';
+import type { BuddjSavingsOperationDrawerElement } from '../organisms/buddj-savings-operation-drawer.js';
+import { formatDay } from '../../shared/format-day.js';
 import { createLineActionsMenu } from '../../shared/line-actions-menu.js';
 import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import { formatEuros } from '../../shared/goal.js';
@@ -208,7 +206,7 @@ export class BuddjScreenSavingsAccounts extends HTMLElement {
     if (!account || !modal) return;
     modal.show({
       title: `Supprimer l’opération « ${operationLabel(operation)} » ?`,
-      description: `${signedEuros(operation)} le ${formatOperationDay(operation.date)}. Le solde du compte sera recalculé.`,
+      description: `${signedEuros(operation)} le ${formatDay(operation.date)}. Le solde du compte sera recalculé.`,
       confirmLabel: 'Supprimer',
       onConfirm: () =>
         this._store?.emitAction('deleteSavingsOperation', { savingsAccountId: account.id, operationId: operation.id }),
@@ -250,8 +248,8 @@ export class BuddjScreenSavingsAccounts extends HTMLElement {
     container.innerHTML = groupByDay(account.operations)
       .map(
         (day) => `
-        <section class="savings-account-day" aria-label="${escapeAttr(formatOperationDay(day.date))}">
-          <h3 class="savings-account-day-title">${escapeHtml(formatOperationDay(day.date))}</h3>
+        <section class="savings-account-day" aria-label="${escapeAttr(formatDay(day.date))}">
+          <h3 class="savings-account-day-title">${escapeHtml(formatDay(day.date))}</h3>
           <ul class="savings-account-day-list">
             ${day.operations
               .map(
