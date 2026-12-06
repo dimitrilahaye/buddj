@@ -2,6 +2,7 @@
  * Écran Détail d’un template : TemplatesStore + renommage, défaut, charges / budgets (API).
  */
 import type { TemplatesStore } from '../../application/template/templates-store.js';
+import type { BuddjConfirmModalElement } from '../molecules/buddj-confirm-modal.js';
 import type { TemplateOutflowView, TemplateView } from '../../application/template/template-view.js';
 import type { ChargeItemData } from '../../application/month/month-types.js';
 import { getToast } from '../atoms/buddj-toast.js';
@@ -102,6 +103,8 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     store.addEventListener('templateBudgetUpdateLoaded', this._onSuccessToast);
     store.addEventListener('templateDuplicateLoaded', this._onDuplicated);
     store.addEventListener('templateDuplicateFailed', this._onMutationError);
+    store.addEventListener('templateDeleteLoaded', this._onDeleted);
+    store.addEventListener('templateDeleteFailed', this._onMutationError);
 
     document.addEventListener('buddj-charge-add-done', this._onChargeAddDone);
     document.addEventListener('buddj-budget-create-submit', this._onBudgetCreateSubmit);
@@ -132,6 +135,8 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     this._store?.removeEventListener('templateBudgetUpdateLoaded', this._onSuccessToast);
     this._store?.removeEventListener('templateDuplicateLoaded', this._onDuplicated);
     this._store?.removeEventListener('templateDuplicateFailed', this._onMutationError);
+    this._store?.removeEventListener('templateDeleteLoaded', this._onDeleted);
+    this._store?.removeEventListener('templateDeleteFailed', this._onMutationError);
     document.removeEventListener('buddj-charge-add-done', this._onChargeAddDone);
     document.removeEventListener('buddj-budget-create-submit', this._onBudgetCreateSubmit);
     document.removeEventListener('buddj-charge-search', this._chargeSearchListener);
@@ -163,6 +168,35 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     getToast()?.show({ message: 'Template dupliqué' });
     this._navigateToPath?.(`/templates/${d.templateId}`);
   };
+
+  private _onDeleted = (e: Event): void => {
+    const d = (e as CustomEvent<{ templateId: string }>).detail;
+    if (d?.templateId !== this._templateId) return;
+    getToast()?.show({ message: 'Template supprimé' });
+    this._navigateToPath?.('/templates');
+  };
+
+  private _confirmDelete(): void {
+    const t = this._currentTemplate();
+    if (!t || !this._store) return;
+    const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+    const lines = [
+      t.outflows.length > 0 ? plural(t.outflows.length, 'charge') : '',
+      t.budgets.length > 0 ? plural(t.budgets.length, 'budget') : '',
+    ].filter(Boolean);
+    const description =
+      lines.length > 0
+        ? `Il contient ${lines.join(' et ')}, supprimés avec lui. Les mois déjà créés ne changent pas.`
+        : 'Il ne contient aucune charge ni aucun budget. Les mois déjà créés ne changent pas.';
+    const modal = document.getElementById('delete-confirm-modal') as BuddjConfirmModalElement | null;
+    modal?.show({
+      title: `Supprimer le template « ${t.name} » ?`,
+      description,
+      confirmLabel: 'Supprimer',
+      onConfirm: () => this._store?.emitAction('deleteTemplate', { templateId: this._templateId }),
+      onCancel: () => {},
+    });
+  }
 
   private _onStore = (): void => {
     this._render();
@@ -272,6 +306,8 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
             <buddj-actions-dropdown position="right" target-id="${escapeAttr(template.id)}" data-dropdown-role="template">
               <button type="button" class="btn btn-menu-dots" slot="trigger" title="Actions sur le template" aria-label="Actions sur le template" ${busy ? 'disabled' : ''}>⋮</button>
               <button type="button" slot="items" data-action="duplicate">Dupliquer</button>
+              <hr slot="items" class="dropdown-menu-separator" aria-hidden="true" />
+              <button type="button" slot="items" data-action="delete" data-variant="danger">Supprimer</button>
             </buddj-actions-dropdown>
           </div>
         </header>
@@ -471,6 +507,8 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
       const action = (e as CustomEvent<{ actionId: string }>).detail?.actionId;
       if (action === 'duplicate') {
         this._store.emitAction('duplicateTemplate', { templateId: this._templateId });
+      } else if (action === 'delete') {
+        this._confirmDelete();
       }
     });
     this.addEventListener('buddj-charge-delete-confirmed', (e) => {
