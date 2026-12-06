@@ -208,53 +208,75 @@ describe('écran création de mois', () => {
     expect(readProjectedEuros()).not.toBeCloseTo(juneProjected, 1);
   });
 
-  it('affiche le placeholder sans template par défaut', async () => {
-    shellDocument();
+  function bootstrapNewMonth({
+    templates,
+    pendingDebits,
+  }: {
+    templates: TemplateView[];
+    pendingDebits?: Parameters<typeof createTemplateServiceFromInMemory>[0]['pendingDebits'];
+  }): void {
     bootstrap({
       authService: createAuthServiceFromInMemory(true),
       monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
-      templateService: createTemplateServiceFromInMemory({
-        templates: [],
-        defaultForNewMonth: { template: null, pendingDebits: { outflows: [], budgets: [] } },
-        delayMs: 0,
-      }),
+      templateService: createTemplateServiceFromInMemory({ templates, pendingDebits, delayMs: 0 }),
       yearlyOutflowsService: createYearlyOutflowsServiceFromInMemory({
         initial: createEmptyYearlyOutflowsView(),
         delayMs: 0,
       }),
     });
+  }
 
-    await waitFor(() => {
-      expect(screen.getByText(/Vous n'avez pas encore créé de template par défaut/i)).toBeTruthy();
-      expect(screen.getByRole('link', { name: /Ajouter un template par défaut/i })).toBeTruthy();
-    });
-  });
-
-  it('sans template par défaut, le CTA mène vers la page des templates', async () => {
+  it('sans template, ouvre un formulaire vide et propose de créer un premier template', async () => {
     shellDocument();
-    bootstrap({
-      authService: createAuthServiceFromInMemory(true),
-      monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
-      templateService: createTemplateServiceFromInMemory({
-        templates: [],
-        defaultForNewMonth: { template: null, pendingDebits: { outflows: [], budgets: [] } },
-        delayMs: 0,
-      }),
-      yearlyOutflowsService: createYearlyOutflowsServiceFromInMemory({
-        initial: createEmptyYearlyOutflowsView(),
-        delayMs: 0,
-      }),
-    });
+    bootstrapNewMonth({ templates: [] });
 
-    await waitFor(() => {
-      expect(screen.getByRole('link', { name: /Ajouter un template par défaut/i })).toBeTruthy();
-    });
+    const note = await screen.findByRole('note', { name: 'Aucun template' });
+    expect(note.textContent).toContain('reviennent chaque mois');
+    expect(screen.getByRole('button', { name: 'Créer le mois' })).toBeTruthy();
+    expect(screen.getByText('Aucune charge template pour l\'instant')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('link', { name: /Ajouter un template par défaut/i }));
-
+    fireEvent.click(within(note).getByRole('link', { name: 'Créer mon premier template' }));
     await waitFor(() => {
       expect(window.location.pathname).toBe('/templates');
     });
+  });
+
+  it('sans template par défaut, pré-remplit avec le premier template par ordre alphabétique', async () => {
+    shellDocument();
+    bootstrapNewMonth({
+      templates: [
+        { ...seedTemplate(), id: 'id-hiver', name: 'Hiver', isDefault: false },
+        {
+          ...seedTemplate(),
+          id: 'id-automne',
+          name: '🍂 Automne',
+          isDefault: false,
+          outflows: [{ id: 'oa', label: '🏠 Assurance', amount: 40, isChecked: false, pendingFrom: null }],
+          budgets: [],
+        },
+      ],
+    });
+
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 40, 5);
+    });
+    expect(screen.queryByRole('note', { name: 'Aucun template' })).toBeNull();
+  });
+
+  it('affiche les reports des mois précédents même sans template par défaut', async () => {
+    shellDocument();
+    bootstrapNewMonth({
+      templates: [],
+      pendingDebits: {
+        outflows: [{ id: 'po1', label: 'Retard', amount: 70, pendingFrom: '2026-05-01T00:00:00.000Z' }],
+        budgets: [],
+      },
+    });
+
+    await screen.findByRole('note', { name: 'Aucun template' });
+    const step4 = getStepSection({ heading: '4. Charges et budgets des mois précédents' });
+    const charges = getNewMonthSubsectionByTitle({ stepSection: step4, title: 'Charges des mois précédents' });
+    expect(charges.querySelector('[data-pending-outflow-id="po1"]')).toBeTruthy();
   });
 
   it('réinitialise le formulaire : recharge template, mois du template, inclusions et prévisionnel', async () => {
@@ -546,21 +568,18 @@ describe('écran création de mois', () => {
       monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
       templateService: createTemplateServiceFromInMemory({
         templates: [seedTemplate({ startingBalance: 2000 })],
-        defaultForNewMonth: {
-          template: seedTemplate({ startingBalance: 2000 }),
-          pendingDebits: {
-            outflows: [{ id: 'po1', label: 'Retard', amount: 70, pendingFrom: '2026-05-01T00:00:00.000Z' }],
-            budgets: [
-              {
-                id: 'pb1',
-                name: '🎯 Santé',
-                initialBalance: 100,
-                currentBalance: 30,
-                pendingFrom: '2026-05-01T00:00:00.000Z',
-                expenses: [{ amount: 20, label: 'Pharmacie', date: '2026-05-15T00:00:00.000Z' }],
-              },
-            ],
-          },
+        pendingDebits: {
+          outflows: [{ id: 'po1', label: 'Retard', amount: 70, pendingFrom: '2026-05-01T00:00:00.000Z' }],
+          budgets: [
+            {
+              id: 'pb1',
+              name: '🎯 Santé',
+              initialBalance: 100,
+              currentBalance: 30,
+              pendingFrom: '2026-05-01T00:00:00.000Z',
+              expenses: [{ amount: 20, label: 'Pharmacie', date: '2026-05-15T00:00:00.000Z' }],
+            },
+          ],
         },
         delayMs: 0,
       }),
@@ -623,21 +642,18 @@ describe('écran création de mois', () => {
       monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
       templateService: createTemplateServiceFromInMemory({
         templates: [seedTemplate({ startingBalance: 2000 })],
-        defaultForNewMonth: {
-          template: seedTemplate({ startingBalance: 2000 }),
-          pendingDebits: {
-            outflows: [{ id: 'po1', label: 'Retard', amount: 70, pendingFrom: '2026-05-01T00:00:00.000Z' }],
-            budgets: [
-              {
-                id: 'pb1',
-                name: '🎯 Santé',
-                initialBalance: 100,
-                currentBalance: 30,
-                pendingFrom: '2026-05-01T00:00:00.000Z',
-                expenses: [{ amount: 20, label: 'Pharmacie', date: '2026-05-15T00:00:00.000Z' }],
-              },
-            ],
-          },
+        pendingDebits: {
+          outflows: [{ id: 'po1', label: 'Retard', amount: 70, pendingFrom: '2026-05-01T00:00:00.000Z' }],
+          budgets: [
+            {
+              id: 'pb1',
+              name: '🎯 Santé',
+              initialBalance: 100,
+              currentBalance: 30,
+              pendingFrom: '2026-05-01T00:00:00.000Z',
+              expenses: [{ amount: 20, label: 'Pharmacie', date: '2026-05-15T00:00:00.000Z' }],
+            },
+          ],
         },
         delayMs: 0,
       }),
@@ -721,29 +737,26 @@ describe('écran création de mois', () => {
       monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
       templateService: createTemplateServiceFromInMemory({
         templates: [seedTemplate({ startingBalance: 2000 })],
-        defaultForNewMonth: {
-          template: seedTemplate({ startingBalance: 2000 }),
-          pendingDebits: {
-            outflows: [],
-            budgets: [
-              {
-                id: 'pb1',
-                name: 'Avec attente',
-                initialBalance: 100,
-                currentBalance: 30,
-                pendingFrom: '2026-05-01T00:00:00.000Z',
-                expenses: [{ amount: 20, label: 'X', date: '2026-05-15T00:00:00.000Z' }],
-              },
-              {
-                id: 'pb2',
-                name: 'Sans attente',
-                initialBalance: 40,
-                currentBalance: 40,
-                pendingFrom: '2026-05-01T00:00:00.000Z',
-                expenses: [],
-              },
-            ],
-          },
+        pendingDebits: {
+          outflows: [],
+          budgets: [
+            {
+              id: 'pb1',
+              name: 'Avec attente',
+              initialBalance: 100,
+              currentBalance: 30,
+              pendingFrom: '2026-05-01T00:00:00.000Z',
+              expenses: [{ amount: 20, label: 'X', date: '2026-05-15T00:00:00.000Z' }],
+            },
+            {
+              id: 'pb2',
+              name: 'Sans attente',
+              initialBalance: 40,
+              currentBalance: 40,
+              pendingFrom: '2026-05-01T00:00:00.000Z',
+              expenses: [],
+            },
+          ],
         },
         delayMs: 0,
       }),
