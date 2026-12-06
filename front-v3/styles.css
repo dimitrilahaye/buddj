@@ -8242,3 +8242,7 @@ buddj-savings-tracker-chart[hidden] {
 .info-callout-text + .info-callout-text {
   margin-top: 0.35rem;
 }
+
+.template-detail-default-callout {
+  flex-shrink: 0;
+}

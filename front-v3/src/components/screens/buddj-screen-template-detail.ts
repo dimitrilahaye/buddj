@@ -262,6 +262,13 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
         </div>
       </div>
       <section class="template-detail-sections">
+        ${
+          template.isDefault
+            ? `<aside class="info-callout info-callout--success template-detail-default-callout" role="note" aria-label="Template par défaut">
+          <p class="info-callout-text">C’est ton template par défaut : il sera présélectionné à la création d’un mois.</p>
+        </aside>`
+            : ''
+        }
         <div class="template-detail-panel${tabCharges ? '' : ' template-detail-panel--hidden'}" data-panel="charges" role="tabpanel"${tabCharges ? '' : ' hidden'}>
           <div class="template-section-content" data-charges-container></div>
         </div>
