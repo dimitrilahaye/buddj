@@ -29,6 +29,7 @@ describe("Unit | Core | Factories | AccountOutflowFactory", function () {
         amount: 10,
         isChecked: false,
         pendingFrom: null,
+        isYearly: false,
       });
     });
   });

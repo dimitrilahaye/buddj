@@ -49,6 +49,9 @@ export class WeeklyBudgetDao extends BaseEntity {
   })
   pendingFrom: Date | null;
 
+  @Column({ type: "boolean", name: "is_yearly", default: false })
+  isYearly: boolean;
+
   @ManyToOne(() => AccountDao, (account) => account.weeklyBudgets, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
@@ -74,6 +77,7 @@ export class WeeklyBudgetDao extends BaseEntity {
         WeeklyExpenseDao.fromDomain(expense)
       ),
       pendingFrom: model.pendingFrom ? new Date(model.pendingFrom) : null,
+      isYearly: model.isYearly,
     });
   }
 
@@ -84,6 +88,7 @@ export class WeeklyBudgetDao extends BaseEntity {
       initialBalance: Number(this.initialBalance),
       expenses: this.expenses.map((expense) => expense.toDomain()),
       pendingFrom: this.pendingFrom ? new Date(this.pendingFrom) : null,
+      isYearly: this.isYearly,
     });
   }
 }

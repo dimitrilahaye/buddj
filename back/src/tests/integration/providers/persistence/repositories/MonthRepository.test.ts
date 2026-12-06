@@ -72,6 +72,37 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       expect(persistedMonth.account.outflows).to.have.lengthOf(1);
       expect(persistedMonth.account.weeklyBudgets).to.have.lengthOf(5);
     });
+    it("should persist which outflows and budgets come from yearly outflows", async function () {
+      // given
+      const monthFactory = new MonthFactory(new IdProvider());
+      const repository = new MonthRepository();
+      const newMonth = monthFactory.create({
+        date: new Date(),
+        initialBalance: 2000,
+        outflows: [
+          { label: "base", amount: 10 },
+          { label: "yearly", amount: 20, isYearly: true },
+        ],
+        weeklyBudgets: [
+          { name: "base", initialBalance: 200 },
+          { name: "yearly", initialBalance: 300, isYearly: true },
+        ],
+      });
+
+      // when
+      await repository.save(newMonth);
+
+      // then
+      const persistedMonth = await repository.getById(newMonth.id);
+      const yearlyOutflowLabels = persistedMonth!.account.outflows
+        .filter((o) => o.isYearly)
+        .map((o) => o.label);
+      const yearlyBudgetNames = persistedMonth!.account.weeklyBudgets
+        .filter((b) => b.isYearly)
+        .map((b) => b.name);
+      expect(yearlyOutflowLabels).to.deep.equal(["yearly"]);
+      expect(yearlyBudgetNames).to.deep.equal(["yearly"]);
+    });
   });
 
   describe("#findAllUnarchived", function () {
