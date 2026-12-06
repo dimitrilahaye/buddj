@@ -68,9 +68,9 @@ function readStickyTotalEuros({ main }: { main: HTMLElement }): number {
   return parseEurosToNumber(amountMatch![0] ?? '');
 }
 
-function expandJanuary({ main }: { main: HTMLElement }): void {
-  const janvierSummary = within(main).getByText('Janvier');
-  fireEvent.click(janvierSummary);
+function selectJanuary({ main }: { main: HTMLElement }): void {
+  const grid = within(main).getByRole('tablist', { name: 'Mois de l’année' });
+  fireEvent.click(within(grid).getByRole('tab', { name: 'Janvier' }));
 }
 
 function projectedSimulationCheckbox({ main }: { main: HTMLElement }): HTMLInputElement {
@@ -106,7 +106,7 @@ describe('sorties annuelles — simulation inclusion (checkbox)', () => {
     await waitStoreEvent(store, 'yearlyOutflowsStateUpdated');
 
     const main = annualOutflowsMain();
-    expandJanuary({ main });
+    selectJanuary({ main });
     const expectedAvg = yearlyAveragePerMonthEuros({ view: seedView() });
     expect(readStickyTotalEuros({ main })).toBeCloseTo(expectedAvg, 5);
 
