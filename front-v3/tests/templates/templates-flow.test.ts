@@ -227,6 +227,27 @@ describe('écran templates (API in-memory)', () => {
     expect(document.querySelectorAll('buddj-charge-item')).toHaveLength(1);
   });
 
+  it('supprime le template après confirmation et revient à la liste', async () => {
+    shellDocument();
+    bootstrapTemplates(`/templates/${TEMPLATE_ID}`);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: '📆 Modèle test', level: 1 })).toBeTruthy();
+    });
+    const menu = screen.getByRole('button', { name: 'Actions sur le template' }).closest('buddj-actions-dropdown')!;
+    chooseMenuAction(menu, 'Supprimer');
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toContain('Il contient 1 charge et 1 budget, supprimés avec lui.');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Supprimer' }));
+
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/templates');
+      expect(screen.getByRole('heading', { name: 'Gérer les templates', level: 1 })).toBeTruthy();
+    });
+    expect(document.querySelector(`a[data-template-id="${TEMPLATE_ID}"]`)).toBeNull();
+  });
+
   it('ajoute puis supprime une charge', async () => {
     shellDocument();
     bootstrapTemplates(`/templates/${TEMPLATE_ID}`);
