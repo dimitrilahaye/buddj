@@ -1,5 +1,3 @@
-import type { TemplateView } from '../template/template-view.js';
-
 /** Charge reportée (mois précédents). */
 export type PendingOutflowForNewMonth = {
   id: string;
@@ -31,11 +29,6 @@ export type PendingBudgetForNewMonth = {
 export type PendingDebitsForNewMonth = {
   outflows: PendingOutflowForNewMonth[];
   budgets: PendingBudgetForNewMonth[];
-};
-
-export type DefaultNewMonthBundle = {
-  template: TemplateView | null;
-  pendingDebits: PendingDebitsForNewMonth;
 };
 
 export function emptyPendingDebits(): PendingDebitsForNewMonth {
