@@ -279,6 +279,85 @@ describe('écran création de mois', () => {
     expect(charges.querySelector('[data-pending-outflow-id="po1"]')).toBeTruthy();
   });
 
+  function twoTemplates(): TemplateView[] {
+    return [
+      { ...seedTemplate(), id: 'id-hiver', name: 'Hiver', isDefault: true },
+      {
+        ...seedTemplate(),
+        id: 'id-automne',
+        name: '🍂 Automne',
+        isDefault: false,
+        outflows: [{ id: 'oa', label: '🏠 Assurance', amount: 40, isChecked: false, pendingFrom: null }],
+        budgets: [],
+      },
+    ];
+  }
+
+  function templateSelect(): HTMLSelectElement {
+    return screen.getByRole('combobox', { name: 'Template' }) as HTMLSelectElement;
+  }
+
+  it('propose tous les templates, le template par défaut sélectionné', async () => {
+    shellDocument();
+    bootstrapNewMonth({ templates: twoTemplates() });
+
+    await waitFor(() => {
+      expect(templateSelect().value).toBe('id-hiver');
+    });
+    const options = [...templateSelect().options].map((o) => o.textContent);
+    expect(options).toEqual(['🍂 Automne', 'Hiver (par défaut)']);
+  });
+
+  it('change de template sans confirmation quand le formulaire n’a pas été touché', async () => {
+    shellDocument();
+    bootstrapNewMonth({ templates: twoTemplates() });
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 500 - 200, 5);
+    });
+
+    fireEvent.change(templateSelect(), { target: { value: 'id-automne' } });
+
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 40, 5);
+    });
+    expect(templateSelect().value).toBe('id-automne');
+    expect(screen.queryByRole('dialog', { name: 'Changer de template ?' })).toBeNull();
+  });
+
+  it('demande confirmation avant de changer de template après une modification, puis repart de zéro', async () => {
+    shellDocument();
+    bootstrapNewMonth({ templates: twoTemplates() });
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 500 - 200, 5);
+    });
+    const chargeCb = document.querySelector('input[data-new-month-include="charge"]') as HTMLInputElement;
+    chargeCb.checked = false;
+    fireEvent.change(chargeCb);
+    fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 200, 5);
+    });
+
+    fireEvent.change(templateSelect(), { target: { value: 'id-automne' } });
+    let dialog = await screen.findByRole('dialog', { name: 'Changer de template ?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+
+    await waitFor(() => {
+      expect(templateSelect().value).toBe('id-hiver');
+    });
+    expect(readProjectedEuros()).toBeCloseTo(2000 - 200, 5);
+
+    fireEvent.change(templateSelect(), { target: { value: 'id-automne' } });
+    dialog = await screen.findByRole('dialog', { name: 'Changer de template ?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Changer' }));
+
+    await waitFor(() => {
+      expect(templateSelect().value).toBe('id-automne');
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 40, 5);
+    });
+    expect(screen.getByRole('button', { name: 'Étape 2' }).hasAttribute('disabled')).toBe(true);
+  });
+
   it('réinitialise le formulaire : recharge template, mois du template, inclusions et prévisionnel', async () => {
     shellDocument();
     const yearlyView = createEmptyYearlyOutflowsView();
