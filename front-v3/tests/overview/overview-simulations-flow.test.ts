@@ -300,6 +300,75 @@ describe('vue d’ensemble, simulations enregistrées', () => {
     expect(updateButton(main).disabled).toBe(true);
   });
 
+  it('demande confirmation avant de quitter une nouvelle simulation modifiée', async () => {
+    start({ path: '/overview/new' });
+    const main = await editor();
+    await enterSalary({ main, digits: ['2', '5', '0', '0'] });
+    await waitFor(() => {
+      expect(salary(main)).toBe('2500,00 €');
+    });
+
+    fireEvent.click(within(main).getByRole('link', { name: '← Toutes les simulations' }));
+    let modal = screen.getByRole('dialog', { name: 'Attention, vous allez perdre vos modifications' });
+    expect(within(modal).getByText('Cette simulation n’est pas sauvegardée.')).toBeTruthy();
+    fireEvent.click(within(modal).getByRole('button', { name: 'Rester' }));
+    expect(window.location.pathname).toBe('/overview/new');
+    expect(salary(main)).toBe('2500,00 €');
+
+    fireEvent.click(within(main).getByRole('link', { name: '← Toutes les simulations' }));
+    modal = screen.getByRole('dialog', { name: 'Attention, vous allez perdre vos modifications' });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Quitter sans enregistrer' }));
+    expect(await listedNames()).toEqual(['Année avec voiture', 'Année tranquille']);
+    expect(window.location.pathname).toBe('/overview');
+  });
+
+  it('demande confirmation sur un retour arrière depuis une simulation modifiée', async () => {
+    start({ path: '/overview/with-car' });
+    const main = await editor();
+    fireEvent.input(nameInput(main), { target: { value: 'Autre nom' } });
+
+    window.history.pushState(null, '', '/overview');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+
+    const modal = screen.getByRole('dialog', { name: 'Attention, vous allez perdre vos modifications' });
+    expect(within(modal).getByText('Les modifications faites depuis la dernière mise à jour ne sont pas enregistrées.')).toBeTruthy();
+    expect(window.location.pathname).toBe('/overview/with-car');
+    fireEvent.click(within(modal).getByRole('button', { name: 'Quitter sans enregistrer' }));
+    expect(await listedNames()).toEqual(['Année avec voiture', 'Année tranquille']);
+  });
+
+  it('laisse partir sans confirmation quand rien n’a changé ou que tout est enregistré', async () => {
+    start({ path: '/overview/with-car' });
+    let main = await editor();
+    fireEvent.click(within(main).getByRole('link', { name: '← Toutes les simulations' }));
+    await listedNames();
+    expect(screen.queryByRole('dialog', { name: 'Attention, vous allez perdre vos modifications' })).toBeNull();
+
+    fireEvent.click(within(simulationList()).getAllByRole('link')[0]!);
+    main = await editor();
+    fireEvent.input(nameInput(main), { target: { value: 'Année avec voiture neuve' } });
+    fireEvent.click(updateButton(main));
+    await waitFor(() => {
+      expect(screen.getByText('Simulation mise à jour')).toBeTruthy();
+    });
+    fireEvent.click(within(main).getByRole('link', { name: '← Toutes les simulations' }));
+    expect(await listedNames()).toEqual(['Année avec voiture neuve', 'Année tranquille']);
+    expect(screen.queryByRole('dialog', { name: 'Attention, vous allez perdre vos modifications' })).toBeNull();
+  });
+
+  it('fait demander confirmation au navigateur avant de fermer un onglet modifié', async () => {
+    start({ path: '/overview/with-car' });
+    const main = await editor();
+    const untouched = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(untouched);
+    expect(untouched.defaultPrevented).toBe(false);
+
+    fireEvent.input(nameInput(main), { target: { value: 'Autre nom' } });
+    const modified = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(modified);
+    expect(modified.defaultPrevented).toBe(true);
+  });
+
   it('ne supprime rien si on annule', async () => {
     const { overviewSimulationService } = start();
     await listedNames();
