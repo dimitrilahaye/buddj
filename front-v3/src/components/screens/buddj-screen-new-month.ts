@@ -332,18 +332,14 @@ export class BuddjScreenNewMonth extends HTMLElement {
       this._yearlyBudgets = [];
       return;
     }
-    this._yearlyOutflows = slice.outflows.map((o) => ({
-      id: o.id,
-      icon: '📅',
-      label: o.label,
-      amount: o.amount,
-    }));
-    this._yearlyBudgets = slice.budgets.map((b) => ({
-      id: b.id,
-      icon: '📅',
-      name: b.name,
-      initialBalance: b.initialBalance,
-    }));
+    this._yearlyOutflows = slice.outflows.map((o) => {
+      const { icon, text } = splitLeadingEmoji({ label: o.label, defaultIcon: '💰' });
+      return { id: o.id, icon, label: text, amount: o.amount };
+    });
+    this._yearlyBudgets = slice.budgets.map((b) => {
+      const { icon, text } = splitLeadingEmoji({ label: b.name, defaultIcon: '💰' });
+      return { id: b.id, icon, name: text, initialBalance: b.initialBalance };
+    });
   }
 
   private getProjectedBalance(): number {
