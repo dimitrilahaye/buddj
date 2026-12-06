@@ -1,7 +1,7 @@
 /**
  * « Modifier » depuis les drawers de recherche (menu ⋮ des lignes miroir).
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { screen, waitFor, fireEvent, within } from '@testing-library/dom';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createMonthServiceFromInMemory } from '../../src/adapters/month-service-from-in-memory.js';
@@ -140,6 +140,86 @@ describe('« Modifier » depuis la recherche du mois', () => {
     });
     await waitFor(() => {
       expect(screen.getByRole('status', { name: 'La dépense a bien été modifiée' })).toBeTruthy();
+    });
+  });
+});
+
+describe('« Modifier » une dépense depuis la recherche du mois : date', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 2, 20, 10, 0) });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function seedMonthWithDatedExpense(): ApiMonthPayload {
+    const payload = seedMonth();
+    payload.account.weeklyBudgets[0]!.expenses[0]!.date = '2026-03-12T11:00:00.000Z';
+    return payload;
+  }
+
+  async function startWithSpiedUpdate(): Promise<{
+    monthId: string;
+    expenseCalls: Parameters<MonthService['updateExpense']>[0][];
+  }> {
+    shellDocument();
+    const month = mapApiMonthPayloadToView(seedMonthWithDatedExpense());
+    const service = createMonthServiceFromInMemory({ months: [month] });
+    const expenseCalls: Parameters<MonthService['updateExpense']>[0][] = [];
+    const spied: MonthService = {
+      ...service,
+      updateExpense: (input) => {
+        expenseCalls.push(input);
+        return service.updateExpense(input);
+      },
+    };
+    bootstrap({ authService: createAuthServiceFromInMemory(true), monthService: spied });
+    await screen.findByRole('heading', { name: 'Mes budgets', level: 1 });
+    return { monthId: month.id, expenseCalls };
+  }
+
+  async function editKebabFromSearch(searchDrawer: HTMLElement): Promise<HTMLElement> {
+    await waitFor(() => mirrorRow(searchDrawer, 'Kebab'));
+    clickLineMenuAction(mirrorRow(searchDrawer, 'Kebab'), 'edit');
+    return screen.getByRole('dialog', { name: 'Modifier la dépense' });
+  }
+
+  it('ouvre le drawer sur le jour de la dépense, envoie le jour choisi et le garde à la réouverture', async () => {
+    const { monthId, expenseCalls } = await startWithSpiedUpdate();
+    const searchDrawer = await openMonthSearch('Kebab');
+
+    const expenseDrawer = await editKebabFromSearch(searchDrawer);
+    fireEvent.click(within(expenseDrawer).getByRole('button', { name: 'Date : jeu. 12 mars 2026' }));
+    const picker = screen.getByRole('dialog', { name: 'Choisir une date' });
+    fireEvent.click(within(picker).getByRole('button', { name: 'mardi 10 mars 2026' }));
+    fireEvent.click(within(picker).getByRole('button', { name: 'Valider' }));
+    fireEvent.click(within(expenseDrawer).getByRole('button', { name: 'Valider' }));
+
+    await waitFor(() => {
+      expect(expenseCalls).toEqual([
+        { monthId, weeklyBudgetId: WEEK_ID, expenseId: 'e-1', label: '🌯 Kebab', amount: 15, date: '2026-03-10' },
+      ]);
+    });
+    await screen.findByRole('status', { name: 'La dépense a bien été modifiée' });
+
+    const reopened = await editKebabFromSearch(searchDrawer);
+    expect(within(reopened).getByRole('button', { name: 'Date : mar. 10 mars 2026' })).toBeTruthy();
+  });
+
+  it('n’envoie pas de date quand le jour n’a pas été changé', async () => {
+    const { monthId, expenseCalls } = await startWithSpiedUpdate();
+    const searchDrawer = await openMonthSearch('Kebab');
+
+    const expenseDrawer = await editKebabFromSearch(searchDrawer);
+    expect(within(expenseDrawer).getByRole('button', { name: 'Date : jeu. 12 mars 2026' })).toBeTruthy();
+    await fillLineDrawer({ drawer: expenseDrawer, prefix: 'expense', label: 'Kebab frites', amountDigits: ['1', '8'], waitFor });
+
+    await waitFor(() => {
+      expect(expenseCalls).toEqual([
+        { monthId, weeklyBudgetId: WEEK_ID, expenseId: 'e-1', label: '🌯 Kebab frites', amount: 18 },
+      ]);
     });
   });
 });
