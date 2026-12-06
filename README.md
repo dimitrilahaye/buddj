@@ -1,30 +1,30 @@
 # Buddj
 
 > [!WARNING]
-> **Buddj! n'est pas ouvert au public.** C'est un projet personnel, développé pour mon propre usage : il n'y a ni inscription ni compte à créer.
+> **Buddj! is not open to the public.** It is a personal project, built for my own use: there is no sign-up and no account to create.
 
 ## Purpose
 
 Buddj is my PWA to manage my monthly budget.
 
-Une landing page présente tout ce que l'app sait faire : **[dimitrilahaye.github.io/buddj](https://dimitrilahaye.github.io/buddj/)** (sources dans [`site/`](site/)).
+A landing page presents everything the app can do: **[dimitrilahaye.github.io/buddj](https://dimitrilahaye.github.io/buddj/)** (sources in [`site/`](site/)).
 
-## Aperçu
+## Preview
 
-Écrans types, avec des données fictives :
+Sample screens, with fictitious data:
 
-| Charges | Budgets | Nouveau mois | Sorties annuelles |
+| Charges | Budgets | New month | Yearly outflows |
 | :---: | :---: | :---: | :---: |
-| <img src="site/public/assets/screens/charges.png" alt="Charges récurrentes" width="200"> | <img src="site/public/assets/screens/budgets.png" alt="Budgets" width="200"> | <img src="site/public/assets/screens/new-month.png" alt="Création d'un nouveau mois" width="200"> | <img src="site/public/assets/screens/annual-outflows.png" alt="Sorties annuelles" width="200"> |
+| <img src="site/public/assets/screens/charges.png" alt="Recurring charges" width="200"> | <img src="site/public/assets/screens/budgets.png" alt="Budgets" width="200"> | <img src="site/public/assets/screens/new-month.png" alt="Creating a new month" width="200"> | <img src="site/public/assets/screens/annual-outflows.png" alt="Yearly outflows" width="200"> |
 
-| Suivi des dépenses | Épargnes | Économies | Simulations |
+| Spending tracker | Savings accounts | Savings goals | Simulations |
 | :---: | :---: | :---: | :---: |
-| <img src="site/public/assets/screens/spending-tracker.png" alt="Suivi des dépenses" width="200"> | <img src="site/public/assets/screens/savings-accounts.png" alt="Comptes d'épargne" width="200"> | <img src="site/public/assets/screens/savings-goals.png" alt="Économies" width="200"> | <img src="site/public/assets/screens/simulations.png" alt="Simulations" width="200"> |
+| <img src="site/public/assets/screens/spending-tracker.png" alt="Spending tracker" width="200"> | <img src="site/public/assets/screens/savings-accounts.png" alt="Savings accounts" width="200"> | <img src="site/public/assets/screens/savings-goals.png" alt="Savings goals" width="200"> | <img src="site/public/assets/screens/simulations.png" alt="Simulations" width="200"> |
 
 ## Project architecture
 
 This repository contains both the front and the back.
 
-- `back/` : API Node.js
-- `front-v3/` : PWA (TypeScript, Web Components)
-- `site/` : landing page statique publiée sur GitHub Pages
+- `back/`: Node.js API
+- `front-v3/`: PWA (TypeScript, Web Components)
+- `site/`: static landing page published on GitHub Pages
