@@ -104,6 +104,7 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     store.addEventListener('templateDuplicateLoaded', this._onDuplicated);
     store.addEventListener('templateDuplicateFailed', this._onMutationError);
     store.addEventListener('templateDeleteLoaded', this._onDeleted);
+    store.addEventListener('defaultTemplateCleared', this._onDefaultCleared);
     store.addEventListener('templateDeleteFailed', this._onMutationError);
 
     document.addEventListener('buddj-charge-add-done', this._onChargeAddDone);
@@ -136,6 +137,7 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     this._store?.removeEventListener('templateDuplicateLoaded', this._onDuplicated);
     this._store?.removeEventListener('templateDuplicateFailed', this._onMutationError);
     this._store?.removeEventListener('templateDeleteLoaded', this._onDeleted);
+    this._store?.removeEventListener('defaultTemplateCleared', this._onDefaultCleared);
     this._store?.removeEventListener('templateDeleteFailed', this._onMutationError);
     document.removeEventListener('buddj-charge-add-done', this._onChargeAddDone);
     document.removeEventListener('buddj-budget-create-submit', this._onBudgetCreateSubmit);
@@ -174,6 +176,19 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
     if (d?.templateId !== this._templateId) return;
     getToast()?.show({ message: 'Template supprimé' });
     this._navigateToPath?.('/templates');
+  };
+
+  private _onDefaultCleared = (): void => {
+    const modal = document.getElementById('delete-confirm-modal') as BuddjConfirmModalElement | null;
+    modal?.show({
+      title: 'Tu n’as plus de template par défaut',
+      description:
+        'À la création d’un mois, le premier template par ordre alphabétique sera présélectionné. Tu peux en définir un autre par défaut quand tu veux.',
+      cancelLabel: 'Fermer',
+      confirmLabel: 'Voir les templates',
+      onConfirm: () => this._navigateToPath?.('/templates'),
+      onCancel: () => {},
+    });
   };
 
   private _confirmDelete(): void {

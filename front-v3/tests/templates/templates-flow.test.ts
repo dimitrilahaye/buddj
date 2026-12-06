@@ -248,6 +248,49 @@ describe('écran templates (API in-memory)', () => {
     expect(document.querySelector(`a[data-template-id="${TEMPLATE_ID}"]`)).toBeNull();
   });
 
+  function bootstrapWithDefaultTemplate(path: string): void {
+    window.history.replaceState(null, '', path);
+    bootstrap({
+      authService: createAuthServiceFromInMemory(true),
+      monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
+      templateService: createTemplateServiceFromInMemory({
+        templates: [{ ...seedTemplate(), isDefault: true }],
+        delayMs: 0,
+      }),
+    });
+  }
+
+  it('prévient quand on décoche le template par défaut', async () => {
+    shellDocument();
+    bootstrapWithDefaultTemplate(`/templates/${TEMPLATE_ID}`);
+
+    const sw = (await screen.findByRole('switch', { name: /Template par défaut/i })) as HTMLInputElement;
+    expect(sw.checked).toBe(true);
+    fireEvent.click(sw);
+
+    const dialog = await screen.findByRole('dialog', { name: 'Tu n’as plus de template par défaut' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Voir les templates' }));
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/templates');
+    });
+  });
+
+  it('prévient quand on supprime le template par défaut', async () => {
+    shellDocument();
+    bootstrapWithDefaultTemplate(`/templates/${TEMPLATE_ID}`);
+
+    await screen.findByRole('heading', { name: '📆 Modèle test', level: 1 });
+    const menu = screen.getByRole('button', { name: 'Actions sur le template' }).closest('buddj-actions-dropdown')!;
+    chooseMenuAction(menu, 'Supprimer');
+    const confirm = await screen.findByRole('dialog');
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Supprimer' }));
+
+    await screen.findByRole('dialog', { name: 'Tu n’as plus de template par défaut' });
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/templates');
+    });
+  });
+
   it('ajoute puis supprime une charge', async () => {
     shellDocument();
     bootstrapTemplates(`/templates/${TEMPLATE_ID}`);
