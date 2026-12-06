@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { screen, waitFor, fireEvent, within } from '@testing-library/dom';
+import { chooseMenuAction } from '../helpers/line-menu.js';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createMonthServiceFromInMemory } from '../../src/adapters/month-service-from-in-memory.js';
 import {
@@ -33,15 +34,11 @@ function minimalMonth(overrides: Partial<MonthView> & Pick<MonthView, 'id' | 'di
   };
 }
 
-/** Même événement que `buddj-actions-dropdown` après clic sur « Archiver ce mois ». */
+/** Menu ⋮ « Options du mois » → « Archiver ». */
 function fireArchiveMonthMenuAction(): void {
-  screen.getByRole('complementary', { name: 'Résumé du mois' }).dispatchEvent(
-    new CustomEvent('buddj-dropdown-action', {
-      bubbles: true,
-      composed: true,
-      detail: { actionId: 'archive-month', targetId: '' },
-    }),
-  );
+  const recap = screen.getByRole('complementary', { name: 'Résumé du mois' });
+  const trigger = within(recap).getByRole('button', { name: 'Options du mois' });
+  chooseMenuAction(trigger.closest('buddj-actions-dropdown')!, 'Archiver');
 }
 
 describe('archivage de mois', () => {
