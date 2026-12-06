@@ -520,8 +520,33 @@ describe('vue d’ensemble, nouvelle simulation', () => {
     });
   });
 
+  it('cache la frise des soldes par défaut, même en dépliant tous les mois', async () => {
+    const main = await mountOverview();
+    expect(within(main).queryByRole('navigation', { name: 'Soldes par mois' })).toBeNull();
+    fireEvent.click(within(main).getByRole('button', { name: 'Déplier tout' }));
+    expect((monthSection({ main, month: 'Janvier' }) as HTMLDetailsElement).open).toBe(true);
+    expect(within(main).queryByRole('navigation', { name: 'Soldes par mois' })).toBeNull();
+  });
+
+  it('affiche puis masque la frise des soldes', async () => {
+    const main = await mountOverview();
+    const toggle = within(main).getByRole('button', { name: 'Afficher les soldes par mois' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(within(main).getByRole('navigation', { name: 'Soldes par mois' })).toBeTruthy();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    await enterSalary({ main, digits: ['2', '0', '0', '0'] });
+    await waitFor(() => {
+      expect(monthBalance({ main, month: 'Janvier' }).textContent?.trim()).toBe('+100,00 €');
+    });
+    expect(within(main).getByRole('navigation', { name: 'Soldes par mois' })).toBeTruthy();
+    fireEvent.click(within(main).getByRole('button', { name: 'Masquer les soldes par mois' }));
+    expect(within(main).queryByRole('navigation', { name: 'Soldes par mois' })).toBeNull();
+  });
+
   it('ouvre le mois touché dans la frise', async () => {
     const main = await mountOverview();
+    fireEvent.click(within(main).getByRole('button', { name: 'Afficher les soldes par mois' }));
     const strip = within(main).getByRole('navigation', { name: 'Soldes par mois' });
     fireEvent.click(within(strip).getByRole('button', { name: /^Décembre/ }));
     expect((monthSection({ main, month: 'Décembre' }) as HTMLDetailsElement).open).toBe(true);
