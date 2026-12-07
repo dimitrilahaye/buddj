@@ -3,6 +3,7 @@
  * formulaire local, POST /months à la validation.
  */
 import type { BuddjConfirmModalElement } from '../molecules/buddj-confirm-modal.js';
+import type { LeaveGuard } from '../../router.js';
 import type { BuddjBudgetAddDrawerElement, BudgetChargeDrawerOnValidate } from '../organisms/buddj-budget-add-drawer.js';
 import type { BuddjNewMonthChargeSearchDrawerElement } from '../organisms/buddj-new-month-charge-search-drawer.js';
 import { getToast } from '../atoms/buddj-toast.js';
@@ -108,6 +109,7 @@ export type BuddjScreenNewMonthInit = {
   monthStore: MonthStore;
   yearlyOutflowsStore: YearlyOutflowsStore;
   navigateToPath: (path: string) => void;
+  setLeaveGuard: (guard: LeaveGuard | null) => void;
 };
 
 export class BuddjScreenNewMonth extends HTMLElement {
@@ -117,6 +119,7 @@ export class BuddjScreenNewMonth extends HTMLElement {
   private _monthStore: MonthStore | null = null;
   private _yearlyOutflowsStore: YearlyOutflowsStore | null = null;
   private _navigateToPath: ((path: string) => void) | null = null;
+  private _setLeaveGuard: ((guard: LeaveGuard | null) => void) | null = null;
 
   private _month = new Date().getMonth();
   private _year = CURRENT_YEAR;
@@ -164,6 +167,7 @@ export class BuddjScreenNewMonth extends HTMLElement {
   private _onMonthCreated = (e: Event): void => {
     const d = (e as CustomEvent<{ monthId: string }>).detail;
     if (d?.monthId && this._navigateToPath) {
+      this._setLeaveGuard?.(null);
       getToast()?.show({ message: 'Votre mois a bien été créé !' });
       this._navigateToPath(`/budgets/${d.monthId}`);
     }
@@ -184,13 +188,17 @@ export class BuddjScreenNewMonth extends HTMLElement {
     this._monthStore = input.monthStore;
     this._yearlyOutflowsStore = input.yearlyOutflowsStore;
     this._navigateToPath = input.navigateToPath;
+    this._setLeaveGuard = input.setLeaveGuard;
   }
 
   connectedCallback(): void {
+    window.addEventListener('beforeunload', this._onBeforeUnload);
     this.open();
   }
 
   disconnectedCallback(): void {
+    window.removeEventListener('beforeunload', this._onBeforeUnload);
+    this._setLeaveGuard?.(null);
     this._teardownMonthStoreListeners();
     this._unsubYearly?.();
     this._unsubYearly = null;
@@ -363,6 +371,39 @@ export class BuddjScreenNewMonth extends HTMLElement {
     return this._formSnapshot() !== this._pristineSnapshot;
   }
 
+  /** Mois en cours de création : formulaire chargé, modifié, et pas encore envoyé. */
+  private _hasUnsavedChanges(): boolean {
+    return !this._loading && !this._loadError && !this._submitting && this._isFormDirty();
+  }
+
+  /** Fermeture ou rechargement de l’onglet : le navigateur demande confirmation. */
+  private _onBeforeUnload = (e: BeforeUnloadEvent): void => {
+    if (!this._hasUnsavedChanges()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  };
+
+  private _confirmLeave: LeaveGuard = (proceed) => {
+    const modal = document.getElementById('delete-confirm-modal') as BuddjConfirmModalElement | null;
+    if (!modal) {
+      proceed();
+      return;
+    }
+    modal.show({
+      title: 'Attention, vous allez perdre vos modifications',
+      description: 'Ce mois n’est pas encore créé.',
+      cancelLabel: 'Rester',
+      confirmLabel: 'Quitter sans enregistrer',
+      onConfirm: proceed,
+      onCancel: () => {},
+    });
+  };
+
+  /** La garde de sortie n’est posée que s’il y a quelque chose à perdre. */
+  private _syncLeaveGuard(): void {
+    this._setLeaveGuard?.(this._hasUnsavedChanges() ? this._confirmLeave : null);
+  }
+
   private _onTemplateSelected(templateId: string): void {
     if (templateId === this._selectedTemplateId) return;
     const apply = (): void => {
@@ -436,6 +477,7 @@ export class BuddjScreenNewMonth extends HTMLElement {
   }
 
   private render(): void {
+    this._syncLeaveGuard();
     const scrollBody = this.querySelector('.new-month-body');
     const savedScrollTop = (scrollBody as HTMLElement)?.scrollTop ?? 0;
 
@@ -954,6 +996,7 @@ export class BuddjScreenNewMonth extends HTMLElement {
   }
 
   private _updateProjectedOnly(): void {
+    this._syncLeaveGuard();
     const el = this.querySelector('[data-new-month-projected]');
     if (el) el.textContent = formatAmount(this.getProjectedBalance());
   }

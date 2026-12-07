@@ -185,6 +185,7 @@ export function createRoutes({
           monthStore,
           yearlyOutflowsStore,
           navigateToPath,
+          setLeaveGuard,
         });
         ctx.outlet.replaceChildren(el);
       }),
