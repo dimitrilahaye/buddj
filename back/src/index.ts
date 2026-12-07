@@ -23,7 +23,6 @@ const setupPassport = (api: Express) => {
       clientID: env.clientId,
       clientSecret: env.clientSecret,
       callbackURL: env.redirectUri,
-      scope: env.scopes,
     },
     { userRepository: deps.userRepository, allowlist }
   );
