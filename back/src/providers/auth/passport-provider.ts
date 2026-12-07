@@ -7,17 +7,22 @@ import EmailAllowlist from "./EmailAllowlist.js";
 export const EMAIL_NOT_ALLOWED = "EMAIL_NOT_ALLOWED";
 
 type PassportProps = {clientID: string, clientSecret: string, callbackURL: string, scope: string};
-type PassportDeps = {userRepository: UserRepository, allowlist?: EmailAllowlist};
+type PassportDeps = {userRepository: UserRepository, allowlist: EmailAllowlist};
 
 type SessionUser = {googleId: string, name: string, email: string};
 type DeserializeDone = (err: unknown, user?: SessionUser | false | null) => void;
+// Passport documente `false` pour un refus, que le typage de VerifyCallback n'accepte pas.
+type RefusableVerifyCallback = (err: null, user: false, info: {message: string}) => void;
 
-export function buildDeserializeUser({userRepository}: PassportDeps) {
+export function buildDeserializeUser({userRepository, allowlist}: PassportDeps) {
     return async function (userId: string, done: DeserializeDone) {
         try {
             const userData = await userRepository.get(userId);
             if (!userData) {
                 return done(null, null);
+            }
+            if (!allowlist.allows(userData.email)) {
+                return done(null, false);
             }
             const {googleId, name, email} = userData;
             return done(null, {googleId, name, email});
@@ -27,9 +32,13 @@ export function buildDeserializeUser({userRepository}: PassportDeps) {
     };
 }
 
-export function buildVerify({userRepository}: PassportDeps, scope: string) {
+export function buildVerify({userRepository, allowlist}: PassportDeps, scope: string) {
     return async function (request: Request, accessToken: string, refreshToken: string, params: GoogleCallbackParameters, profile: Profile, done: VerifyCallback) {
         try {
+            const googleEmail = profile.emails?.[0];
+            if (!googleEmail?.verified || !allowlist.allows(googleEmail.value)) {
+                return (done as unknown as RefusableVerifyCallback)(null, false, {message: EMAIL_NOT_ALLOWED});
+            }
             const userData = await userRepository.get(profile.id);
             if (userData) {
                 const {googleId, name, email} = userData;
