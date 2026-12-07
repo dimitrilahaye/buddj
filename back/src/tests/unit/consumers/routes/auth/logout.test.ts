@@ -65,11 +65,27 @@ const serverWithOwner = () => {
 const signIn = async (server: http.Server) =>
   (await request(server).get("/auth/google")).headers["set-cookie"] as unknown as string[];
 
-describe("Unit | Consumers | Routes | GET /auth/logout", function () {
+describe("Unit | Consumers | Routes | POST /auth/logout", function () {
   let server: http.Server;
 
   afterEach(function () {
     server.close();
+  });
+
+  describe("out-01 : la déconnexion passe par POST", function () {
+    it("should no longer log out on a GET", async function () {
+      // given
+      server = serverWithOwner();
+      const cookie = await signIn(server);
+
+      // when
+      const response = await request(server).get("/auth/logout").set("Cookie", cookie);
+
+      // then
+      expect(response.statusCode).to.be.equal(404);
+      const stillSignedIn = await request(server).get("/me").set("Cookie", cookie);
+      expect(stillSignedIn.statusCode).to.be.equal(200);
+    });
   });
 
   describe("ses-03 : cookie rejoué après déconnexion", function () {
@@ -77,7 +93,7 @@ describe("Unit | Consumers | Routes | GET /auth/logout", function () {
       // given
       server = serverWithOwner();
       const cookie = await signIn(server);
-      await request(server).get("/auth/logout").set("Cookie", cookie);
+      await request(server).post("/auth/logout").set("Cookie", cookie);
 
       // when
       const replay = await request(server).get("/me").set("Cookie", cookie);
@@ -93,7 +109,7 @@ describe("Unit | Consumers | Routes | GET /auth/logout", function () {
       server = serverWithOwner();
       const phone = await signIn(server);
       const laptop = await signIn(server);
-      await request(server).get("/auth/logout").set("Cookie", phone);
+      await request(server).post("/auth/logout").set("Cookie", phone);
 
       // when
       const laptopVisit = await request(server).get("/me").set("Cookie", laptop);
@@ -106,7 +122,7 @@ describe("Unit | Consumers | Routes | GET /auth/logout", function () {
       // given
       server = serverWithOwner();
       const oldCookie = await signIn(server);
-      await request(server).get("/auth/logout").set("Cookie", oldCookie);
+      await request(server).post("/auth/logout").set("Cookie", oldCookie);
       const newCookie = await signIn(server);
 
       // when
