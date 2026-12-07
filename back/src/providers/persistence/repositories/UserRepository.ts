@@ -1,4 +1,4 @@
-import {Client, QueryConfigValues} from "pg";
+import {Client} from "pg";
 
 export type User = {
     id?: number;
@@ -7,22 +7,9 @@ export type User = {
     email: string;
 }
 
-export type Tokens = {
-    scope: string,
-    token_type: string,
-    expiry_date: number,
-    access_token: string,
-    refresh_token: string,
-}
-
 type UserProps = {
     user: User;
-    token: Tokens;
 }
-
-type UserModel = {
-    tokens: Tokens
-} & User;
 
 export default class UserRepository {
     dbClient: Client;
@@ -31,20 +18,18 @@ export default class UserRepository {
         this.dbClient = dbClient;
     }
 
-    async save(data: UserProps) {
-        const {user, token} = data;
-
+    async save({user}: UserProps) {
         await this.dbClient.query(`
-            INSERT INTO users(google_id, name, email, tokens)
-            SELECT $1, $2, $3, $4
+            INSERT INTO users(google_id, name, email)
+            SELECT $1, $2, $3
             WHERE
             NOT EXISTS (
-                SELECT google_id FROM users WHERE google_id = $5
+                SELECT google_id FROM users WHERE google_id = $1
             );
-        `, [user.googleId, user.name, user.email, token, user.googleId] as QueryConfigValues<User>);
+        `, [user.googleId, user.name, user.email]);
     }
 
-    async get(googleId: string): Promise<UserModel|null> {
+    async get(googleId: string): Promise<User|null> {
         const {rows} = await this.dbClient.query('SELECT * FROM users WHERE google_id = $1', [googleId])
         const userDao = rows[0];
         if (!userDao) {
@@ -54,17 +39,5 @@ export default class UserRepository {
             ...userDao,
             googleId: userDao["google_id"],
         }
-    }
-
-    async updateAccessToken(googleId: string, accessToken: string) {
-        const {rows} = await this.dbClient.query('SELECT * FROM users WHERE google_id = $1', [googleId])
-        const user = rows[0];
-        user.tokens.access_token = accessToken;
-
-        await this.dbClient.query(`
-            UPDATE users
-            SET tokens = $1
-            WHERE google_id = $2
-        `, [user.tokens, googleId]);
     }
 }

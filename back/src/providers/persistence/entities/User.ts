@@ -13,7 +13,4 @@ export class UserDao extends BaseEntity {
 
     @Column({type: "varchar"})
     email: string;
-
-    @Column({ type: "jsonb" })
-    tokens: any;
 }
