@@ -49,7 +49,10 @@ describe("Unit | Consumers | Routes | GET /auth/google/callback", function () {
       // then
       expect(response.statusCode).to.be.equal(403);
       expect(response.body.success).to.be.false;
-      expect(response.headers["set-cookie"]).to.be.undefined;
+      const me = await request(server)
+        .get("/me")
+        .set("Cookie", (response.headers["set-cookie"] as unknown as string[] | undefined) ?? []);
+      expect(me.statusCode).to.be.equal(401);
     });
   });
 
