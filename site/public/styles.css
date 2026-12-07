@@ -332,6 +332,66 @@ main > section {
   font-weight: 700;
 }
 
+/* ---------- Alternatives ---------- */
+
+.alternatives__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.alt {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: 1.75rem 1.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.alt__shots {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.alt__text h3 { font-size: 1.45rem; margin-bottom: 0.75rem; }
+.alt__text > p { color: var(--text-soft); margin: 0 0 1.1rem; }
+
+.alt__links { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 1.25rem 0 0 !important; }
+
+.alt__links a {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.alt__links a:hover { background: rgba(255, 255, 255, 0.06); }
+
+.alt__credit { margin: 1.5rem 0 0; color: var(--text-soft); font-size: 0.82rem; text-align: center; }
+
+/* Écrans bruts (cadre de téléphone ajouté) et visuels du store (cadre déjà présent). */
+.phone.phone--sm {
+  width: min(180px, 46%);
+  border-radius: 26px;
+  border-width: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.shot {
+  display: block;
+  width: min(180px, 46%);
+  height: auto;
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
 /* ---------- Pied de page ---------- */
 
 .site-footer {
@@ -375,6 +435,7 @@ main > section {
   .feature { grid-template-columns: 1fr; gap: 2.5rem; }
   .feature--reverse .feature__text { order: 0; }
   .approach__grid { grid-template-columns: 1fr; }
+  .alternatives__grid { grid-template-columns: 1fr; }
   .site-burger { display: flex; }
 
   .site-nav {
@@ -404,5 +465,7 @@ main > section {
   .tech__grid { grid-template-columns: 1fr; }
   .warning-banner { font-size: 0.82rem; justify-content: flex-start; }
   .phone { width: min(300px, 100%); border-radius: 40px; }
+  .phone.phone--sm { width: min(160px, 46%); border-radius: 22px; }
+  .shot { width: min(160px, 46%); }
   .formula__op { font-size: 1.2rem; }
 }
