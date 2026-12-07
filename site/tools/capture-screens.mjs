@@ -34,11 +34,9 @@ const screens = [
     path: '/spending-tracker',
     ready: 'mar. 1 déc.',
     async prepare(tab) {
-      // Déplie la période, puis fait défiler jusqu'au tableau de bord : la carte du total reste visible,
-      // suivie des premiers jours du détail.
+      // Déplie la période ; la capture reste en haut de l'écran, avec les filtres et la carte du total.
       await tab.locator('.spending-tracker-bar[data-period]').click();
       await tab.locator('.spending-tracker-detail').waitFor();
-      await tab.locator('.spending-dashboard').evaluate((el) => el.scrollIntoView({ block: 'start' }));
     },
   },
   { name: 'savings-accounts', path: '/savings-accounts', ready: 'Trou de trésorerie' },
