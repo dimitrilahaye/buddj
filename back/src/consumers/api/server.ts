@@ -35,7 +35,6 @@ type Vars = {
   clientSecret: string;
   redirectUri: string;
   scopes: string;
-  scriptId: string;
   sessionSecret: string;
   frontUrl: string[];
   frontRedirectUrl: string;
