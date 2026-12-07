@@ -6,7 +6,7 @@ import EmailAllowlist from "./EmailAllowlist.js";
 
 export const EMAIL_NOT_ALLOWED = "EMAIL_NOT_ALLOWED";
 
-type PassportProps = {clientID: string, clientSecret: string, callbackURL: string, scope: string};
+type PassportProps = {clientID: string, clientSecret: string, callbackURL: string};
 type PassportDeps = {userRepository: UserRepository, allowlist: EmailAllowlist};
 
 type SessionUser = {googleId: string, name: string, email: string};
@@ -32,7 +32,7 @@ export function buildDeserializeUser({userRepository, allowlist}: PassportDeps) 
     };
 }
 
-export function buildVerify({userRepository, allowlist}: PassportDeps, scope: string) {
+export function buildVerify({userRepository, allowlist}: PassportDeps) {
     return async function (request: Request, accessToken: string, refreshToken: string, params: GoogleCallbackParameters, profile: Profile, done: VerifyCallback) {
         try {
             const googleEmail = profile.emails?.[0];
@@ -58,7 +58,7 @@ export function buildVerify({userRepository, allowlist}: PassportDeps, scope: st
     };
 }
 
-export default function (passport: PassportStatic, {clientID, clientSecret, callbackURL, scope}: PassportProps, deps: PassportDeps) {
+export default function (passport: PassportStatic, {clientID, clientSecret, callbackURL}: PassportProps, deps: PassportDeps) {
     passport.serializeUser(function (user, done) {
         done(null, user.googleId);
     });
@@ -71,6 +71,6 @@ export default function (passport: PassportStatic, {clientID, clientSecret, call
             callbackURL,
             passReqToCallback: true,
         },
-        buildVerify(deps, scope)
+        buildVerify(deps)
     ));
 }

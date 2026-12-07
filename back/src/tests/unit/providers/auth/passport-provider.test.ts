@@ -35,7 +35,7 @@ const fakeUserRepository = (user: ReturnType<typeof storedUser> | null) =>
 
 const runVerify = async (userRepository: UserRepository, profile: Profile) => {
   const done = sinon.stub();
-  const verify = buildVerify({ userRepository, allowlist }, "email profile");
+  const verify = buildVerify({ userRepository, allowlist });
   await verify({} as Request, "access", "refresh", params, profile, done);
   return done;
 };
