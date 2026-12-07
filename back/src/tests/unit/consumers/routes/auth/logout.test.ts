@@ -45,15 +45,17 @@ class OwnerSignInStrategy extends passport.Strategy {
 
 const serverWithOwner = () => {
   const userRepository = inMemoryUserRepository();
+  // Instance dédiée : le singleton passport empile les (dé)sérialiseurs des autres tests.
+  const authenticator = new passport.Passport();
   const setupPassport = (api: Express) => {
-    api.use(passport.initialize());
-    api.use(passport.session());
-    passport.serializeUser(serializeUser);
-    passport.deserializeUser(
+    api.use(authenticator.initialize());
+    api.use(authenticator.session());
+    authenticator.serializeUser(serializeUser);
+    authenticator.deserializeUser(
       buildDeserializeUser({ userRepository, allowlist: EmailAllowlist.fromEnv(OWNER) })
     );
-    passport.use(new OwnerSignInStrategy(userRepository));
-    api.get("/auth/google", passport.authenticate("owner-sign-in"), (req, res) => {
+    authenticator.use(new OwnerSignInStrategy(userRepository));
+    api.get("/auth/google", authenticator.authenticate("owner-sign-in"), (req, res) => {
       res.sendStatus(200);
     });
   };
