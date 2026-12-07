@@ -14,6 +14,10 @@ type DeserializeDone = (err: unknown, user?: SessionUser | false | null) => void
 // Passport documente `false` pour un refus, que le typage de VerifyCallback n'accepte pas.
 type RefusableVerifyCallback = (err: null, user: false, info: {message: string}) => void;
 
+export function serializeUser(user: Express.User, done: (err: unknown, serialized?: unknown) => void) {
+    done(null, user.googleId);
+}
+
 export function buildDeserializeUser({userRepository, allowlist}: PassportDeps) {
     return async function (userId: string, done: DeserializeDone) {
         try {
@@ -59,9 +63,7 @@ export function buildVerify({userRepository, allowlist}: PassportDeps) {
 }
 
 export default function (passport: PassportStatic, {clientID, clientSecret, callbackURL}: PassportProps, deps: PassportDeps) {
-    passport.serializeUser(function (user, done) {
-        done(null, user.googleId);
-    });
+    passport.serializeUser(serializeUser);
 
     passport.deserializeUser(buildDeserializeUser(deps));
 
