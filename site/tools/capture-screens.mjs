@@ -29,7 +29,18 @@ const screens = [
     },
   },
   { name: 'annual-outflows', path: '/annual-outflows', ready: 'Abonnement cloud' },
-  { name: 'spending-tracker', path: '/spending-tracker', ready: 'mar. 1 déc.' },
+  {
+    name: 'spending-tracker',
+    path: '/spending-tracker',
+    ready: 'mar. 1 déc.',
+    async prepare(tab) {
+      // Déplie la période pour montrer le détail jour par jour, puis l'amène en haut de l'écran.
+      const period = tab.locator('.spending-tracker-bar[data-period]');
+      await period.click();
+      await tab.getByText('Détail : décembre 2026').waitFor();
+      await period.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    },
+  },
   { name: 'savings-accounts', path: '/savings-accounts', ready: 'Trou de trésorerie' },
   { name: 'savings-goals', path: '/savings', ready: 'Ordinateur' },
   {
