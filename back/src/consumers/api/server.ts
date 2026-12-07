@@ -123,14 +123,11 @@ function buildApi(
     }
   };
 
-  // accessType seems not to be a property of auth options
+  // Pas d'accès hors ligne : le back ne rappelle jamais Google, la session tient par son propre cookie.
   router.get("/auth/google", (req: Request, res: Response, next: NextFunction) => {
     const returnTo = req.query.returnTo as string | undefined;
-    const authOptions: { scope: string[]; accessType: string; prompt: string; state?: string } = {
+    const authOptions: { scope: string[]; state?: string } = {
       scope: envVars.scopes.split(" "),
-      // @ts-ignore
-      accessType: "offline",
-      prompt: "consent",
     };
     if (returnTo && isValidRedirectUrl(returnTo)) {
       authOptions.state = returnTo;
