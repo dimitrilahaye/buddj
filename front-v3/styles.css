@@ -8395,3 +8395,113 @@ buddj-screen-new-month .new-month-template-select {
 .template-list-item .template-list-badge {
   margin-right: 0.35rem;
 }
+
+/* ========== Infos des écrans (bouton « i » + drawer) ========== */
+.screen-title-with-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.screen-title-with-info .title,
+.screen-title-with-info .new-month-title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.screen-header-row--title .screen-title-with-info {
+  flex: 0 1 auto;
+  margin-right: auto;
+}
+
+.template-detail-title-block {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.template-detail-header-row .template-detail-title-block .new-month-title {
+  flex: 0 1 auto;
+}
+
+buddj-screen-info {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.screen-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent-blue);
+  background: transparent;
+  color: var(--accent-blue);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  position: relative;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Zone de toucher élargie autour du petit cercle. */
+.screen-info-btn::after {
+  content: "";
+  position: absolute;
+  inset: -0.6rem;
+}
+
+.screen-info-btn:hover {
+  background: rgba(126, 184, 218, 0.15);
+}
+
+.screen-info-btn:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+buddj-screen-info-drawer {
+  display: contents;
+}
+
+buddj-screen-info-drawer.charge-add-drawer--open {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 102;
+  pointer-events: none;
+}
+
+buddj-screen-info-drawer.charge-add-drawer--open .charge-add-drawer-backdrop,
+buddj-screen-info-drawer.charge-add-drawer--open .charge-add-drawer-panel {
+  pointer-events: auto;
+}
+
+buddj-screen-info-drawer.charge-add-drawer--open .charge-add-drawer-backdrop {
+  opacity: 1;
+  visibility: visible;
+}
+
+buddj-screen-info-drawer.charge-add-drawer--open .charge-add-drawer-panel {
+  transform: translateY(0);
+}
+
+.screen-info-drawer-panel:focus {
+  outline: none;
+}
+
+.screen-info-drawer-body {
+  gap: 0.6rem;
+  overflow-y: auto;
+}
+
+.screen-info-drawer-text {
+  margin: 0;
+  color: var(--navy-soft);
+  line-height: 1.5;
+}
