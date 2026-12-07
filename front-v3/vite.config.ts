@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
-import type { Plugin } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
+import { contentSecurityPolicyPlugin } from './src/build/content-security-policy.js';
 
 /**
  * `vite --mode capture` : sert la vraie app avec des données fictives en mémoire (src/capture/entry.ts),
@@ -14,7 +15,16 @@ function captureEntry(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
+/** L'URL de l'API entre dans la CSP : sans elle, le build échoue plutôt que de bloquer l'app en prod. */
+function apiUrlForBuild(mode: string): string {
+  const apiUrl = loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL;
+  if (!apiUrl) {
+    throw new Error('VITE_API_URL est requis pour construire la CSP');
+  }
+  return apiUrl;
+}
+
+export default defineConfig(({ mode, command }) => ({
   root: '.',
   publicDir: 'public',
   test: {
@@ -33,6 +43,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     ...(mode === 'capture' ? [captureEntry()] : []),
+    ...(command === 'build' ? [contentSecurityPolicyPlugin({ apiUrl: apiUrlForBuild(mode) })] : []),
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
