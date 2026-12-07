@@ -16,6 +16,7 @@ const fixedNow = new Date('2026-12-07T10:00:00+01:00');
 const screens = [
   { name: 'charges', path: '/outflows/month-2026-12', ready: 'Abonnement cloud' },
   { name: 'budgets', path: '/budgets/month-2026-12', ready: 'Cadeaux de Noël' },
+  { name: 'templates', path: '/templates/template-classic', ready: 'Charges récurrentes mensuelles' },
   {
     name: 'new-month',
     path: '/new-month',
