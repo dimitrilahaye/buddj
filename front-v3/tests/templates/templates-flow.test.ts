@@ -130,15 +130,13 @@ describe('écran templates (API in-memory)', () => {
     });
   });
 
-  it('explique les templates et invite à en définir un par défaut', async () => {
+  it('invite à définir un template par défaut quand il n’y en a aucun', async () => {
     shellDocument();
     bootstrapTemplates('/templates');
 
     await waitFor(() => {
       expect(document.querySelector('a[data-template-id]')).toBeTruthy();
     });
-    const explainer = screen.getByRole('note', { name: 'À quoi servent les templates' });
-    expect(explainer.textContent).toContain('reviennent chaque mois');
     expect(screen.getByRole('note', { name: 'Aucun template par défaut' })).toBeTruthy();
   });
 

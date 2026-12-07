@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/dom';
+import { fireEvent, screen, waitFor, within } from '@testing-library/dom';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createMonthServiceFromInMemory } from '../../src/adapters/month-service-from-in-memory.js';
 import { createTemplateServiceFromInMemory } from '../../src/adapters/template-service-from-in-memory.js';
@@ -69,14 +69,14 @@ const projectServiceEmpty: ProjectService = {
   remove: async () => undefined,
 };
 
-function startOn({ path }: { path: string }): void {
+function startOn({ path, isDefaultTemplate = true }: { path: string; isDefaultTemplate?: boolean }): void {
   shellDocument();
   window.history.replaceState(null, '', path);
   bootstrap({
     authService: createAuthServiceFromInMemory(true),
     monthService: createMonthServiceFromInMemory({ months: [month()] }),
     templateService: createTemplateServiceFromInMemory({
-      templates: [template({ isDefault: true })],
+      templates: [template({ isDefault: isDefaultTemplate })],
       delayMs: 0,
     }),
     yearlyOutflowsService: createYearlyOutflowsServiceFromInMemory({}),
@@ -157,5 +157,26 @@ describe('infos des écrans', () => {
     close();
 
     expect(document.querySelector('buddj-screen-info-drawer')?.classList.contains('charge-add-drawer--open')).toBe(false);
+  });
+
+  it('info-04 : l’écran templates n’affiche plus l’encart explicatif, son texte est dans le drawer', async () => {
+    startOn({ path: '/templates' });
+    const button = await infoButton('Gérer les templates');
+
+    expect(screen.queryByRole('note', { name: 'À quoi servent les templates' })).toBeNull();
+
+    fireEvent.click(button);
+    expect(
+      within(infoDialog('Gérer les templates')).getByText(/Un template regroupe des charges et des budgets qui reviennent chaque mois/),
+    ).toBeTruthy();
+  });
+
+  it('info-05 : l’alerte « Aucun template par défaut » reste affichée', async () => {
+    startOn({ path: '/templates', isDefaultTemplate: false });
+
+    await waitFor(() => {
+      const note = screen.getByRole('note', { name: 'Aucun template par défaut' });
+      expect(note.hidden).toBe(false);
+    });
   });
 });
