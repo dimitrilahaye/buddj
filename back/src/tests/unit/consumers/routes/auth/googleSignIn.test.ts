@@ -20,7 +20,6 @@ const serverWithRealGoogleStrategy = () => {
         clientID: "client-id.apps.googleusercontent.com",
         clientSecret: "client-secret",
         callbackURL: "http://localhost/auth/google/callback",
-        scope: "email profile",
       },
       {
         userRepository: deps.userRepository,
