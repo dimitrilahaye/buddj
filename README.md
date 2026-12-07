@@ -13,13 +13,17 @@ A landing page presents everything the app can do: **[dimitrilahaye.github.io/bu
 
 Screens captured from the real app, running on fictitious in-memory data (regenerate them with `npm run screens` in `site/`, after `npm install` in `site/` and `front-v3/`):
 
-| Charges | Budgets | New month | Yearly outflows |
-| :---: | :---: | :---: | :---: |
-| <img src="site/public/assets/screens/charges.png" alt="Recurring charges" width="200"> | <img src="site/public/assets/screens/budgets.png" alt="Budgets" width="200"> | <img src="site/public/assets/screens/new-month.png" alt="Creating a new month" width="200"> | <img src="site/public/assets/screens/annual-outflows.png" alt="Yearly outflows" width="200"> |
+| Charges | Budgets | Templates |
+| :---: | :---: | :---: |
+| <img src="site/public/assets/screens/charges.png" alt="Recurring charges" width="200"> | <img src="site/public/assets/screens/budgets.png" alt="Budgets" width="200"> | <img src="site/public/assets/screens/templates.png" alt="Monthly template" width="200"> |
 
-| Spending tracker | Savings accounts | Savings goals | Simulations |
-| :---: | :---: | :---: | :---: |
-| <img src="site/public/assets/screens/spending-tracker.png" alt="Spending tracker" width="200"> | <img src="site/public/assets/screens/savings-accounts.png" alt="Savings accounts" width="200"> | <img src="site/public/assets/screens/savings-goals.png" alt="Savings goals" width="200"> | <img src="site/public/assets/screens/simulations.png" alt="Simulations" width="200"> |
+| New month | Yearly outflows | Spending tracker |
+| :---: | :---: | :---: |
+| <img src="site/public/assets/screens/new-month.png" alt="Creating a new month" width="200"> | <img src="site/public/assets/screens/annual-outflows.png" alt="Yearly outflows" width="200"> | <img src="site/public/assets/screens/spending-tracker.png" alt="Spending tracker" width="200"> |
+
+| Savings accounts | Savings goals | Simulations |
+| :---: | :---: | :---: |
+| <img src="site/public/assets/screens/savings-accounts.png" alt="Savings accounts" width="200"> | <img src="site/public/assets/screens/savings-goals.png" alt="Savings goals" width="200"> | <img src="site/public/assets/screens/simulations.png" alt="Simulations" width="200"> |
 
 ## Project architecture
 
