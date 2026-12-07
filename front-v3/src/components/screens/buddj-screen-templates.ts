@@ -145,11 +145,6 @@ export class BuddjScreenTemplates extends HTMLElement {
       <p class="templates-loading" hidden>Chargement des templates…</p>
       <p class="templates-error" role="alert" hidden></p>
       <section class="templates-list-wrap" aria-label="Liste des templates">
-        <aside class="info-callout" role="note" aria-label="À quoi servent les templates">
-          <p class="info-callout-title">À quoi servent les templates ?</p>
-          <p class="info-callout-text">Un template regroupe des charges et des budgets qui reviennent chaque mois. À la création d’un mois, tu choisis un template et ses lignes remplissent le formulaire à ta place.</p>
-          <p class="info-callout-text">Tu peux en garder plusieurs, par exemple un pour l’été et un pour l’hiver. Les sorties annuelles n’en font pas partie : elles ont leur propre écran.</p>
-        </aside>
         <aside class="info-callout info-callout--warning" role="note" aria-label="Aucun template par défaut" data-templates-no-default hidden>
           <p class="info-callout-text">Aucun template n’est défini par défaut. Ouvre celui que tu utilises le plus et active « Par défaut » : il sera présélectionné à la création d’un mois.</p>
         </aside>
