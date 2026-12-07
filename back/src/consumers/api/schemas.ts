@@ -8,8 +8,8 @@ function validSchema<T extends ZodSchema>(
 ): z.infer<T> {
   const parsedData = schema.safeParse(data);
   if (!parsedData.success) {
-    const [firstError] = parsedData.error.errors;
-    console.error(parsedData.error.errors);
+    const [firstError] = parsedData.error.issues;
+    console.error(parsedData.error.issues);
     throw new RequestValidationError("", firstError.message);
   }
 
