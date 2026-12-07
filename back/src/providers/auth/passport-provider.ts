@@ -49,14 +49,7 @@ export function buildVerify({userRepository, allowlist}: PassportDeps, scope: st
                     name: profile.displayName,
                     email: profile.emails ? profile.emails[0].value : '',
                 };
-                const token = {
-                    access_token: accessToken,
-                    refresh_token: refreshToken,
-                    scope,
-                    token_type: params.token_type,
-                    expiry_date:params.expires_in
-                }
-                await userRepository.save({user, token});
+                await userRepository.save({user});
                 return done(null, user);
             }
         } catch(error) {
