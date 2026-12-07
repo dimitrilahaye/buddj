@@ -945,3 +945,100 @@ describe('écran création de mois', () => {
     window.requestAnimationFrame = previousRaf;
   });
 });
+
+describe('écran création de mois : garde de sortie', () => {
+  const LEAVE_TITLE = 'Attention, vous allez perdre vos modifications';
+
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/new-month');
+  });
+
+  function start(): void {
+    shellDocument();
+    bootstrap({
+      authService: createAuthServiceFromInMemory(true),
+      monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0, createMonthDelayMs: 0 }),
+      templateService: createTemplateServiceFromInMemory({ templates: [seedTemplate()], delayMs: 0 }),
+      yearlyOutflowsService: createYearlyOutflowsServiceFromInMemory({
+        initial: createEmptyYearlyOutflowsView(),
+        delayMs: 0,
+      }),
+    });
+  }
+
+  async function excludeTemplateCharge(): Promise<void> {
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 500 - 200, 5);
+    });
+    const cb = document.querySelector('input[data-new-month-include="charge"]') as HTMLInputElement;
+    cb.checked = false;
+    fireEvent.change(cb);
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 200, 5);
+    });
+  }
+
+  function goBack(): void {
+    window.history.pushState(null, '', '/budgets');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
+
+  it('demande confirmation avant de quitter un mois en cours de création', async () => {
+    start();
+    await excludeTemplateCharge();
+
+    goBack();
+    let modal = screen.getByRole('dialog', { name: LEAVE_TITLE });
+    expect(within(modal).getByText('Ce mois n’est pas encore créé.')).toBeTruthy();
+    fireEvent.click(within(modal).getByRole('button', { name: 'Rester' }));
+    expect(window.location.pathname).toBe('/new-month');
+    expect(readProjectedEuros()).toBeCloseTo(2000 - 200, 5);
+
+    goBack();
+    modal = screen.getByRole('dialog', { name: LEAVE_TITLE });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Quitter sans enregistrer' }));
+    await waitFor(() => {
+      expect(window.location.pathname.startsWith('/budgets')).toBe(true);
+    });
+  });
+
+  it('laisse partir sans confirmation quand le formulaire n’a pas été touché', async () => {
+    start();
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 500 - 200, 5);
+    });
+
+    goBack();
+    expect(screen.queryByRole('dialog', { name: LEAVE_TITLE })).toBeNull();
+    expect(window.location.pathname.startsWith('/budgets')).toBe(true);
+  });
+
+  it('rejoint le mois créé sans confirmation', async () => {
+    start();
+    await excludeTemplateCharge();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Créer le mois' }));
+    const confirm = await screen.findByRole('button', { name: 'Confirmer' });
+    fireEvent.click(confirm);
+
+    await waitFor(() => {
+      expect(window.location.pathname.startsWith('/budgets/')).toBe(true);
+    });
+    expect(screen.queryByRole('dialog', { name: LEAVE_TITLE })).toBeNull();
+  });
+
+  it('fait demander confirmation au navigateur avant de fermer un onglet en cours de création', async () => {
+    start();
+    await waitFor(() => {
+      expect(readProjectedEuros()).toBeCloseTo(2000 - 500 - 200, 5);
+    });
+    const untouched = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(untouched);
+    expect(untouched.defaultPrevented).toBe(false);
+
+    await excludeTemplateCharge();
+    const modified = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(modified);
+    expect(modified.defaultPrevented).toBe(true);
+  });
+});
