@@ -191,7 +191,13 @@ function buildApi(
     }
   };
 
-  router.get("/auth/logout", isLoggedIn, function (req, res, next) {
+  router.get("/auth/logout", isLoggedIn, async function (req, res, next) {
+    // Déconnexion partout : les cookies de tous les appareils portent désormais une version périmée.
+    try {
+      await dependencies.userRepository.incrementSessionVersion(req.user.googleId);
+    } catch (err) {
+      return next(err);
+    }
     req.logout(function (err) {
       if (err) return next(err);
       res.status(200).send({});

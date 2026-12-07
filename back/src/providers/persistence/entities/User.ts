@@ -13,4 +13,7 @@ export class UserDao extends BaseEntity {
 
     @Column({type: "varchar"})
     email: string;
+
+    @Column({type: "integer", name: "session_version", default: 0})
+    sessionVersion: number;
 }
