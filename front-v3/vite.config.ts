@@ -1,7 +1,20 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
 
-export default defineConfig({
+/**
+ * `vite --mode capture` : sert la vraie app avec des données fictives en mémoire (src/capture/entry.ts),
+ * pour les captures d'écran du site. Dev uniquement, le build garde src/main.ts.
+ */
+function captureEntry(): Plugin {
+  return {
+    name: 'buddj-capture-entry',
+    apply: 'serve',
+    transformIndexHtml: (html) => html.replace('/src/main.ts', '/src/capture/entry.ts'),
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   root: '.',
   publicDir: 'public',
   test: {
@@ -19,6 +32,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    ...(mode === 'capture' ? [captureEntry()] : []),
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
@@ -64,4 +78,4 @@ export default defineConfig({
     }),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- conflit de types Vite (projet) vs Vitest (plugins)
   ] as any,
-});
+}));
