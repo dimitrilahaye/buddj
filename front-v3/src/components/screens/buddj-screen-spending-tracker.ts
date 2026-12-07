@@ -161,7 +161,7 @@ export class BuddjScreenSpendingTracker extends HTMLElement {
     main.innerHTML = `
       <div class="screen-sticky-header-wrap spending-tracker-sticky-wrap">
         <header class="screen-header">
-          <h1 class="title">Suivi des dépenses</h1>
+          <div class="screen-title-with-info"><h1 class="title">Suivi des dépenses</h1><buddj-screen-info topic="spending-tracker"></buddj-screen-info></div>
         </header>
       </div>
       <div class="spending-tracker-content">

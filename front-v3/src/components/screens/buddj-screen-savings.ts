@@ -191,7 +191,7 @@ export class BuddjScreenSavings extends HTMLElement {
     main.innerHTML = `
       <div class="goal-screen-sticky-wrap">
         <header class="new-month-header">
-          <h1 class="new-month-title">Économies</h1>
+          <div class="screen-title-with-info"><h1 class="new-month-title">Économies</h1><buddj-screen-info topic="savings"></buddj-screen-info></div>
         </header>
         <div class="new-month-projected-sticky" aria-live="polite">
           <span class="new-month-projected-label">Total restant à économiser</span>

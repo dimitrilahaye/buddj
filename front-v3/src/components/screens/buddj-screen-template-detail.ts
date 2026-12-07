@@ -289,6 +289,7 @@ export class BuddjScreenTemplateDetail extends HTMLElement {
                   <buddj-text-ellipsis text="${escapeAttr(template.name)}"></buddj-text-ellipsis>
                 </button>
               </h1>
+              <buddj-screen-info topic="template-detail"></buddj-screen-info>
             </div>
             <label class="template-default-switch-wrap">
               <span class="template-default-switch-label">Par défaut</span>

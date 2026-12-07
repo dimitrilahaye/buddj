@@ -68,7 +68,7 @@ export class BuddjScreenSavingsTracker extends HTMLElement {
     main.innerHTML = `
       <div class="screen-sticky-header-wrap spending-tracker-sticky-wrap">
         <header class="screen-header">
-          <h1 class="title">Suivi des épargnes</h1>
+          <div class="screen-title-with-info"><h1 class="title">Suivi des épargnes</h1><buddj-screen-info topic="savings-tracker"></buddj-screen-info></div>
         </header>
         <buddj-savings-account-switcher hidden></buddj-savings-account-switcher>
       </div>

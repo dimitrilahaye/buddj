@@ -29,7 +29,7 @@ export class BuddjScreenArchived extends HTMLElement {
     main.innerHTML = `
       <div class="screen-sticky-header-wrap archived-sticky-wrap">
         <header class="screen-header">
-          <h1 class="title">Mois archivés</h1>
+          <div class="screen-title-with-info"><h1 class="title">Mois archivés</h1><buddj-screen-info topic="archived"></buddj-screen-info></div>
         </header>
       </div>
       <section class="archived-section" aria-label="Liste des mois archivés">

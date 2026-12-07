@@ -139,7 +139,7 @@ export class BuddjScreenTemplates extends HTMLElement {
     main.innerHTML = `
       <div class="screen-sticky-header-wrap templates-sticky-wrap">
         <header class="screen-header">
-          <h1 class="title">Gérer les templates</h1>
+          <div class="screen-title-with-info"><h1 class="title">Gérer les templates</h1><buddj-screen-info topic="templates"></buddj-screen-info></div>
         </header>
       </div>
       <p class="templates-loading" hidden>Chargement des templates…</p>

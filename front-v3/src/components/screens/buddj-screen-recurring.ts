@@ -93,7 +93,7 @@ export class BuddjScreenRecurring extends HTMLElement {
       <div class="screen-sticky-header-wrap">
         <header class="screen-header">
           <div class="screen-header-row screen-header-row--title">
-            <h1 class="title">Charges récurrentes</h1>
+            <div class="screen-title-with-info"><h1 class="title">Charges récurrentes</h1><buddj-screen-info topic="recurring"></buddj-screen-info></div>
           </div>
         </header>
       </div>
@@ -120,7 +120,7 @@ export class BuddjScreenRecurring extends HTMLElement {
       <div class="screen-sticky-header-wrap">
         <header class="screen-header">
           <div class="screen-header-row screen-header-row--title">
-            <h1 class="title">Charges récurrentes</h1>
+            <div class="screen-title-with-info"><h1 class="title">Charges récurrentes</h1><buddj-screen-info topic="recurring"></buddj-screen-info></div>
             ${
               headerAddCharge
                 ? `<buddj-btn-add label="" title="${headerAddChargeTitleAttr}" data-header-add-charge></buddj-btn-add>`
