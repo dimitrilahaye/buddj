@@ -443,7 +443,7 @@ export class BuddjScreenNewMonth extends HTMLElement {
       this.innerHTML = `
       <div class="new-month-panel" role="dialog" aria-modal="true" aria-label="Créer un nouveau mois">
         <header class="new-month-header">
-          <h1 class="new-month-title">Créer un nouveau mois</h1>
+          <div class="screen-title-with-info"><h1 class="new-month-title">Créer un nouveau mois</h1><buddj-screen-info topic="new-month"></buddj-screen-info></div>
         </header>
         <div class="new-month-body new-month-body--center">
           <p class="new-month-hint">Chargement…</p>
@@ -456,7 +456,7 @@ export class BuddjScreenNewMonth extends HTMLElement {
       this.innerHTML = `
       <div class="new-month-panel" role="dialog" aria-modal="true" aria-label="Créer un nouveau mois">
         <header class="new-month-header">
-          <h1 class="new-month-title">Créer un nouveau mois</h1>
+          <div class="screen-title-with-info"><h1 class="new-month-title">Créer un nouveau mois</h1><buddj-screen-info topic="new-month"></buddj-screen-info></div>
         </header>
         <div class="new-month-body new-month-body--center">
           <p class="new-month-hint">${escapeHtml(this._loadError)}</p>
@@ -594,7 +594,7 @@ export class BuddjScreenNewMonth extends HTMLElement {
     this.innerHTML = `
       <div class="new-month-panel" role="dialog" aria-modal="true" aria-label="Créer un nouveau mois">
         <header class="new-month-header">
-          <h1 class="new-month-title">Créer un nouveau mois</h1>
+          <div class="screen-title-with-info"><h1 class="new-month-title">Créer un nouveau mois</h1><buddj-screen-info topic="new-month"></buddj-screen-info></div>
         </header>
         <div class="new-month-projected-sticky" aria-live="polite">
           <span class="new-month-projected-label">Solde prévisionnel fin de mois</span>

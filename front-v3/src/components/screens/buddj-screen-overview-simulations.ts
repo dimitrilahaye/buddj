@@ -112,7 +112,7 @@ export class BuddjScreenOverviewSimulations extends HTMLElement {
     main.innerHTML = `
       <div class="screen-sticky-header-wrap templates-sticky-wrap">
         <header class="screen-header">
-          <h1 class="title">Simulations</h1>
+          <div class="screen-title-with-info"><h1 class="title">Simulations</h1><buddj-screen-info topic="overview-simulations"></buddj-screen-info></div>
         </header>
       </div>
       <p class="templates-loading overview-simulations-loading" hidden>Chargement…</p>

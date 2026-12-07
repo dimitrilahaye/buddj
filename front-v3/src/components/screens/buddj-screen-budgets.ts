@@ -89,7 +89,7 @@ export class BuddjScreenBudgets extends HTMLElement {
       <div class="screen-sticky-header-wrap">
         <header class="screen-header">
           <div class="screen-header-row screen-header-row--title">
-            <h1 class="title">Mes budgets</h1>
+            <div class="screen-title-with-info"><h1 class="title">Mes budgets</h1><buddj-screen-info topic="budgets"></buddj-screen-info></div>
             <buddj-toggle-all target-selector=".budget-details" title-expand="Déplier tous les budgets" title-collapse="Replier tous les budgets"></buddj-toggle-all>
           </div>
           <p class="screen-header-recap" data-budget-screen-recap hidden aria-live="polite"></p>

@@ -80,7 +80,7 @@ export class BuddjScreenSavingsAccounts extends HTMLElement {
       <div class="screen-sticky-header-wrap savings-accounts-sticky-wrap">
         <buddj-savings-account-switcher hidden></buddj-savings-account-switcher>
         <header class="screen-header">
-          <h1 class="title">Épargnes</h1>
+          <div class="screen-title-with-info"><h1 class="title">Épargnes</h1><buddj-screen-info topic="savings-accounts"></buddj-screen-info></div>
         </header>
       </div>
       <div class="savings-accounts-content">

@@ -137,7 +137,7 @@ export class BuddjScreenAnnualOutflows extends HTMLElement {
       <div class="screen-sticky-header-wrap annual-outflows-sticky-wrap">
         <header class="new-month-header annual-outflows-header">
           <div class="annual-outflows-header-row">
-            <h1 class="new-month-title">Sorties annuelles</h1>
+            <div class="screen-title-with-info"><h1 class="new-month-title">Sorties annuelles</h1><buddj-screen-info topic="annual-outflows"></buddj-screen-info></div>
             <div class="annual-outflows-header-actions">
               <buddj-icon-search class="annual-outflows-search" title="Rechercher" aria-label="Rechercher dans les sorties annuelles"></buddj-icon-search>
             </div>
