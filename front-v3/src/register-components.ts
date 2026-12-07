@@ -23,6 +23,8 @@ import './components/molecules/buddj-loading-modal.js';
 import './components/molecules/buddj-error-modal.js';
 import './components/molecules/buddj-toggle-all.js';
 import './components/molecules/buddj-injection-reminder.js';
+import './components/molecules/buddj-screen-info.js';
+import './components/organisms/buddj-screen-info-drawer.js';
 import './components/atoms/buddj-toast.js';
 import './components/organisms/buddj-nav.js';
 import './components/organisms/buddj-burger-panel.js';
