@@ -16,7 +16,7 @@ export const requestValidator = (schemas: ValidationSchema) => {
         const result = schema.safeParse(req[key as keyof Request]);
 
         if (!result.success) {
-          const firstError = result.error.errors[0];
+          const firstError = result.error.issues[0];
           throw new RequestValidationError(null, firstError.message);
         }
       }
