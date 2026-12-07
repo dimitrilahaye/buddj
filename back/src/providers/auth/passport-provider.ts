@@ -2,9 +2,12 @@ import {GoogleCallbackParameters, Profile, Strategy as GoogleStrategy, VerifyCal
 import {PassportStatic} from "passport";
 import {Request} from "express";
 import UserRepository from "../persistence/repositories/UserRepository.js";
+import EmailAllowlist from "./EmailAllowlist.js";
+
+export const EMAIL_NOT_ALLOWED = "EMAIL_NOT_ALLOWED";
 
 type PassportProps = {clientID: string, clientSecret: string, callbackURL: string, scope: string};
-type PassportDeps = {userRepository: UserRepository};
+type PassportDeps = {userRepository: UserRepository, allowlist?: EmailAllowlist};
 
 type SessionUser = {googleId: string, name: string, email: string};
 type DeserializeDone = (err: unknown, user?: SessionUser | false | null) => void;
