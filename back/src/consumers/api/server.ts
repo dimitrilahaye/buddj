@@ -48,6 +48,8 @@ type Vars = {
 
 type SetupPassport = (api: Express) => void;
 
+const SESSION_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 365;
+
 function buildApi(
   envVars: Vars,
   setupPassport: SetupPassport,
@@ -69,7 +71,8 @@ function buildApi(
   api.use(
     cookieSession({
       secret: envVars.sessionSecret,
-      maxAge: 1000 * 60 * 60 * 24 * 365 * 10, // 10 years lul
+      // Glissant : renouvelé à chaque premier passage de la journée (voir plus bas).
+      maxAge: SESSION_MAX_AGE_MS,
       secure: envVars.nodeEnv === "production",
       sameSite: ["development", "test"].includes(envVars.nodeEnv as string)
         ? true
@@ -97,6 +100,15 @@ function buildApi(
   });
 
   setupPassport(api);
+
+  // Session glissante : tant que l'app est ouverte au moins une fois par an, pas de reconnexion.
+  // Ne modifier la session qu'une fois par jour évite de renvoyer le cookie à chaque requête.
+  api.use(function (req, res, next) {
+    if (req.user && req.session) {
+      req.session.renewedOn = new Date().toISOString().slice(0, 10);
+    }
+    next();
+  });
 
   const router: Router = Router();
 
