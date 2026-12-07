@@ -79,6 +79,25 @@ describe("Unit | Providers | Auth | passport-provider", function () {
     });
   });
 
+  describe("tok-02 : aucun token Google stocké", function () {
+    it("should save a new allowed user without any Google token", async function () {
+      // given
+      const userRepository = fakeUserRepository(null);
+
+      // when
+      await runVerify(userRepository, googleProfile("owner@example.test"));
+
+      // then
+      expect(userRepository.save).to.have.been.calledOnceWithExactly({
+        user: {
+          googleId: "owner@example.test-gid",
+          name: "owner@example.test",
+          email: "owner@example.test",
+        },
+      });
+    });
+  });
+
   describe("auth-02 : email non autorisé au callback Google", function () {
     it("should refuse a new user whose email is not allowed, without saving it", async function () {
       // given
