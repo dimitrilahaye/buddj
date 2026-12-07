@@ -38,7 +38,6 @@ export default {
   clientSecret: process.env.CLIENT_SECRET as string,
   redirectUri: process.env.REDIRECT_URI as string,
   scopes: process.env.SCOPES as string,
-  scriptId: process.env.SCRIPT_ID as string,
   sessionSecret: process.env.SESSION_SECRET as string,
   allowedEmails: process.env.ALLOWED_EMAILS,
   frontUrl: (process.env.FRONT_URL as string).split(",") as string[],
