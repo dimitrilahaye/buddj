@@ -18,8 +18,9 @@ function mapApiProjectPayloadToView({ payload }: { payload: ApiProjectPayload })
   return {
     id: payload.id,
     name: payload.name,
-    target: payload.target,
-    totalAmount: payload.totalAmount,
+    // Number() : une valeur inattendue de l'API ne peut pas finir telle quelle dans un attribut HTML.
+    target: Number(payload.target),
+    totalAmount: Number(payload.totalAmount),
     canRollback: payload.canRollback,
     canReApply: payload.canReApply,
     canFinish: payload.canFinish,
