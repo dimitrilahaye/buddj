@@ -8,6 +8,7 @@ import {
   buildDeserializeUser,
   buildVerify,
   EMAIL_NOT_ALLOWED,
+  serializeUser,
 } from "../../../../providers/auth/passport-provider.js";
 
 const allowlist = EmailAllowlist.fromEnv("owner@example.test");
@@ -20,16 +21,20 @@ const googleProfile = (email: string, verified = true) =>
     emails: [{ value: email, verified }],
   }) as unknown as Profile;
 
-const storedUser = (email: string) => ({
+const storedUser = (email: string, sessionVersion = 0) => ({
   googleId: `${email}-gid`,
   name: email,
   email,
-  tokens: {},
+  sessionVersion,
 });
 
 const fakeUserRepository = (user: ReturnType<typeof storedUser> | null) =>
   ({
-    get: sinon.stub().resolves(user),
+    get: sinon
+      .stub()
+      .callsFake(async (googleId: string) =>
+        user && googleId === user.googleId ? user : null
+      ),
     save: sinon.stub().resolves(),
   }) as unknown as UserRepository & { save: sinon.SinonStub };
 
@@ -40,9 +45,12 @@ const runVerify = async (userRepository: UserRepository, profile: Profile) => {
   return done;
 };
 
-const runDeserialize = async (userRepository: UserRepository, googleId: string) => {
+const runDeserialize = async (
+  userRepository: UserRepository,
+  googleId: string | { googleId: string; v: number }
+) => {
   const done = sinon.stub();
-  await buildDeserializeUser({ userRepository, allowlist })(googleId, done);
+  await buildDeserializeUser({ userRepository, allowlist })(googleId as string, done);
   return done;
 };
 
@@ -60,6 +68,7 @@ describe("Unit | Providers | Auth | passport-provider", function () {
         googleId: "owner@example.test-gid",
         name: "owner@example.test",
         email: "owner@example.test",
+        sessionVersion: 0,
       });
     });
 
@@ -95,6 +104,85 @@ describe("Unit | Providers | Auth | passport-provider", function () {
           email: "owner@example.test",
         },
       });
+    });
+  });
+
+  describe("ses-03 / ses-05 : version de session portée par le cookie", function () {
+    it("should write the user's session version into the cookie", function () {
+      // given
+      const done = sinon.stub();
+
+      // when
+      serializeUser(
+        { googleId: "owner-gid", name: "owner", email: "owner@example.test", sessionVersion: 2 },
+        done
+      );
+
+      // then
+      expect(done).to.have.been.calledOnceWithExactly(null, { googleId: "owner-gid", v: 2 });
+    });
+
+    it("should write version 0 for a user who just signed up", function () {
+      // given
+      const done = sinon.stub();
+
+      // when
+      serializeUser({ googleId: "owner-gid", name: "owner", email: "owner@example.test" }, done);
+
+      // then
+      expect(done).to.have.been.calledOnceWithExactly(null, { googleId: "owner-gid", v: 0 });
+    });
+
+    it("should keep a session whose version matches the stored one", async function () {
+      // given
+      const userRepository = fakeUserRepository(storedUser("owner@example.test", 1));
+
+      // when
+      const done = await runDeserialize(userRepository, { googleId: "owner@example.test-gid", v: 1 });
+
+      // then
+      expect(done).to.have.been.calledOnceWithExactly(null, {
+        googleId: "owner@example.test-gid",
+        name: "owner@example.test",
+        email: "owner@example.test",
+      });
+    });
+
+    it("should drop a session opened before the last logout", async function () {
+      // given
+      const userRepository = fakeUserRepository(storedUser("owner@example.test", 1));
+
+      // when
+      const done = await runDeserialize(userRepository, { googleId: "owner@example.test-gid", v: 0 });
+
+      // then
+      expect(done).to.have.been.calledOnceWithExactly(null, false);
+    });
+
+    it("should keep a cookie from before this change until the first logout", async function () {
+      // given
+      const userRepository = fakeUserRepository(storedUser("owner@example.test", 0));
+
+      // when
+      const done = await runDeserialize(userRepository, "owner@example.test-gid");
+
+      // then
+      expect(done).to.have.been.calledOnceWithExactly(null, {
+        googleId: "owner@example.test-gid",
+        name: "owner@example.test",
+        email: "owner@example.test",
+      });
+    });
+
+    it("should drop a cookie from before this change once the user has logged out", async function () {
+      // given
+      const userRepository = fakeUserRepository(storedUser("owner@example.test", 1));
+
+      // when
+      const done = await runDeserialize(userRepository, "owner@example.test-gid");
+
+      // then
+      expect(done).to.have.been.calledOnceWithExactly(null, false);
     });
   });
 

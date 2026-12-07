@@ -39,6 +39,31 @@ describe("Integration | Providers | Persistence | Repositories | UserRepository"
     expect(saved).to.include(user);
   });
 
+  describe("ses-04 : version de session", function () {
+    it("should start a new user at session version 0", async function () {
+      // given
+      await repository.save({ user: { googleId: "owner-gid", name: "Owner", email: "owner@example.test" } });
+
+      // when
+      const user = await repository.get("owner-gid");
+
+      // then
+      expect(user?.sessionVersion).to.be.equal(0);
+    });
+
+    it("should increment the session version", async function () {
+      // given
+      await repository.save({ user: { googleId: "owner-gid", name: "Owner", email: "owner@example.test" } });
+
+      // when
+      await repository.incrementSessionVersion("owner-gid");
+
+      // then
+      const user = await repository.get("owner-gid");
+      expect(user?.sessionVersion).to.be.equal(1);
+    });
+  });
+
   describe("tok-03 : aucun token Google en base", function () {
     it("should have no column left to store Google tokens", async function () {
       // when

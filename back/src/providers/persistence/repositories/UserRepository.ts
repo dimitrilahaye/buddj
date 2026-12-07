@@ -5,6 +5,7 @@ export type User = {
     googleId: string;
     name: string;
     email: string;
+    sessionVersion?: number;
 }
 
 type UserProps = {
@@ -38,6 +39,10 @@ export default class UserRepository {
         return {
             ...userDao,
             googleId: userDao["google_id"],
+            sessionVersion: userDao["session_version"],
         }
+    }
+
+    async incrementSessionVersion(googleId: string): Promise<void> {
     }
 }

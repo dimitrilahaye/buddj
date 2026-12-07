@@ -24,6 +24,7 @@ declare global {
       googleId: string;
       name: string;
       email: string;
+      sessionVersion?: number;
     }
   }
 }
