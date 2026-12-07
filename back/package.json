@@ -18,7 +18,7 @@
     "db:revert": "npm run db -- migration:revert",
     "db:drop": "tsx ./src/providers/persistence/migrate.ts drop",
     "db:log": "npm run db -- schema:log",
-    "db:migrate:prod": "NODE_ENV=production npm run db:migrate",
+    "db:migrate:prod": "NODE_ENV=production node ./dist/providers/persistence/migrate.js run",
     "db:prepare": "npm run db:drop && npm run db:migrate",
     "db:prepare:test": "NODE_ENV=test npm run db:prepare",
     "test": "NODE_ENV=test mocha --timeout 7000",
