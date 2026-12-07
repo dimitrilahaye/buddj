@@ -111,9 +111,10 @@ function buildApi(
     next();
   });
 
-  const router: Router = Router();
+  // Seules routes accessibles sans session : montées avant isLoggedIn, sans comparaison de chemin.
+  const publicRouter: Router = Router();
 
-  router.get("/health", (req, res) => {
+  publicRouter.get("/health", (req, res) => {
     const data = {
       uptime: process.uptime(),
       message: "Ok",
@@ -137,7 +138,7 @@ function buildApi(
   };
 
   // Pas d'accès hors ligne : le back ne rappelle jamais Google, la session tient par son propre cookie.
-  router.get("/auth/google", (req: Request, res: Response, next: NextFunction) => {
+  publicRouter.get("/auth/google", (req: Request, res: Response, next: NextFunction) => {
     const returnTo = req.query.returnTo as string | undefined;
     const authOptions: { scope: string[]; state?: string } = {
       scope: envVars.scopes.split(" "),
@@ -147,7 +148,7 @@ function buildApi(
     }
     passport.authenticate("google", authOptions)(req, res, next);
   });
-  router.get(
+  publicRouter.get(
     "/auth/google/callback",
     (req: Request, res: Response, next: NextFunction) => {
       passport.authenticate(
@@ -179,17 +180,17 @@ function buildApi(
     }
   );
 
+  api.use(publicRouter);
+
   const isLoggedIn = (req: Request, res: Response, next: NextFunction) => {
-    if (
-      req.user ||
-      req.path.includes("auth/google") ||
-      req.path.includes("health")
-    ) {
+    if (req.user) {
       next();
     } else {
       res.sendStatus(401);
     }
   };
+
+  const router: Router = Router();
 
   router.get("/auth/logout", isLoggedIn, async function (req, res, next) {
     // Déconnexion partout : les cookies de tous les appareils portent désormais une version périmée.
