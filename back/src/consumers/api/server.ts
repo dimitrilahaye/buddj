@@ -6,11 +6,13 @@ import express, {
   Router,
 } from "express";
 import cors from "cors";
+import { rateLimit } from "express-rate-limit";
 import cookieSession from "cookie-session";
 import passport from "passport";
 import errorHandler, { UNEXPECTED_ERROR_MESSAGE } from "./errorHandler.js";
 import routes from "./routes/index.js";
 import { csrfGuard } from "./middleware/csrf-guard.js";
+import { securityHeaders } from "./middleware/security-headers.js";
 import { EMAIL_NOT_ALLOWED } from "../../providers/auth/passport-provider.js";
 import { Deps } from "../../ioc/index.js";
 
@@ -59,6 +61,9 @@ function buildApi(
 ) {
   const api = express();
 
+  api.disable("x-powered-by");
+  api.use(securityHeaders);
+
   api.use(csrfGuard(envVars.frontUrl));
   api.use(express.json());
   api.use(
@@ -101,6 +106,18 @@ function buildApi(
     }
     next();
   });
+
+  // Connexions : 20 requêtes par IP et par quart d'heure, une connexion en consomme deux (aller + callback).
+  api.use(
+    "/auth",
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 20,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      message: { success: false, message: "Trop de tentatives, réessayez dans quelques minutes" },
+    })
+  );
 
   setupPassport(api);
 
