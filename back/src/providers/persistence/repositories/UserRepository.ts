@@ -44,5 +44,9 @@ export default class UserRepository {
     }
 
     async incrementSessionVersion(googleId: string): Promise<void> {
+        await this.dbClient.query(
+            'UPDATE users SET session_version = session_version + 1 WHERE google_id = $1',
+            [googleId]
+        );
     }
 }
