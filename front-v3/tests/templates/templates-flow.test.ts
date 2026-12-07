@@ -76,6 +76,25 @@ describe('écran templates (API in-memory)', () => {
     });
   });
 
+  it('tpl-01 : encode l’id du template dans le lien plutôt que de l’échapper pour un attribut', async () => {
+    shellDocument();
+    window.history.replaceState(null, '', '/templates');
+    bootstrap({
+      authService: createAuthServiceFromInMemory(true),
+      monthService: createMonthServiceFromInMemory({ months: [], delayMs: 0 }),
+      templateService: createTemplateServiceFromInMemory({
+        templates: [{ ...seedTemplate(), id: 'a&b c' }],
+        delayMs: 0,
+      }),
+    });
+
+    await waitFor(() => {
+      const link = document.querySelector<HTMLAnchorElement>('a[data-template-id="a&b c"]');
+      expect(link).toBeTruthy();
+      expect(link!.getAttribute('href')).toBe('/templates/a%26b%20c');
+    });
+  });
+
   it('affiche les templates par ordre alphabétique', async () => {
     shellDocument();
     window.history.replaceState(null, '', '/templates');
