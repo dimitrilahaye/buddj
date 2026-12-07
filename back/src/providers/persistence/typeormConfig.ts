@@ -2,6 +2,7 @@ import {DataSource, DataSourceOptions} from "typeorm";
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import env from '../../env-vars.js';
+import {parseDbLogging} from './dbLogging.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,7 +15,7 @@ const connectionOptions: DataSourceOptions = {
     password: env.dbPassword,
     database: env.dbName,
     synchronize: false,
-    logging: true,
+    logging: parseDbLogging(process.env.DB_LOGGING),
     entities: [__dirname + "/entities/*{.ts,.js}"],
     migrations: [__dirname + "/migrations/*{.ts,.js}"],
 };
