@@ -21,10 +21,10 @@ export default class UserRepository {
     async save({user}: UserProps) {
         await this.dbClient.query(`
             INSERT INTO users(google_id, name, email)
-            SELECT $1, $2, $3
+            SELECT $1::varchar, $2::varchar, $3::varchar
             WHERE
             NOT EXISTS (
-                SELECT google_id FROM users WHERE google_id = $1
+                SELECT google_id FROM users WHERE google_id = $1::varchar
             );
         `, [user.googleId, user.name, user.email]);
     }
