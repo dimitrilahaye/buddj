@@ -27,6 +27,18 @@ describe("Integration | Providers | Persistence | Repositories | UserRepository"
     await clearDB();
   });
 
+  it("should save a new user and read it back", async function () {
+    // given
+    const user = { googleId: "owner-gid", name: "Owner", email: "owner@example.test" };
+
+    // when
+    await repository.save({ user });
+
+    // then
+    const saved = await repository.get("owner-gid");
+    expect(saved).to.include(user);
+  });
+
   describe("tok-03 : aucun token Google en base", function () {
     it("should have no column left to store Google tokens", async function () {
       // when
