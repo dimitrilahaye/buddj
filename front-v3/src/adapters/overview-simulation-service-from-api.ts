@@ -12,7 +12,19 @@ function content({ name, salary, lines, exclusions }: OverviewSimulation) {
   return { name, salary, lines, exclusions };
 }
 
-/** Le back renvoie déjà la forme de la vue. */
+/** Le back renvoie la forme de la vue ; les montants passent par Number() avant d'atteindre le HTML. */
+function toView(simulation: OverviewSimulationView): OverviewSimulationView {
+  return {
+    ...simulation,
+    salary: Number(simulation.salary),
+    lines: simulation.lines.map((line) => ({
+      ...line,
+      amount: Number(line.amount),
+      monthAmounts: line.monthAmounts.map((m) => ({ ...m, amount: Number(m.amount) })),
+    })),
+  };
+}
+
 export function createOverviewSimulationServiceFromApi({ apiUrl }: { apiUrl: string }): OverviewSimulationService {
   const baseUrl = apiUrl.replace(/\/$/, '');
 
@@ -47,7 +59,7 @@ export function createOverviewSimulationServiceFromApi({ apiUrl }: { apiUrl: str
 
   return {
     async getAll() {
-      return getReponseDataOrFail<OverviewSimulationView[]>(await send({ path: PATH, method: 'GET' }), PATH);
+      return (await getReponseDataOrFail<OverviewSimulationView[]>(await send({ path: PATH, method: 'GET' }), PATH)).map(toView);
     },
     async create(simulation) {
       const response = await send({
@@ -55,11 +67,11 @@ export function createOverviewSimulationServiceFromApi({ apiUrl }: { apiUrl: str
         method: 'POST',
         body: { ...content(simulation), templateName: simulation.templateName },
       });
-      return getReponseDataOrFail<OverviewSimulationView>(response, PATH);
+      return toView(await getReponseDataOrFail<OverviewSimulationView>(response, PATH));
     },
     async update({ id, simulation }) {
       const response = await send({ path: pathOf(id), method: 'PUT', body: content(simulation) });
-      return getReponseDataOrFail<OverviewSimulationView>(response, pathOf(id));
+      return toView(await getReponseDataOrFail<OverviewSimulationView>(response, pathOf(id)));
     },
     async remove({ id }) {
       await send({ path: pathOf(id), method: 'DELETE' });

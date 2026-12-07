@@ -217,7 +217,7 @@ export class BuddjScreenTemplates extends HTMLElement {
     for (const t of sortTemplatesByName(templates)) {
       const parsed = splitLeadingEmoji({ label: t.name, defaultIcon: DEFAULT_TEMPLATE_EMOJI });
       const link = document.createElement('a');
-      link.href = `/templates/${escapeAttr(t.id)}`;
+      link.href = `/templates/${encodeURIComponent(t.id)}`;
       link.className = 'template-list-item';
       link.setAttribute('data-template-id', t.id);
       const lineItem = document.createElement('buddj-line-item');
