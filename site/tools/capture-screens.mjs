@@ -10,8 +10,6 @@ const outDir = fileURLToPath(new URL('../public/assets/screens/', import.meta.ur
 const port = Number(process.env.CAPTURE_PORT ?? 3899);
 const baseUrl = `http://localhost:${port}`;
 // Les données fictives sont datées autour de ce jour (front-v3/src/capture/fixtures.ts).
-/** Écran de téléphone ; un écran peut l'agrandir dans `prepare` pour montrer plus de contenu. */
-const viewport = { width: 390, height: 844 };
 const fixedNow = new Date('2026-12-07T10:00:00+01:00');
 
 /** Écran : route, texte attendu une fois les données affichées, puis interactions éventuelles. */
@@ -36,12 +34,11 @@ const screens = [
     path: '/spending-tracker',
     ready: 'mar. 1 déc.',
     async prepare(tab) {
-      // Déplie la période, puis agrandit l'écran pour garder la carte du total et tout le détail jour par jour.
+      // Déplie la période, puis fait défiler jusqu'au tableau de bord : la carte du total reste visible,
+      // suivie des premiers jours du détail.
       await tab.locator('.spending-tracker-bar[data-period]').click();
-      const detail = tab.locator('.spending-tracker-detail');
-      await detail.waitFor();
-      const bottom = await detail.evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
-      await tab.setViewportSize({ ...viewport, height: Math.ceil(bottom) + 16 });
+      await tab.locator('.spending-tracker-detail').waitFor();
+      await tab.locator('.spending-dashboard').evaluate((el) => el.scrollIntoView({ block: 'start' }));
     },
   },
   { name: 'savings-accounts', path: '/savings-accounts', ready: 'Trou de trésorerie' },
@@ -77,7 +74,7 @@ const vite = await startFront();
 const browser = await chromium.launch({ args: ['--lang=fr-FR'] });
 try {
   const context = await browser.newContext({
-    viewport,
+    viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     locale: 'fr-FR',
     timezoneId: 'Europe/Paris',
@@ -88,7 +85,6 @@ try {
   tab.on('pageerror', (err) => errors.push(err.message));
 
   for (const screen of screens) {
-    await tab.setViewportSize(viewport);
     await tab.goto(`${baseUrl}${screen.path}`);
     await tab.getByText(screen.ready).first().waitFor();
     if (screen.prepare) await screen.prepare(tab);
