@@ -10,6 +10,7 @@ import cookieSession from "cookie-session";
 import passport from "passport";
 import errorHandler, { UNEXPECTED_ERROR_MESSAGE } from "./errorHandler.js";
 import routes from "./routes/index.js";
+import { EMAIL_NOT_ALLOWED } from "../../providers/auth/passport-provider.js";
 import { Deps } from "../../ioc/index.js";
 
 declare global {
@@ -142,8 +143,18 @@ function buildApi(
     (req: Request, res: Response, next: NextFunction) => {
       passport.authenticate(
         "google",
-        (err: Error | null, user: Express.User | false) => {
+        (
+          err: Error | null,
+          user: Express.User | false,
+          info?: { message?: string }
+        ) => {
           if (err) return next(err);
+          if (!user && info?.message === EMAIL_NOT_ALLOWED) {
+            return res.status(403).json({
+              success: false,
+              message: "Ce compte Google n'est pas autorisé",
+            });
+          }
           if (!user) return res.redirect("/");
           req.logIn(user, (loginErr) => {
             if (loginErr) return next(loginErr);
