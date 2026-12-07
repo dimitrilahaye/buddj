@@ -11,7 +11,7 @@ A landing page presents everything the app can do: **[dimitrilahaye.github.io/bu
 
 ## Preview
 
-Sample screens, with fictitious data:
+Screens captured from the real app, running on fictitious in-memory data (regenerate them with `npm run screens` in `site/`, after `npm install` in `site/` and `front-v3/`):
 
 | Charges | Budgets | New month | Yearly outflows |
 | :---: | :---: | :---: | :---: |
