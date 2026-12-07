@@ -1,13 +1,10 @@
 import env from "./env-vars.js";
+import allowlist from "./allowlist.js";
 import deps from "./ioc/index.js";
 import buildApi from "./consumers/api/server.js";
 import { Express } from "express";
 import passport from "passport";
 import passportConfig from "./providers/auth/passport-provider.js";
-import EmailAllowlist from "./providers/auth/EmailAllowlist.js";
-
-// Avant tout le reste : sans liste d'emails autorisés, le serveur ne démarre pas.
-const allowlist = EmailAllowlist.fromEnv(env.allowedEmails);
 
 try {
   await deps.dbClient.connect();
