@@ -234,7 +234,7 @@ describe('« Modifier » depuis la recherche des charges d’un template', () =>
       isDefault: false,
       month: '2026-01-01T00:00:00.000Z',
       startingBalance: 0,
-      outflows: [{ id: 'cccccccc-cccc-cccc-cccc-cccccccccccc', label: '⚡ EDF', amount: 60, isChecked: false, pendingFrom: null }],
+      outflows: [{ id: 'cccccccc-cccc-cccc-cccc-cccccccccccc', label: '⚡ Énergie Plus', amount: 60, isChecked: false, pendingFrom: null }],
       budgets: [],
     };
     window.history.replaceState(null, '', `/templates/${TEMPLATE_ID}`);
@@ -249,23 +249,23 @@ describe('« Modifier » depuis la recherche des charges d’un template', () =>
 
     const searchHost = document.getElementById('charge-search-drawer') as HTMLElement & { open: () => void };
     searchHost.open();
-    fireEvent.input(within(searchHost).getByRole('searchbox'), { target: { value: 'EDF' } });
-    await waitFor(() => mirrorRow(searchHost, 'EDF'));
-    clickLineMenuAction(mirrorRow(searchHost, 'EDF'), 'edit');
+    fireEvent.input(within(searchHost).getByRole('searchbox'), { target: { value: 'Énergie Plus' } });
+    await waitFor(() => mirrorRow(searchHost, 'Énergie Plus'));
+    clickLineMenuAction(mirrorRow(searchHost, 'Énergie Plus'), 'edit');
 
     const chargeDrawer = document.getElementById('charge-add-drawer')!;
     await waitFor(() => {
       expect(chargeDrawer.classList.contains('charge-add-drawer--open')).toBe(true);
     });
-    await fillLineDrawer({ drawer: chargeDrawer, prefix: 'charge', label: 'EDF élec', amountDigits: ['7', '5'], waitFor });
+    await fillLineDrawer({ drawer: chargeDrawer, prefix: 'charge', label: 'Énergie Plus élec', amountDigits: ['7', '5'], waitFor });
 
     await waitFor(() => {
       const item = document.querySelector('#template-detail buddj-charge-item');
-      expect(item?.getAttribute('label')).toBe('EDF élec');
+      expect(item?.getAttribute('label')).toBe('Énergie Plus élec');
       expect(item?.getAttribute('amount')).toBe('75');
     });
     await waitFor(() => {
-      expect(mirrorRow(searchHost, 'EDF élec').getAttribute('amount')).toBe('75');
+      expect(mirrorRow(searchHost, 'Énergie Plus élec').getAttribute('amount')).toBe('75');
     });
   });
 });

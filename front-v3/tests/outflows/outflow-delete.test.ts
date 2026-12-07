@@ -38,7 +38,7 @@ describe('suppression charge récurrente', () => {
         currentBalance: 4000,
         outflows: [
           { id: 'o-1', amount: 100, label: '🏠 Loyer 2', isChecked: false, pendingFrom: null },
-          { id: 'o-2', amount: 26.21, label: 'Adobe', isChecked: false, pendingFrom: null },
+          { id: 'o-2', amount: 26.21, label: 'Logiciel Pro', isChecked: false, pendingFrom: null },
         ],
         weeklyBudgets: [],
       },
@@ -83,7 +83,7 @@ describe('suppression charge récurrente', () => {
     fireEvent.click(within(recap).getByRole('button', { name: 'Rechercher dans les charges ou les budgets' }));
     const searchDrawer = document.getElementById('month-search-drawer') as HTMLElement;
     const searchInput = within(searchDrawer).getByRole('searchbox', { name: 'Rechercher par intitulé ou montant' });
-    fireEvent.input(searchInput, { target: { value: 'Adobe' } });
+    fireEvent.input(searchInput, { target: { value: 'Logiciel Pro' } });
     await waitFor(() => {
       expect(within(searchDrawer).getByRole('button', { name: 'Supprimer' })).toBeTruthy();
     });
@@ -101,6 +101,6 @@ describe('suppression charge récurrente', () => {
     await waitFor(() => {
       expect(within(searchDrawer).getByText('Aucun résultat')).toBeTruthy();
     });
-    expect(Array.from(document.getElementsByTagName('buddj-charge-item')).some((el) => el.getAttribute('label') === 'Adobe')).toBe(false);
+    expect(Array.from(document.getElementsByTagName('buddj-charge-item')).some((el) => el.getAttribute('label') === 'Logiciel Pro')).toBe(false);
   });
 });

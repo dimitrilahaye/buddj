@@ -11,7 +11,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow#update", funct
   function outflow() {
     return new AccountOutflow({
       id: "outflow-id",
-      label: "EDF",
+      label: "Énergie Plus",
       amount: 100,
       isChecked: true,
     });
@@ -34,7 +34,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow#update", funct
   });
 
   it("should throw if amount is not positive", function () {
-    expect(() => outflow().update("EDF", 0)).to.throw(
+    expect(() => outflow().update("Énergie Plus", 0)).to.throw(
       AccountOutflowAmountMustBePositiveError
     );
   });

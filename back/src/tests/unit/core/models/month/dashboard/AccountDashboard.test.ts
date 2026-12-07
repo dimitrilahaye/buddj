@@ -14,7 +14,7 @@ describe('Unit | Core | Models | Dashboard | AccountDashboard', () => {
                 outflows: [
                     new AccountOutflow({
                         id: 'uuid',
-                        label: 'EDF',
+                        label: 'Énergie Plus',
                         amount: 111,
                         isChecked: true,
                     }),
@@ -26,7 +26,7 @@ describe('Unit | Core | Models | Dashboard | AccountDashboard', () => {
                     }),
                     new AccountOutflow({
                         id: 'uuid',
-                        label: 'Liam',
+                        label: 'Léo',
                         amount: 20,
                         isChecked: false,
                     }),

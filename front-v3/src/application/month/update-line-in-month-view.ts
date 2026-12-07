@@ -51,7 +51,7 @@ export function updateOutflowInMonthView({
 }: {
   month: MonthView;
   outflowId: string;
-  /** Libellé API (ex. « 🔥 EDF »). */
+  /** Libellé API (ex. « 🔥 Énergie Plus »). */
   label: string;
   amount: number;
 }): MonthView {

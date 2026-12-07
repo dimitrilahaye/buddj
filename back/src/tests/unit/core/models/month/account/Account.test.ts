@@ -1289,7 +1289,7 @@ describe("Unit | Core | Models | Month | Account | Account", function () {
         outflows: [
           new AccountOutflow({
             id: "uuid",
-            label: "TAN",
+            label: "Tandem",
             amount: 50,
           }),
         ],
@@ -1348,7 +1348,7 @@ describe("Unit | Core | Models | Month | Account | Account", function () {
         outflows: [
           new AccountOutflow({
             id: "uuid",
-            label: "TAN",
+            label: "Tandem",
             amount: 50,
           }),
         ],
@@ -1452,7 +1452,7 @@ describe("Unit | Core | Models | Month | Account | Account", function () {
       const newOutflow = new AccountOutflow({
         id: "uuid",
         amount: 10,
-        label: "TAN",
+        label: "Tandem",
       });
       const currentOutflows = [
         new AccountOutflow({

@@ -6,17 +6,17 @@ const view: SpendingTrackerView = {
   granularity: 'day',
   from: '2026-11-12',
   to: '2026-11-13',
-  total: 156.72,
+  total: 128.55,
   expensesTotal: 42.1,
-  outflowsTotal: 114.62,
+  outflowsTotal: 86.45,
   buckets: [
     {
       start: '2026-11-12',
-      total: 156.72,
+      total: 128.55,
       expensesTotal: 42.1,
-      outflowsTotal: 114.62,
+      outflowsTotal: 86.45,
       entries: [
-        { id: 'edf', kind: 'outflow', label: 'EDF', amount: 114.62, occurredAt: '2026-11-12T08:00:00.000Z' },
+        { id: 'edf', kind: 'outflow', label: 'Énergie Plus', amount: 86.45, occurredAt: '2026-11-12T08:00:00.000Z' },
         { id: 'courses', kind: 'expense', label: 'Courses', amount: 42.1, occurredAt: '2026-11-12T10:00:00.000Z' },
       ],
     },
@@ -40,7 +40,7 @@ describe('filtre par type du suivi des dépenses', () => {
   it('ne garde que les sorties et recalcule les totaux', () => {
     const filtered = filterSpendingTrackerView({ view, kinds: { expense: false, outflow: true } });
 
-    expect(filtered).toMatchObject({ total: 114.62, expensesTotal: 0, outflowsTotal: 114.62 });
+    expect(filtered).toMatchObject({ total: 86.45, expensesTotal: 0, outflowsTotal: 86.45 });
     expect(filtered.buckets[0]!.entries.map((e) => e.id)).toEqual(['edf']);
   });
 

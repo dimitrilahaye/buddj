@@ -61,8 +61,8 @@ describe("Unit | Core | Usecases | TrackSpending", function () {
       usecase.execute({
         kind: "outflow",
         sourceId: "outflow-id",
-        label: "EDF",
-        amount: 114.62,
+        label: "Énergie Plus",
+        amount: 86.45,
         occurredAt: new Date(),
       })
     ).to.be.rejectedWith("db down");

@@ -21,7 +21,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       const repository = new MonthRepository();
       const outflow = new AccountOutflowFactory(idProvider).create({
         amount: 10,
-        label: "EDF",
+        label: "Énergie Plus",
       });
       await repository.addOutflow(month, outflow);
       month.addOutflow(outflow);

@@ -62,14 +62,14 @@ describe('reste à prélever sur l’écran des charges', () => {
     shellDocument();
     await openOutflowsScreen(
       monthWithOutflows([
-        { id: 'o-1', amount: 699.41, label: '🏠 Loyer', isChecked: false, pendingFrom: null },
-        { id: 'o-2', amount: 45, label: '🚋 TAN', isChecked: true, pendingFrom: null },
-        { id: 'o-3', amount: 92.06, label: 'MACIF', isChecked: false, pendingFrom: '2026-02' },
-        { id: 'o-4', amount: 10, label: 'Netflix', isChecked: true, pendingFrom: '2026-02' },
+        { id: 'o-1', amount: 748.32, label: '🏠 Loyer', isChecked: false, pendingFrom: null },
+        { id: 'o-2', amount: 45, label: '🚋 Tandem', isChecked: true, pendingFrom: null },
+        { id: 'o-3', amount: 61.37, label: 'Assurance Horizon', isChecked: false, pendingFrom: '2026-02' },
+        { id: 'o-4', amount: 10, label: 'StreamFlix', isChecked: true, pendingFrom: '2026-02' },
       ]),
     );
 
-    expect(screen.getByText('791,47 € à prélever')).toBeTruthy();
+    expect(screen.getByText('809,69 € à prélever')).toBeTruthy();
   });
 
   it('met à jour le reste à prélever quand une charge est cochée', async () => {
@@ -77,7 +77,7 @@ describe('reste à prélever sur l’écran des charges', () => {
     await openOutflowsScreen(
       monthWithOutflows([
         { id: 'o-1', amount: 100, label: '🏠 Loyer', isChecked: false, pendingFrom: null },
-        { id: 'o-2', amount: 26.21, label: 'Adobe', isChecked: false, pendingFrom: null },
+        { id: 'o-2', amount: 26.21, label: 'Logiciel Pro', isChecked: false, pendingFrom: null },
       ]),
     );
     expect(screen.getByText('126,21 € à prélever')).toBeTruthy();

@@ -78,7 +78,7 @@ describe("Unit | Core | Usecases | GetSpendingTracker", function () {
     // given
     trackedSpendingRepositoryStub.findBetween.resolves([
       spending("courses", "expense", 42.1, "2026-11-02T10:00:00.000Z"),
-      spending("loyer", "outflow", 699.41, "2026-11-02T12:00:00.000Z"),
+      spending("loyer", "outflow", 748.32, "2026-11-02T12:00:00.000Z"),
       // 23h30 UTC le 3 = 00h30 à Paris le 4
       spending("kebab", "expense", 12, "2026-11-03T23:30:00.000Z"),
     ]);
@@ -97,9 +97,9 @@ describe("Unit | Core | Usecases | GetSpendingTracker", function () {
       "2026-11-04",
     ]);
     expect(tracker.buckets[0]).to.include({
-      total: 741.51,
+      total: 790.42,
       expensesTotal: 42.1,
-      outflowsTotal: 699.41,
+      outflowsTotal: 748.32,
     });
     expect(tracker.buckets[1]).to.include({
       total: 0,
@@ -114,9 +114,9 @@ describe("Unit | Core | Usecases | GetSpendingTracker", function () {
       granularity: "day",
       from: "2026-11-02",
       to: "2026-11-04",
-      total: 753.51,
+      total: 802.42,
       expensesTotal: 54.1,
-      outflowsTotal: 699.41,
+      outflowsTotal: 748.32,
     });
   });
 

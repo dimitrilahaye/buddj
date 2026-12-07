@@ -21,7 +21,7 @@ describe('navigation : onglet Épargnes', () => {
 
     fireEvent.click(within(nav).getByRole('link', { name: 'Épargnes' }));
 
-    await screen.findByRole('heading', { name: 'Livret A Crédit Agricole' });
+    await screen.findByRole('heading', { name: 'Livret A Banque Exemple' });
     expect(window.location.pathname).toBe('/savings-accounts');
     expect(within(nav).getByRole('link', { name: 'Épargnes' }).classList.contains('nav-link--active')).toBe(true);
   });

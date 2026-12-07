@@ -14,7 +14,7 @@ describe("Unit | Core | Factories | AccountOutflowFactory", function () {
 
       const factory = new AccountOutflowFactory(idProvider);
       const command = {
-        label: "TAN",
+        label: "Tandem",
         amount: 10,
       };
 
@@ -25,7 +25,7 @@ describe("Unit | Core | Factories | AccountOutflowFactory", function () {
       expect(expense).to.be.instanceof(AccountOutflow);
       expect(expense).to.deep.equal({
         id: "uuid",
-        label: "TAN",
+        label: "Tandem",
         amount: 10,
         isChecked: false,
         pendingFrom: null,

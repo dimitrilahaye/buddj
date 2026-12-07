@@ -23,7 +23,7 @@ describe('suivi des épargnes', () => {
 
   it('est au-dessus de « Suivi des dépenses » dans le menu et s’ouvre sur « Ce mois »', async () => {
     const service = startOn({ path: '/savings-accounts' });
-    await screen.findByRole('heading', { name: 'Livret A Crédit Agricole' });
+    await screen.findByRole('heading', { name: 'Livret A Banque Exemple' });
     const menu = screen.getByRole('dialog', { name: 'Menu' });
     const [firstSection] = within(menu).getAllByRole('list');
     expect(within(firstSection!).getAllByRole('link').map((a) => a.textContent)).toEqual([

@@ -36,7 +36,7 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
         currentBalance: 1000,
         weeklyBudgets: [],
         outflows: [
-          new AccountOutflow({ id: "to-check", label: "EDF", amount: 114.62 }),
+          new AccountOutflow({ id: "to-check", label: "Énergie Plus", amount: 86.45 }),
           new AccountOutflow({
             id: "to-uncheck",
             label: "Loyer",
@@ -119,8 +119,8 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
       "outflowChecked",
       {
         outflowId: "to-check",
-        label: "EDF",
-        amount: 114.62,
+        label: "Énergie Plus",
+        amount: 86.45,
         occurredAt: now,
       }
     );

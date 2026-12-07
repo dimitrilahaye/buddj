@@ -15,9 +15,9 @@ import { monthServiceEmpty } from '../helpers/month-service-empty.js';
 
 const SPENDINGS: InMemoryTrackedSpending[] = [
   { id: 'vacances', kind: 'expense', label: 'Vacances', amount: 300, day: '2026-09-15', occurredAt: '2026-09-15T10:00:00.000Z' },
-  { id: 'loyer', kind: 'outflow', label: 'Loyer', amount: 699.41, day: '2026-11-02', occurredAt: '2026-11-02T08:00:00.000Z' },
+  { id: 'loyer', kind: 'outflow', label: 'Loyer', amount: 748.32, day: '2026-11-02', occurredAt: '2026-11-02T08:00:00.000Z' },
   { id: 'courses', kind: 'expense', label: 'Courses', amount: 42.1, day: '2026-11-12', occurredAt: '2026-11-12T17:00:00.000Z' },
-  { id: 'edf', kind: 'outflow', label: 'EDF', amount: 114.62, day: '2026-11-12', occurredAt: '2026-11-12T08:00:00.000Z' },
+  { id: 'edf', kind: 'outflow', label: 'Énergie Plus', amount: 86.45, day: '2026-11-12', occurredAt: '2026-11-12T08:00:00.000Z' },
   { id: 'boulangerie', kind: 'expense', label: 'Boulangerie', amount: 4.5, day: '2026-11-13', occurredAt: '2026-11-13T07:30:00.000Z' },
   { id: 'kebab', kind: 'expense', label: 'Kebab', amount: 12, day: '2026-11-13', occurredAt: '2026-11-13T12:15:00.000Z' },
 ];
@@ -97,22 +97,22 @@ describe('écran suivi des dépenses', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Suivi des dépenses', level: 1 })).toBeTruthy();
-      expect(totalText()).toContain('872,63 €');
+      expect(totalText()).toContain('893,37 €');
     });
     expect((screen.getByRole('radio', { name: 'Ce mois' }) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByRole('button', { name: 'Dates : du 1 nov. au 13 nov.' })).toBeTruthy();
     expect(service.calls).toEqual([{ granularity: 'day', from: '2026-11-01', to: '2026-11-13' }]);
     const bars = screen.getByRole('list', { name: 'Dépenses par jour' });
     const [periodRow, ...dayRows] = within(bars).getAllByRole('listitem');
-    expect(periodRow!.getAttribute('aria-label')).toBe('Toute la période, novembre 2026 : 872,63 €');
+    expect(periodRow!.getAttribute('aria-label')).toBe('Toute la période, novembre 2026 : 893,37 €');
     expect(dayRows).toHaveLength(13);
     expect(totalText()).toContain('Dépenses 58,60 €');
-    expect(totalText()).toContain('Sorties 814,03 €');
+    expect(totalText()).toContain('Sorties 834,77 €');
   });
 
   it('le raccourci Aujourd’hui affiche directement le détail du jour, du plus ancien au plus récent', async () => {
     const service = startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     fireEvent.click(screen.getByRole('radio', { name: "Aujourd'hui" }));
 
@@ -127,23 +127,23 @@ describe('écran suivi des dépenses', () => {
 
   it('le raccourci Cette semaine part du lundi', async () => {
     const service = startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     fireEvent.click(screen.getByRole('radio', { name: 'Cette semaine' }));
 
-    await waitFor(() => expect(totalText()).toContain('173,22 €'));
+    await waitFor(() => expect(totalText()).toContain('145,05 €'));
     expect(service.calls.at(-1)).toEqual({ granularity: 'day', from: '2026-11-09', to: '2026-11-13' });
-    expect(screen.getByRole('listitem', { name: 'Toute la période, semaine du 9 nov. : 173,22 €' })).toBeTruthy();
+    expect(screen.getByRole('listitem', { name: 'Toute la période, semaine du 9 nov. : 145,05 €' })).toBeTruthy();
   });
 
   it('chaque récap s’ouvre sous la ligne cliquée, y compris celui de toute la période, en un bloc chronologique par jour', async () => {
     startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     fireEvent.click(screen.getByRole('radio', { name: 'Cette semaine' }));
-    await waitFor(() => expect(totalText()).toContain('173,22 €'));
+    await waitFor(() => expect(totalText()).toContain('145,05 €'));
 
-    const periodName = 'Toute la période, semaine du 9 nov. : 173,22 €';
+    const periodName = 'Toute la période, semaine du 9 nov. : 145,05 €';
     fireEvent.click(screen.getByRole('button', { name: periodName }));
 
     expect(screen.getByRole('button', { name: periodName }).getAttribute('aria-pressed')).toBe('true');
@@ -156,17 +156,17 @@ describe('écran suivi des dépenses', () => {
       within(within(periodRow).getByRole('list', { name: `Dépenses : ${day}` }))
         .getAllByRole('listitem')
         .map((li) => li.getAttribute('aria-label'));
-    expect(entriesOf('jeudi 12 nov.')).toEqual(['EDF : 114,62 €', 'Courses : 42,10 €']);
+    expect(entriesOf('jeudi 12 nov.')).toEqual(['Énergie Plus : 86,45 €', 'Courses : 42,10 €']);
     expect(entriesOf('vendredi 13 nov.')).toEqual(['Boulangerie : 4,50 €', 'Kebab : 12,00 €']);
-    expect(within(periodRow).getByLabelText('Total du jeudi 12 nov. : 156,72 €')).toBeTruthy();
+    expect(within(periodRow).getByLabelText('Total du jeudi 12 nov. : 128,55 €')).toBeTruthy();
     expect(within(periodRow).getByLabelText('Total du vendredi 13 nov. : 16,50 €')).toBeTruthy();
 
-    const dayName = /12 nov\.? : 156,72 €$/;
+    const dayName = /12 nov\.? : 128,55 €$/;
     fireEvent.click(screen.getByRole('button', { name: dayName }));
     const dayRow = screen.getByRole('button', { name: dayName }).closest('li') as HTMLElement;
     expect(within(dayRow).getByRole('list', { name: /^Dépenses : .*12 nov\./ })).toBeTruthy();
     expect(within(dayRow).getByRole('heading', { level: 3 }).textContent).toBe('jeudi 12 nov.');
-    expect(within(dayRow).getByLabelText('Total du jeudi 12 nov. : 156,72 €')).toBeTruthy();
+    expect(within(dayRow).getByLabelText('Total du jeudi 12 nov. : 128,55 €')).toBeTruthy();
     expect(screen.getAllByRole('list', { name: /^Dépenses : / })).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: dayName }));
@@ -175,7 +175,7 @@ describe('écran suivi des dépenses', () => {
 
   it('une plage longue choisie au calendrier décoche les raccourcis et regroupe par mois', async () => {
     const service = startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     const picker = openRangePicker();
     goBackMonths(picker, 10);
@@ -185,14 +185,14 @@ describe('écran suivi des dépenses', () => {
     pickDay(picker, 'vendredi 13 novembre 2026');
     fireEvent.click(within(picker).getByRole('button', { name: 'Valider' }));
 
-    await waitFor(() => expect(totalText()).toContain('1172,63 €'));
+    await waitFor(() => expect(totalText()).toContain('1193,37 €'));
     expect(service.calls.at(-1)).toEqual({ granularity: 'month', from: '2026-01-01', to: '2026-11-13' });
     for (const name of ["Aujourd'hui", 'Cette semaine', 'Ce mois']) {
       expect((screen.getByRole('radio', { name }) as HTMLInputElement).checked).toBe(false);
     }
     const bars = screen.getByRole('list', { name: 'Dépenses par mois' });
     const [periodRow, ...monthRows] = within(bars).getAllByRole('listitem');
-    expect(periodRow!.getAttribute('aria-label')).toBe('Toute la période, du 1 janv. au 13 nov. : 1172,63 €');
+    expect(periodRow!.getAttribute('aria-label')).toBe('Toute la période, du 1 janv. au 13 nov. : 1193,37 €');
     expect(monthRows).toHaveLength(11);
     expect(within(bars).getByRole('button', { name: 'septembre 2026 : 300,00 €' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Choisir une période' })).toBeNull();
@@ -201,7 +201,7 @@ describe('écran suivi des dépenses', () => {
 
   it('une plage moyenne est regroupée par semaine', async () => {
     const service = startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     const picker = openRangePicker();
     goBackMonths(picker, 2);
@@ -217,14 +217,14 @@ describe('écran suivi des dépenses', () => {
 
   it('valider sans date de fin affiche ce seul jour', async () => {
     const service = startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     const picker = openRangePicker();
     pickDay(picker, 'jeudi 12 novembre 2026');
     expect(within(picker).getByRole('status').textContent).toContain('valide pour ce seul jour');
     fireEvent.click(within(picker).getByRole('button', { name: 'Valider' }));
 
-    await waitFor(() => expect(totalText()).toContain('156,72 €'));
+    await waitFor(() => expect(totalText()).toContain('128,55 €'));
     expect(service.calls.at(-1)).toEqual({ granularity: 'day', from: '2026-11-12', to: '2026-11-12' });
     expect(screen.getByRole('button', { name: 'Dates : jeu. 12 nov.' })).toBeTruthy();
     const entries = screen.getByRole('list', { name: /^Dépenses : .*12 nov\./ });
@@ -233,7 +233,7 @@ describe('écran suivi des dépenses', () => {
 
   it('un jour antérieur au début choisi devient le nouveau début', async () => {
     const service = startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     const picker = openRangePicker();
     pickDay(picker, 'jeudi 12 novembre 2026');
@@ -247,7 +247,7 @@ describe('écran suivi des dépenses', () => {
 
   it('s’ouvre sur la période en cours, aujourd’hui mis en évidence', async () => {
     startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     const picker = openRangePicker();
 
@@ -261,7 +261,7 @@ describe('écran suivi des dépenses', () => {
 
   it('permet de choisir une période dans le futur', async () => {
     const service = startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     const picker = openRangePicker();
     pickDay(picker, 'vendredi 13 novembre 2026');
@@ -277,7 +277,7 @@ describe('écran suivi des dépenses', () => {
 
   it('annuler ferme le calendrier sans recharger', async () => {
     const service = startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     const picker = openRangePicker();
     pickDay(picker, 'jeudi 12 novembre 2026');
@@ -290,7 +290,7 @@ describe('écran suivi des dépenses', () => {
 
   it('filtre par type sans recharger et empêche de tout décocher', async () => {
     const service = startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sorties' }));
 
@@ -301,33 +301,33 @@ describe('écran suivi des dépenses', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sorties' }));
 
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
     expect((screen.getByRole('checkbox', { name: 'Dépenses' }) as HTMLInputElement).disabled).toBe(false);
   });
 
   it('affiche puis masque le détail d’un jour au clic sur sa barre', async () => {
     startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
-    const bar = screen.getByRole('button', { name: /12 nov\. : 156,72 €$/ });
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
+    const bar = screen.getByRole('button', { name: /12 nov\. : 128,55 €$/ });
 
     fireEvent.click(bar);
 
     const detail = await screen.findByRole('list', { name: /^Dépenses : .*12 nov\./ });
     expect(within(detail).getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))).toEqual([
-      'EDF : 114,62 €',
+      'Énergie Plus : 86,45 €',
       'Courses : 42,10 €',
     ]);
     expect(within(detail).getByText('Sortie')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /12 nov\. : 156,72 €$/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /12 nov\. : 128,55 €$/ }).getAttribute('aria-pressed')).toBe('true');
 
-    fireEvent.click(screen.getByRole('button', { name: /12 nov\. : 156,72 €$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /12 nov\. : 128,55 €$/ }));
 
     expect(screen.queryByRole('list', { name: /^Dépenses : .*12 nov\./ })).toBeNull();
   });
 
   it('ouvre les graphiques en grand via l’icône du tableau de bord, la courbe au-dessus de la répartition', async () => {
     startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     const dashboard = screen.getByRole('region', { name: 'Tableau de bord' });
     const toggle = (): HTMLElement => within(dashboard).getByRole('button', { name: 'Graphiques' });
@@ -349,19 +349,19 @@ describe('écran suivi des dépenses', () => {
 
   it('trace la courbe cumulée avec une légende par type', async () => {
     startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
     openChart();
 
     const chart = curveChart();
     expect(within(chart).getByText('Cumul sur la période')).toBeTruthy();
     expect(within(chart).getByText('Dépenses')).toBeTruthy();
     expect(within(chart).getByText('Sorties')).toBeTruthy();
-    expect(within(chartsPage()).getByRole('group', { name: /^Cumul de 872,63 € au .*13 nov\./ })).toBeTruthy();
+    expect(within(chartsPage()).getByRole('group', { name: /^Cumul de 893,37 € au .*13 nov\./ })).toBeTruthy();
   });
 
   it('parcourt la courbe au clavier, et un clic y pose le réticule sans fermer la feuille', async () => {
     startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
     openChart();
     const plot = within(chartsPage()).getByRole('group', { name: /^Cumul de/ });
     expect(plot.getAttribute('aria-label')).not.toContain('Entrée');
@@ -371,8 +371,8 @@ describe('écran suivi des dépenses', () => {
 
     const readout = screen.getByRole('status', { name: 'Valeurs de la période survolée' });
     expect(readout.textContent).toMatch(/12 nov\./);
-    expect(readout.textContent).toContain('856,13 € cumulés');
-    expect(readout.textContent).toContain('156,72 € ce jour');
+    expect(readout.textContent).toContain('876,87 € cumulés');
+    expect(readout.textContent).toContain('128,55 € ce jour');
 
     fireEvent.keyDown(plot, { key: 'Enter' });
     fireEvent.click(plot, { clientX: 10 });
@@ -384,7 +384,7 @@ describe('écran suivi des dépenses', () => {
 
   it('suit le filtre par type : une seule série, sans légende', async () => {
     startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
     openChart();
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Sorties' }));
@@ -397,7 +397,7 @@ describe('écran suivi des dépenses', () => {
 
   it('trace la journée heure par heure jusqu’à l’heure actuelle, sans ligne de synthèse', async () => {
     startOn('/spending-tracker');
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
     fireEvent.click(screen.getByRole('radio', { name: "Aujourd'hui" }));
 
@@ -449,14 +449,14 @@ describe('écran suivi des dépenses', () => {
 
     fireEvent.click(within(alert).getByRole('button', { name: 'Réessayer' }));
 
-    await waitFor(() => expect(totalText()).toContain('872,63 €'));
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
     expect(within(results).queryByRole('alert')).toBeNull();
     expect(working.calls).toEqual([{ granularity: 'day', from: '2026-11-01', to: '2026-11-13' }]);
   });
   describe('tableau de bord', () => {
     const CATEGORIZED: InMemoryTrackedSpending[] = [
       { id: 'loyer', kind: 'outflow', label: '🏠 Loyer', amount: 700, day: '2026-11-02', occurredAt: '2026-11-02T08:00:00.000Z' },
-      { id: 'edf', kind: 'outflow', label: '⚡ EDF', amount: 100, day: '2026-11-12', occurredAt: '2026-11-12T08:00:00.000Z' },
+      { id: 'edf', kind: 'outflow', label: '⚡ Énergie Plus', amount: 100, day: '2026-11-12', occurredAt: '2026-11-12T08:00:00.000Z' },
       { id: 'pizza', kind: 'expense', label: '🍕 Pizza', amount: 20, day: '2026-11-12', occurredAt: '2026-11-12T19:00:00.000Z' },
       { id: 'primeur', kind: 'expense', label: '🍎 Primeur', amount: 6, day: '2026-11-13', occurredAt: '2026-11-13T09:00:00.000Z' },
       { id: 'tabac', kind: 'expense', label: '🚬 Tabac', amount: 13, day: '2026-11-13', occurredAt: '2026-11-13T10:00:00.000Z' },
@@ -473,7 +473,7 @@ describe('écran suivi des dépenses', () => {
 
     it('s’affiche par défaut avec le total et ses moyennes par jour, par semaine et par mois', async () => {
       startOn('/spending-tracker');
-      await waitFor(() => expect(totalText()).toContain('872,63 €'));
+      await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
       const tabs = within(dashboard()).getAllByRole('tab');
       expect(tabs.map((t) => [t.textContent?.trim(), t.getAttribute('aria-selected')])).toEqual([
@@ -482,15 +482,15 @@ describe('écran suivi des dépenses', () => {
       ]);
       const averages = within(dashboard()).getByRole('list', { name: 'Moyennes' });
       expect(within(averages).getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))).toEqual([
-        'Moyenne par jour : 67,13 €',
-        'Moyenne par semaine : 469,88 €',
-        'Moyenne par mois : 2043,13 €',
+        'Moyenne par jour : 68,72 €',
+        'Moyenne par semaine : 481,05 €',
+        'Moyenne par mois : 2091,69 €',
       ]);
     });
 
     it('n’affiche pas de moyenne sur une seule journée', async () => {
       startOn('/spending-tracker');
-      await waitFor(() => expect(totalText()).toContain('872,63 €'));
+      await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
       fireEvent.click(screen.getByRole('radio', { name: "Aujourd'hui" }));
 

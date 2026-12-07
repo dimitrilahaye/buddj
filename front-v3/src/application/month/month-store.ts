@@ -110,7 +110,7 @@ export type UpdateExpenseActionDetail = {
 
 export type UpdateOutflowActionDetail = {
   outflowId: string;
-  /** Libellé API (ex. « 🔥 EDF »). */
+  /** Libellé API (ex. « 🔥 Énergie Plus »). */
   label: string;
   amount: number;
 };

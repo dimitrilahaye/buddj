@@ -38,7 +38,7 @@ describe('checking charges récurrentes', () => {
         currentBalance: 4000,
         outflows: [
           { id: 'o-1', amount: 100, label: '🏠 Loyer 2', isChecked: false, pendingFrom: null },
-          { id: 'o-2', amount: 26.21, label: 'Adobe', isChecked: false, pendingFrom: null },
+          { id: 'o-2', amount: 26.21, label: 'Logiciel Pro', isChecked: false, pendingFrom: null },
         ],
         weeklyBudgets: [],
       },
@@ -83,7 +83,7 @@ describe('checking charges récurrentes', () => {
     fireEvent.click(within(recap).getByRole('button', { name: 'Rechercher dans les charges ou les budgets' }));
     const searchDrawer = document.getElementById('month-search-drawer') as HTMLElement;
     const searchInput = within(searchDrawer).getByRole('searchbox', { name: 'Rechercher par intitulé ou montant' });
-    fireEvent.input(searchInput, { target: { value: 'Adobe' } });
+    fireEvent.input(searchInput, { target: { value: 'Logiciel Pro' } });
     await waitFor(() => {
       expect(within(searchDrawer).getAllByRole('checkbox').length).toBeGreaterThan(0);
     });
@@ -99,7 +99,7 @@ describe('checking charges récurrentes', () => {
       expect(screen.getByRole('status', { name: 'La charge a bien été mise à jour' })).toBeTruthy();
     });
 
-    fireEvent.input(searchInput, { target: { value: 'Adobe' } });
+    fireEvent.input(searchInput, { target: { value: 'Logiciel Pro' } });
     await waitFor(() => {
       expect(within(searchDrawer).getAllByRole('checkbox').length).toBeGreaterThan(0);
     });
@@ -115,7 +115,7 @@ describe('checking charges récurrentes', () => {
       expect(screen.getByRole('status', { name: 'La charge a bien été mise à jour' })).toBeTruthy();
     });
 
-    const itemAdobe = Array.from(document.getElementsByTagName('buddj-charge-item')).find((el) => el.getAttribute('label') === 'Adobe');
+    const itemAdobe = Array.from(document.getElementsByTagName('buddj-charge-item')).find((el) => el.getAttribute('label') === 'Logiciel Pro');
     expect(itemAdobe?.hasAttribute('taken')).toBe(false);
   });
 });

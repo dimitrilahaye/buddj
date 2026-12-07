@@ -855,7 +855,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       // given
       const newOutflow = new AccountOutflow({
         id: "uuid",
-        label: "TAN",
+        label: "Tandem",
         amount: 10,
       });
       const accountStub = new Account({
@@ -864,7 +864,7 @@ describe("Unit | Core | Models | Month | Month", function () {
         outflows: [
           new AccountOutflow({
             id: "uuid",
-            label: "EDF",
+            label: "Énergie Plus",
             amount: 100,
           }),
         ],

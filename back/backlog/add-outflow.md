@@ -7,7 +7,7 @@
 
 ```json
 {
-  "label": "TAN",
+  "label": "Tandem",
   "amount": 20
 }
 ```

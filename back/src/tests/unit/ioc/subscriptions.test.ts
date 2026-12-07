@@ -54,16 +54,16 @@ describe("Unit | IoC | Subscriptions", function () {
 
     await handlers.get("outflowChecked")!({
       outflowId: "outflow-id",
-      label: "EDF",
-      amount: 114.62,
+      label: "Énergie Plus",
+      amount: 86.45,
       occurredAt,
     });
 
     expect(trackSpendingUsecase.execute).to.have.been.calledOnceWithExactly({
       kind: "outflow",
       sourceId: "outflow-id",
-      label: "EDF",
-      amount: 114.62,
+      label: "Énergie Plus",
+      amount: 86.45,
       occurredAt,
     });
   });
@@ -147,7 +147,7 @@ describe("Unit | IoC | Subscriptions", function () {
 
     await handlers.get("outflowUpdated")!({
       outflowId: "outflow-id",
-      label: "EDF",
+      label: "Énergie Plus",
       amount: 120,
     });
 
@@ -156,7 +156,7 @@ describe("Unit | IoC | Subscriptions", function () {
     ).to.have.been.calledOnceWithExactly({
       kind: "outflow",
       sourceId: "outflow-id",
-      label: "EDF",
+      label: "Énergie Plus",
       amount: 120,
     });
   });

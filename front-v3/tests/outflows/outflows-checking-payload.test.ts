@@ -17,13 +17,13 @@ describe('payload checking outflows', () => {
           title: 'Charges de Mars 2026',
           charges: [
             { id: 'o-1', icon: '🏠', label: 'Loyer 2', amount: 100, taken: false },
-            { id: 'o-2', icon: '💰', label: 'Adobe', amount: 26.21, taken: false },
+            { id: 'o-2', icon: '💰', label: 'Logiciel Pro', amount: 26.21, taken: false },
           ],
         },
       ],
       outflows: [
         { id: 'o-1', pendingFrom: null, label: '🏠 Loyer 2', amount: 100, isChecked: false },
-        { id: 'o-2', pendingFrom: null, label: 'Adobe', amount: 26.21, isChecked: false },
+        { id: 'o-2', pendingFrom: null, label: 'Logiciel Pro', amount: 26.21, isChecked: false },
       ],
     };
 
@@ -34,7 +34,7 @@ describe('payload checking outflows', () => {
       currentBalance: 4000,
       outflows: [
         { id: 'o-1', pendingFrom: null, label: '🏠 Loyer 2', amount: 100, isChecked: true },
-        { id: 'o-2', pendingFrom: null, label: 'Adobe', amount: 26.21, isChecked: false },
+        { id: 'o-2', pendingFrom: null, label: 'Logiciel Pro', amount: 26.21, isChecked: false },
       ],
     });
   });

@@ -27,7 +27,7 @@ describe('onglet Épargnes', () => {
 
   it('affiche le solde et les opérations par jour, de la plus récente à la plus ancienne', async () => {
     startOn({ path: '/savings-accounts' });
-    await screen.findByRole('heading', { name: 'Livret A Crédit Agricole' });
+    await screen.findByRole('heading', { name: 'Livret A Banque Exemple' });
     expect(balance()).toBe('Solde : 4850,00 €');
 
     const days = within(operationsList()).getAllByRole('region');
@@ -43,7 +43,7 @@ describe('onglet Épargnes', () => {
 
   it('passe d’un compte épargne à l’autre avec les flèches', async () => {
     startOn({ path: '/savings-accounts' });
-    await screen.findByRole('heading', { name: 'Livret A Crédit Agricole' });
+    await screen.findByRole('heading', { name: 'Livret A Banque Exemple' });
     expect((screen.getByRole('button', { name: 'Compte épargne précédent' }) as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Compte épargne suivant' }));
@@ -53,12 +53,12 @@ describe('onglet Épargnes', () => {
     expect((screen.getByRole('button', { name: 'Compte épargne suivant' }) as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Compte épargne précédent' }));
-    await screen.findByRole('heading', { name: 'Livret A Crédit Agricole' });
+    await screen.findByRole('heading', { name: 'Livret A Banque Exemple' });
   });
 
   it('ajoute un retrait daté et recalcule le solde', async () => {
     startOn({ path: '/savings-accounts' });
-    await screen.findByRole('heading', { name: 'Livret A Crédit Agricole' });
+    await screen.findByRole('heading', { name: 'Livret A Banque Exemple' });
 
     fireEvent.click(screen.getByRole('button', { name: '+ Ajouter une opération' }));
     const drawer = screen.getByRole('dialog', { name: 'Ajouter une opération' });
@@ -83,7 +83,7 @@ describe('onglet Épargnes', () => {
 
   it('modifie une opération puis en supprime une, le solde suit', async () => {
     startOn({ path: '/savings-accounts' });
-    await screen.findByRole('heading', { name: 'Livret A Crédit Agricole' });
+    await screen.findByRole('heading', { name: 'Livret A Banque Exemple' });
 
     clickLineMenuAction(screen.getByRole('listitem', { name: 'Trou de trésorerie : − 300,00 €' }), 'edit');
     const drawer = screen.getByRole('dialog', { name: 'Modifier l’opération' });
@@ -106,7 +106,7 @@ describe('onglet Épargnes', () => {
       path: '/savings-accounts',
       service: createSavingsAccountServiceFromInMemory({ accounts: [LIVRET_A], failWith: 'serveur indisponible' }),
     });
-    await screen.findByRole('heading', { name: 'Livret A Crédit Agricole' });
+    await screen.findByRole('heading', { name: 'Livret A Banque Exemple' });
 
     fireEvent.click(screen.getByRole('button', { name: '+ Ajouter une opération' }));
     const drawer = screen.getByRole('dialog', { name: 'Ajouter une opération' });
@@ -120,7 +120,7 @@ describe('onglet Épargnes', () => {
 
   it('refuse une opération sans montant', async () => {
     startOn({ path: '/savings-accounts' });
-    await screen.findByRole('heading', { name: 'Livret A Crédit Agricole' });
+    await screen.findByRole('heading', { name: 'Livret A Banque Exemple' });
 
     fireEvent.click(screen.getByRole('button', { name: '+ Ajouter une opération' }));
     const drawer = screen.getByRole('dialog', { name: 'Ajouter une opération' });

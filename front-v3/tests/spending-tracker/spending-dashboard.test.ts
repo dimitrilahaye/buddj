@@ -36,7 +36,7 @@ function viewOf(buckets: Array<{ start: string; entries: TrackedSpendingEntry[] 
 describe('catégorie d’un libellé', () => {
   it('suit l’emoji de tête, avec ou sans sélecteur de variante', () => {
     expect(categoryOfLabel('🍕 Pizza').id).toBe('food');
-    expect(categoryOfLabel('⚡ EDF').id).toBe('energy');
+    expect(categoryOfLabel('⚡ Énergie Plus').id).toBe('energy');
     expect(categoryOfLabel('📱 Forfait').id).toBe('utilities');
     expect(categoryOfLabel('🚬 Tabac').id).toBe('misc');
     expect(categoryOfLabel('✈ Billet').id).toBe('transport');
@@ -67,7 +67,7 @@ describe('moyennes du tableau de bord', () => {
   it('calcule totaux, moyennes et catégories de la plus coûteuse à la moins coûteuse', () => {
     const view = viewOf(
       [
-        { start: '2026-11-01', entries: [entry('a', '🍕 Pizza', 12), entry('b', '⚡ EDF', 70, 'outflow')] },
+        { start: '2026-11-01', entries: [entry('a', '🍕 Pizza', 12), entry('b', '⚡ Énergie Plus', 70, 'outflow')] },
         { start: '2026-11-02', entries: [entry('c', '🍎 Primeur', 8), entry('d', 'Divers', 4)] },
       ],
       '2026-11-01',
@@ -93,7 +93,7 @@ describe('courbe par catégorie', () => {
   it('cumule chaque catégorie, la plus coûteuse en bas de la pile', () => {
     const view = viewOf(
       [
-        { start: '2026-11-01', entries: [entry('a', '🍕 Pizza', 12), entry('b', '⚡ EDF', 70)] },
+        { start: '2026-11-01', entries: [entry('a', '🍕 Pizza', 12), entry('b', '⚡ Énergie Plus', 70)] },
         { start: '2026-11-02', entries: [entry('c', '🍎 Primeur', 8)] },
       ],
       '2026-11-01',

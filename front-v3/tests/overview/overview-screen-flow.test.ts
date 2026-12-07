@@ -455,17 +455,17 @@ describe('vue d’ensemble, nouvelle simulation', () => {
 
   it('exclut une ligne ajoutée sur plusieurs mois de tous ses mois via le menu', async () => {
     const main = await mountOverview();
-    await simulate({ section: openMonth({ main, month: 'Mai' }), kind: 'charge', label: 'Netflix', digits: ['1', '0'], scope: 'Tous les mois' });
+    await simulate({ section: openMonth({ main, month: 'Mai' }), kind: 'charge', label: 'StreamFlix', digits: ['1', '0'], scope: 'Tous les mois' });
     await waitFor(() => {
       expect(monthTotal({ main, month: 'Janvier' })).toBe('1910,00 €');
     });
-    clickLineAction({ section: monthSection({ main, month: 'Mai' }), label: 'Netflix', action: 'Exclure de tous les mois' });
+    clickLineAction({ section: monthSection({ main, month: 'Mai' }), label: 'StreamFlix', action: 'Exclure de tous les mois' });
     await waitFor(() => {
       expect(monthTotal({ main, month: 'Janvier' })).toBe('1900,00 €');
     });
     expect(monthTotal({ main, month: 'Décembre' })).toBe('1970,00 €');
     const july = openMonth({ main, month: 'Juillet' });
-    expect(exclusionCheckbox({ section: july, label: 'Netflix' }).checked).toBe(true);
+    expect(exclusionCheckbox({ section: july, label: 'StreamFlix' }).checked).toBe(true);
     expect(within(july).getByText('Tous les mois')).toBeTruthy();
   });
 

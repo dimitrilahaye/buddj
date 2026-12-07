@@ -16,32 +16,32 @@ Le formulaire comprend les champs suivants:
 
 | label               | amount |
 |---------------------|--------|
-| Loyer               | 654.93 |
-| Bouygues            | 70.89  |
-| EDF                 | 114.62 |
-| MACIF               | 92.06  |
-| Mutuelle            | 57.67  |
-| TAN Liam            | 15.00  |
-| TAN Moi             | 30.00  |
-| Sandy Liam          | 94.50  |
+| Loyer               | 748.32 |
+| Téléphonie Nova            | 24.76  |
+| Énergie Plus                 | 86.45 |
+| Assurance Horizon               | 61.37  |
+| Mutuelle            | 44.28  |
+| Tandem Léo            | 15.00  |
+| Tandem Moi             | 30.00  |
+| Alex Léo          | 81.50  |
 | Argent de poche     | 20.00  |
-| Liam                | 25.00  |
-| Spirou              | 11.25  |
-| Podcloud            | 6.00   |
-| PlanetHoster + BitD | 18.00  |
-| Disney+             | 11.99  |
-| Suno                | 9.42   |
-| Netflix             | 13.49  |
-| Prime               | 6.99   |
-| Deezer              | 11.99  |
-| Croix rouge         | 5.00   |
+| Léo                | 25.00  |
+| Magazine BD              | 11.25  |
+| Podcasts Plus            | 6.00   |
+| Hébergeur Web | 18.00  |
+| CinéMax+             | 11.99  |
+| Studio IA                | 9.42   |
+| StreamFlix             | 13.49  |
+| Vidéo Club               | 6.99   |
+| Musique Live              | 11.99  |
+| Don associatif         | 5.00   |
 | Essence             | 80.00  |
 | Projet mensuels     | 210.00 |
-| Psy 1               | 55.00  |
-| Psy 2               | 55.00  |
-| Cours maths 1       | 36.00  |
-| Cours maths 2       | 36.00  |
-| A/R Paris           | 210.00 |
+| Sport 1               | 55.00  |
+| Sport 2               | 55.00  |
+| Cours de piano 1       | 36.00  |
+| Cours de piano 2       | 36.00  |
+| Abonnement train           | 210.00 |
 
 ## Draft de classes
 

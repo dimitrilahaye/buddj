@@ -41,7 +41,7 @@ describe("Integration | Providers | Persistence | Repositories | SavingsAccountR
     accountId = idProvider.get();
     await SavingsAccountDao.create({
       id: accountId,
-      name: "Livret A Crédit Agricole",
+      name: "Livret A Banque Exemple",
       amount: 0,
     }).save();
   });

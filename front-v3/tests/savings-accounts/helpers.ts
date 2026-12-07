@@ -8,7 +8,7 @@ import { monthServiceEmpty } from '../helpers/month-service-empty.js';
 
 export const LIVRET_A: Omit<SavingsAccountView, 'amount'> = {
   id: 'livret-a',
-  name: 'Livret A Crédit Agricole',
+  name: 'Livret A Banque Exemple',
   operations: [
     { id: 'retrait-novembre', type: 'withdrawal', amount: 300, label: 'Trou de trésorerie', date: '2026-11-10' },
     { id: 'virement-novembre', type: 'deposit', amount: 150, label: null, date: '2026-11-02' },

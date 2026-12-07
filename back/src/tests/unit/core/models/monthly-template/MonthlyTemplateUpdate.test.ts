@@ -16,7 +16,7 @@ describe("Unit | Core | Models | Template | MonthlyTemplate updates", function (
       name: "Template",
       isDefault: true,
       outflows: [
-        new MonthlyOutflowTemplate({ id: "outflow-id", label: "EDF", amount: 100 }),
+        new MonthlyOutflowTemplate({ id: "outflow-id", label: "Énergie Plus", amount: 100 }),
       ],
       budgets: [
         new MonthlyBudgetTemplate({

@@ -36,9 +36,9 @@ describe('outflows affiche les charges du mois courant', () => {
         id: 'a66640a1-ab8e-472e-bdf9-5ba8207a8f2b',
         currentBalance: 4000,
         outflows: [
-          { id: 'o-1', amount: 699.41, label: '🏠 Loyer', isChecked: false, pendingFrom: null },
-          { id: 'o-2', amount: 45, label: '🚋 TAN', isChecked: false, pendingFrom: null },
-          { id: 'o-3', amount: 92.06, label: 'MACIF', isChecked: true, pendingFrom: '2026-02' },
+          { id: 'o-1', amount: 748.32, label: '🏠 Loyer', isChecked: false, pendingFrom: null },
+          { id: 'o-2', amount: 45, label: '🚋 Tandem', isChecked: false, pendingFrom: null },
+          { id: 'o-3', amount: 61.37, label: 'Assurance Horizon', isChecked: true, pendingFrom: '2026-02' },
         ],
         weeklyBudgets: [],
       },
@@ -82,13 +82,13 @@ describe('outflows affiche les charges du mois courant', () => {
     expect(previousItems).toHaveLength(1);
     expect(currentItems).toHaveLength(2);
 
-    expect(previousItems[0]?.getAttribute('label')).toBe('MACIF');
-    expect(previousItems[0]?.getAttribute('amount')).toBe('92.06');
+    expect(previousItems[0]?.getAttribute('label')).toBe('Assurance Horizon');
+    expect(previousItems[0]?.getAttribute('amount')).toBe('61.37');
     expect(previousItems[0]?.hasAttribute('previous')).toBe(true);
     expect(previousItems[0]?.hasAttribute('taken')).toBe(true);
 
-    expect(currentItems.map((i) => i.getAttribute('label'))).toEqual(['Loyer', 'TAN']);
-    expect(currentItems.map((i) => i.getAttribute('amount'))).toEqual(['699.41', '45']);
+    expect(currentItems.map((i) => i.getAttribute('label'))).toEqual(['Loyer', 'Tandem']);
+    expect(currentItems.map((i) => i.getAttribute('amount'))).toEqual(['748.32', '45']);
     expect(currentItems.every((i) => !i.hasAttribute('previous'))).toBe(true);
   });
 });

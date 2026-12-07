@@ -41,7 +41,7 @@ describe("Integration | Providers | Persistence | Repositories | TrackedSpending
   describe("#save", () => {
     it("should persist the tracked spending", async () => {
       // given
-      const spending = trackedSpending({ amount: 699.41 });
+      const spending = trackedSpending({ amount: 748.32 });
 
       // when
       await repository.save(spending);

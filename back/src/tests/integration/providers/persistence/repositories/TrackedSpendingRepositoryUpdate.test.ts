@@ -31,7 +31,7 @@ describe("Integration | Providers | Persistence | Repositories | TrackedSpending
         id: idProvider.get(),
         kind: "outflow",
         sourceId,
-        label: "EDF",
+        label: "Énergie Plus",
         amount: 50,
         occurredAt,
       });

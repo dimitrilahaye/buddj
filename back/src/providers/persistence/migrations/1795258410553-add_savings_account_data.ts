@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 import IdProvider from "../../IdProvider.js";
 
-const SAVINGS_ACCOUNT_NAME = "Livret A Crédit Agricole";
+const SAVINGS_ACCOUNT_NAME = "Livret A Banque Exemple";
 
 /** Seul moyen de créer un compte épargne pour l'instant. */
 export class AddSavingsAccountData1795258410553 implements MigrationInterface {

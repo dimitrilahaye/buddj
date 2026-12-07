@@ -30,9 +30,9 @@ function monthWithYearlyOutflows(): ApiMonthPayload {
       id: 'a66640a1-ab8e-472e-bdf9-5ba8207a8f2b',
       currentBalance: 4000,
       outflows: [
-        { id: 'o-1', amount: 699.41, label: '🏠 Loyer', isChecked: false, pendingFrom: null, isYearly: false },
+        { id: 'o-1', amount: 748.32, label: '🏠 Loyer', isChecked: false, pendingFrom: null, isYearly: false },
         { id: 'o-2', amount: 120, label: '🧾 Taxe foncière', isChecked: false, pendingFrom: null, isYearly: true },
-        { id: 'o-3', amount: 92.06, label: 'MACIF', isChecked: true, pendingFrom: '2026-02', isYearly: false },
+        { id: 'o-3', amount: 61.37, label: 'Assurance Horizon', isChecked: true, pendingFrom: '2026-02', isYearly: false },
       ],
       weeklyBudgets: [],
     },
