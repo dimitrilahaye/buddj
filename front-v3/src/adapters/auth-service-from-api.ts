@@ -19,7 +19,7 @@ export function createAuthServiceFromApi({ apiUrl }: { apiUrl: string }): AuthSe
       let response: Response;
       try {
         response = await fetch(url, {
-          method: 'GET',
+          method: 'POST',
           credentials: 'include',
           headers: { Accept: 'application/json' },
         });
