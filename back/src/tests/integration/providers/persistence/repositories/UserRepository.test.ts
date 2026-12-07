@@ -1,0 +1,41 @@
+import pg from "pg";
+import { after, afterEach, before } from "mocha";
+import expect from "../../../../test-helpers.js";
+import env from "../../../../../env-vars.js";
+import UserRepository from "../../../../../providers/persistence/repositories/UserRepository.js";
+import { clearDB } from "../../test-helpers.js";
+
+describe("Integration | Providers | Persistence | Repositories | UserRepository", function () {
+  const client = new pg.Client({
+    user: env.dbUser,
+    database: env.dbName,
+    port: env.dbPort,
+    host: env.dbUrl,
+    password: env.dbPassword,
+  });
+  const repository = new UserRepository(client);
+
+  before(async function () {
+    await client.connect();
+  });
+
+  after(async function () {
+    await client.end();
+  });
+
+  afterEach(async function () {
+    await clearDB();
+  });
+
+  describe("tok-03 : aucun token Google en base", function () {
+    it("should have no column left to store Google tokens", async function () {
+      // when
+      const { rows } = await client.query(
+        "SELECT column_name FROM information_schema.columns WHERE table_name = 'users'"
+      );
+
+      // then
+      expect(rows.map((row) => row.column_name)).not.to.include("tokens");
+    });
+  });
+});
