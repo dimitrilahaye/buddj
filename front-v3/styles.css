@@ -680,35 +680,21 @@ buddj-charge-item:hover buddj-line-item {
   background: var(--bg-card-hover);
 }
 
-/* Charge prélevée du compte = grisée, line-through (ne compte plus dans le solde) */
-buddj-charge-item:has(.charge-taken:checked) buddj-line-item {
-  opacity: 0.55;
-  background: rgba(36, 38, 46, 0.6);
-}
-
-buddj-charge-item:has(.charge-taken:checked) buddj-line-item::part(main) {
-  text-decoration: line-through;
-  color: var(--navy-soft);
-}
-
-buddj-template-budget-card:has(.charge-taken:checked) buddj-line-item {
-  opacity: 0.55;
-  background: rgba(36, 38, 46, 0.6);
-}
-
-buddj-template-budget-card:has(.charge-taken:checked) buddj-line-item::part(main) {
-  text-decoration: line-through;
-  color: var(--navy-soft);
-}
-
-/* Style coché pour les line-item (liste + miroirs dans les drawers de recherche) */
+/* Ligne cochée (charge prélevée, ligne exclue d'une simulation ; liste + miroirs des drawers de recherche) :
+   grisée et barrée. On estompe le contenu, pas la ligne entière, sinon le panneau du menu ⋮
+   (enfant de la ligne) hériterait de l'opacité et laisserait voir les lignes qu'il recouvre. */
 buddj-line-item:has(.charge-taken:checked) {
-  opacity: 0.55;
-  background: rgba(36, 38, 46, 0.6);
+  background: rgba(36, 38, 46, 0.33);
+  border-color: rgba(255, 255, 255, 0.045);
+  box-shadow: none;
 }
 buddj-line-item:has(.charge-taken:checked)::part(main) {
   text-decoration: line-through;
   color: var(--navy-soft);
+}
+buddj-line-item:has(.charge-taken:checked)::part(main),
+buddj-line-item:has(.charge-taken:checked) > buddj-actions-dropdown > [slot="trigger"] {
+  opacity: 0.55;
 }
 buddj-line-item:has(.expense-taken:checked) {
   background: rgba(129, 178, 154, 0.12);
