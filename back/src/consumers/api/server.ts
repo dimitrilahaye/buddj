@@ -10,6 +10,7 @@ import cookieSession from "cookie-session";
 import passport from "passport";
 import errorHandler, { UNEXPECTED_ERROR_MESSAGE } from "./errorHandler.js";
 import routes from "./routes/index.js";
+import { csrfGuard } from "./middleware/csrf-guard.js";
 import { EMAIL_NOT_ALLOWED } from "../../providers/auth/passport-provider.js";
 import { Deps } from "../../ioc/index.js";
 
@@ -58,6 +59,7 @@ function buildApi(
 ) {
   const api = express();
 
+  api.use(csrfGuard(envVars.frontUrl));
   api.use(express.json());
   api.use(
     cors({
@@ -192,7 +194,7 @@ function buildApi(
 
   const router: Router = Router();
 
-  router.get("/auth/logout", isLoggedIn, async function (req, res, next) {
+  router.post("/auth/logout", isLoggedIn, async function (req, res, next) {
     // Déconnexion partout : les cookies de tous les appareils portent désormais une version périmée.
     try {
       await dependencies.userRepository.incrementSessionVersion(req.user.googleId);
