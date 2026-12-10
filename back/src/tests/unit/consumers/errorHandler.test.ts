@@ -86,4 +86,23 @@ describe("Unit | Consumers | errorHandler", function () {
       message: "Un template porte déjà ce nom",
     });
   });
+
+  it("json-01 should answer 400 to a malformed JSON body", function () {
+    // given : erreur levée par express.json() sur un corps illisible
+    const response = fakeResponse();
+    const error = Object.assign(
+      new SyntaxError("Unexpected token } in JSON at position 12"),
+      { type: "entity.parse.failed", status: 400 }
+    );
+
+    // when
+    errorHandler(error, {} as any, response as any, () => {});
+
+    // then
+    expect(response.status).to.have.been.calledWith(400);
+    expect(response.json).to.have.been.calledWith({
+      success: false,
+      message: "Le corps de la requête n'est pas un JSON valide",
+    });
+  });
 });
