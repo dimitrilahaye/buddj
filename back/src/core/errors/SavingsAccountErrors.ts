@@ -25,3 +25,10 @@ export class SavingsAccountTrackerRangeError extends Error {
     this.name = "SavingsAccountTrackerRangeError";
   }
 }
+
+export class SavingsAccountTrackerRangeTooLongError extends Error {
+  constructor() {
+    super("La période demandée est trop longue pour ce découpage");
+    this.name = "SavingsAccountTrackerRangeTooLongError";
+  }
+}

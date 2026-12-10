@@ -1,9 +1,12 @@
 import SavingsAccountRepository from "../../ports/repositories/SavingsAccountRepository.js";
 import SavingsAccountTracker from "../../models/savings-account/SavingsAccountTracker.js";
 import { GetSavingsAccountTrackerCommand } from "../../commands/SavingsAccountCommands.js";
+import { MAX_TRACKER_BUCKETS } from "../../commands/GetSpendingTrackerCommand.js";
+import ParisCalendar from "../../models/spending-tracker/ParisCalendar.js";
 import {
   SavingsAccountNotFoundError,
   SavingsAccountTrackerRangeError,
+  SavingsAccountTrackerRangeTooLongError,
 } from "../../errors/SavingsAccountErrors.js";
 
 export default class GetSavingsAccountTracker {
@@ -16,6 +19,12 @@ export default class GetSavingsAccountTracker {
   ): Promise<SavingsAccountTracker> {
     if (command.from > command.to) {
       throw new SavingsAccountTrackerRangeError();
+    }
+    if (
+      ParisCalendar.countBuckets(command.from, command.to, command.granularity) >
+      MAX_TRACKER_BUCKETS
+    ) {
+      throw new SavingsAccountTrackerRangeTooLongError();
     }
 
     const account = await this.savingsAccountRepository.findById(

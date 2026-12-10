@@ -36,4 +36,26 @@ describe("Unit | Core | Models | ParisCalendar", function () {
       expect(ParisCalendar.parisDayOf(instant)).to.equal("2026-10-20");
     });
   });
+
+  describe("#countBuckets", function () {
+    it("range-01 should count one bucket per day, both ends included", function () {
+      expect(ParisCalendar.countBuckets("2026-12-01", "2026-12-31", "day")).to.equal(31);
+      expect(ParisCalendar.countBuckets("2026-12-01", "2026-12-01", "day")).to.equal(1);
+    });
+
+    it("range-01 should count the weeks touched by the range", function () {
+      // du mercredi 2 décembre au lundi 7 décembre 2026 : deux semaines
+      expect(ParisCalendar.countBuckets("2026-12-02", "2026-12-07", "week")).to.equal(2);
+      expect(ParisCalendar.countBuckets("2026-12-07", "2026-12-13", "week")).to.equal(1);
+    });
+
+    it("range-01 should count the months touched by the range", function () {
+      expect(ParisCalendar.countBuckets("2026-11-30", "2027-01-01", "month")).to.equal(3);
+      expect(ParisCalendar.countBuckets("2026-12-01", "2026-12-31", "month")).to.equal(1);
+    });
+
+    it("range-01 should count a huge range without building it", function () {
+      expect(ParisCalendar.countBuckets("0001-01-01", "9999-12-31", "day")).to.equal(3652059);
+    });
+  });
 });

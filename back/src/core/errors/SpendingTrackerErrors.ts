@@ -4,3 +4,10 @@ export class SpendingTrackerRangeError extends Error {
     this.name = "SpendingTrackerRangeError";
   }
 }
+
+export class SpendingTrackerRangeTooLongError extends Error {
+  constructor() {
+    super("La période demandée est trop longue pour ce découpage");
+    this.name = "SpendingTrackerRangeTooLongError";
+  }
+}

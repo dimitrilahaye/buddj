@@ -60,6 +60,8 @@ const errorHandler = (
     case "ProjectAmountMustBePositiveError":
     case "UnknownCategoryError":
     case "SpendingTrackerRangeError":
+    case "SpendingTrackerRangeTooLongError":
+    case "SavingsAccountTrackerRangeTooLongError":
     case "SavingsAccountOperationAmountMustBePositiveError":
     case "SavingsAccountTrackerRangeError":
     case "OverviewSimulationNameCanNotBeEmptyError":

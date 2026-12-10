@@ -4,7 +4,10 @@ import GetSpendingTracker from "../../../../../core/usecases/spending-tracker/Ge
 import TrackedSpending, {
   TrackedSpendingKind,
 } from "../../../../../core/models/spending-tracker/TrackedSpending.js";
-import { SpendingTrackerRangeError } from "../../../../../core/errors/SpendingTrackerErrors.js";
+import {
+  SpendingTrackerRangeError,
+  SpendingTrackerRangeTooLongError,
+} from "../../../../../core/errors/SpendingTrackerErrors.js";
 import {
   resetStubs,
   trackedSpendingRepositoryStub,
@@ -201,5 +204,32 @@ describe("Unit | Core | Usecases | GetSpendingTracker", function () {
       })
     ).to.be.rejectedWith(SpendingTrackerRangeError);
     expect(trackedSpendingRepositoryStub.findBetween).not.to.have.been.called;
+  });
+
+  it("range-01 should reject a range of more than 400 buckets", async function () {
+    // when / then : 401 jours
+    await expect(
+      usecase.execute({
+        granularity: "day",
+        from: "2026-01-01",
+        to: "2027-02-05",
+      })
+    ).to.be.rejectedWith(SpendingTrackerRangeTooLongError);
+    expect(trackedSpendingRepositoryStub.findBetween).not.to.have.been.called;
+  });
+
+  it("range-02 should accept a range of 400 buckets", async function () {
+    // given
+    trackedSpendingRepositoryStub.findBetween.resolves([]);
+
+    // when : 400 jours
+    const tracker = await usecase.execute({
+      granularity: "day",
+      from: "2026-01-01",
+      to: "2027-02-04",
+    });
+
+    // then
+    expect(tracker.buckets).to.have.length(400);
   });
 });
