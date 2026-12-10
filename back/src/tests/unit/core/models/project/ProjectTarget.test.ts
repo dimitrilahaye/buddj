@@ -12,6 +12,10 @@ describe("Unit | Core | Models | Project | ProjectTarget", function () {
       expect(target.value).to.deep.equal(20);
     });
 
+    it("min-01 should accept a target under one euro", function () {
+      expect(new ProjectTarget(0.5).value).to.equal(0.5);
+    });
+
     it("should throw an error if target is not positive", function () {
       // when / then
       expect(() => new ProjectTarget(0)).to.throw(

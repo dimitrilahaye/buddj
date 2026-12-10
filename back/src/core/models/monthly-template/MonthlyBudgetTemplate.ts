@@ -1,6 +1,6 @@
 import {
   MonthlyBudgetTemplateNameCanNotBeEmptyError,
-  MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError,
+  MonthlyBudgetTemplateInitialBalanceMustBePositiveError,
 } from "../../errors/MonthlyTemplateErrors.js";
 
 export default class MonthlyBudgetTemplate {
@@ -14,8 +14,8 @@ export default class MonthlyBudgetTemplate {
       throw new MonthlyBudgetTemplateNameCanNotBeEmptyError();
     }
     this.name = props.name;
-    if (props.initialBalance < 1) {
-      throw new MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError();
+    if (props.initialBalance <= 0) {
+      throw new MonthlyBudgetTemplateInitialBalanceMustBePositiveError();
     }
     this.initialBalance = Number(props.initialBalance.toFixed(2));
   }
