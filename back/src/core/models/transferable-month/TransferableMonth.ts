@@ -2,6 +2,7 @@ import {
   TransferableAccountNotFoundError,
   TransferableWeeklyBudgetNotFoundError,
 } from "../../errors/TransferableMonthErrors.js";
+import { TransferAmountMustBePositiveError } from "../../errors/TransferBalanceIntoMonthErrors.js";
 import Month from "../month/Month.js";
 import TransferBalanceBuilder from "./builder/TransferBalanceBuilder.js";
 import TransferableAccount from "./TransferableAccount.js";
@@ -16,6 +17,9 @@ export default class TransferableMonth {
   }
 
   transferBalance(amount: number) {
+    if (amount <= 0) {
+      throw new TransferAmountMustBePositiveError();
+    }
     this.builder = new TransferBalanceBuilder(this, amount);
     return this.builder;
   }

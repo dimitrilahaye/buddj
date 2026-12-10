@@ -38,6 +38,7 @@ const errorHandler = (
     case "AccountOutflowLabelCanNotBeEmptyError":
     case "AccountOutflowAmountMustBePositiveError":
     case "TransferBalanceIntoMonthError":
+    case "TransferAmountMustBePositiveError":
     case "YearlySavingsAddError":
     case "YearlySavingLabelCanNotBeEmptyError":
     case "YearlySavingAmountMustBePositiveError":

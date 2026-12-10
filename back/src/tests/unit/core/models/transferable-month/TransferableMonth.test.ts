@@ -7,6 +7,7 @@ import {
   TransferableAccountNotFoundError,
   TransferableWeeklyBudgetNotFoundError,
 } from "../../../../../core/errors/TransferableMonthErrors.js";
+import { TransferAmountMustBePositiveError } from "../../../../../core/errors/TransferBalanceIntoMonthErrors.js";
 import AccountOutflow from "../../../../../core/models/month/account/AccountOutflow.js";
 import MonthBuilder from "../../../../utils/models/MonthBuilder.js";
 import WeeklyExpense from "../../../../../core/models/month/account/WeeklyExpense.js";
@@ -76,6 +77,20 @@ describe("Unit | Core | Models | Transferable Month | TransferableMonth", functi
   });
 
   describe("#transferBalanceTo", function () {
+    for (const amount of [0, -20]) {
+      it(`transfer-01 should refuse the amount ${amount}`, function () {
+        // given
+        const transferableMonth = new TransferableMonthBuilder().set.account
+          .currentBalance(1000)
+          .getTransferable();
+
+        // when / then
+        expect(() => transferableMonth.transferBalance(amount)).to.throw(
+          TransferAmountMustBePositiveError
+        );
+      });
+    }
+
     describe("from account to weekly budget", function () {
       it("should perform transfer", function () {
         // given
