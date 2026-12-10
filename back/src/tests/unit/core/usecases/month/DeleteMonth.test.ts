@@ -1,17 +1,39 @@
 import expect from "../../../../test-helpers.js";
 import DeleteMonthCommand from "../../../../../core/commands/DeleteMonthCommand.js";
 import DeleteMonth from "../../../../../core/usecases/month/DeleteMonth.js";
-import { MonthNotFoundError } from "../../../../../core/errors/MonthErrors.js";
+import {
+  MonthNotArchivedError,
+  MonthNotFoundError,
+} from "../../../../../core/errors/MonthErrors.js";
 import { monthRepositoryStub } from "../test-helpers.js";
 
 describe("Unit | Core | Usecases | DeleteMonth", function () {
-  it("should delete the month and return all archived months", async function () {
+  it("month-del-02 should refuse to delete a month that is not archived", async function () {
+    // given
+    const command: DeleteMonthCommand = {
+      monthId: "month-id",
+    };
+    monthRepositoryStub.getById
+      .withArgs(command.monthId)
+      .resolves({ id: command.monthId, isArchived: false });
+    monthRepositoryStub.delete.resetHistory();
+
+    const usecase = new DeleteMonth(monthRepositoryStub);
+
+    // when / then
+    await expect(usecase.execute(command)).to.be.rejectedWith(
+      MonthNotArchivedError
+    );
+    expect(monthRepositoryStub.delete).to.not.have.been.called;
+  });
+
+  it("month-del-01 should delete the month and return all archived months", async function () {
     // given
     const command: DeleteMonthCommand = {
       monthId: "month-id",
     };
 
-    const month = Symbol("month");
+    const month = { id: command.monthId, isArchived: true };
     monthRepositoryStub.getById.withArgs(command.monthId).resolves(month);
     const allArchivedMonths = Symbol("allArchivedMonths");
     monthRepositoryStub.findAllArchived.resolves(allArchivedMonths);
