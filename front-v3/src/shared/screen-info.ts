@@ -66,7 +66,7 @@ export const SCREEN_INFOS: Record<ScreenInfoTopic, ScreenInfo> = {
     title: 'Sorties annuelles',
     paragraphs: [
       'Les grosses échéances de l’année (taxe foncière, assurance auto, cadeaux…), rangées dans leur mois.',
-      'Buddj! calcule ce qu’il faut mettre de côté chaque mois pour ne pas être pris de court.',
+      'Le moment venu, elles s’ajoutent d’elles-mêmes au mois concerné, dans leur propre groupe.',
       'Le mode simulation exclut des lignes temporairement.',
     ],
   },
