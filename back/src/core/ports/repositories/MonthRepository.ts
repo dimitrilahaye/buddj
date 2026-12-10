@@ -67,4 +67,6 @@ export default interface MonthRepository {
   ): Promise<void>;
 
   removeBudget(budgetId: string): Promise<void>;
+
+  existsForCalendarMonth(date: Date): Promise<boolean>;
 }

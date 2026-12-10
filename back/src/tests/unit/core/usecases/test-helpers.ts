@@ -52,6 +52,7 @@ const monthRepositoryStub = {
   getTransferableById: sinon.stub(),
   updateWeeklyBudgetInitialBalance: sinon.stub(),
   removeBudget: sinon.stub(),
+  existsForCalendarMonth: sinon.stub(),
 };
 
 const monthlyTemplateRepositoryStub = {
@@ -116,6 +117,7 @@ function resetStubs() {
   monthRepositoryStub.getTransferableById.reset();
   monthRepositoryStub.updateWeeklyBudgetInitialBalance.reset();
   monthRepositoryStub.removeBudget.reset();
+  monthRepositoryStub.existsForCalendarMonth.reset();
   pendingDebitRepositoryStub.getAll.reset();
   yearlyOutflowRepositoryStub.getAll.reset();
   yearlyOutflowRepositoryStub.add.reset();

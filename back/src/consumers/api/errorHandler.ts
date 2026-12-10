@@ -33,6 +33,7 @@ const errorHandler = (
       break;
     case "AccountInitialBalanceError":
     case "MonthNotArchivedError":
+    case "MonthAlreadyExistsError":
     case "WeeklyExpenseAmountError":
     case "AccountOutflowLabelCanNotBeEmptyError":
     case "AccountOutflowAmountMustBePositiveError":

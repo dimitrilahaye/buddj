@@ -172,6 +172,17 @@ export default class TypeOrmMonthRepository implements MonthRepository {
     }
   }
 
+  // Les mois récents sont datés du 1er à minuit UTC, les plus anciens du 1er à minuit
+  // heure de Paris (la veille en UTC) : comparer en heure de Paris couvre les deux.
+  async existsForCalendarMonth(date: Date): Promise<boolean> {
+    return MonthDao.createQueryBuilder("month")
+      .where(
+        "date_trunc('month', month.date AT TIME ZONE 'Europe/Paris') = date_trunc('month', CAST(:date AS timestamptz) AT TIME ZONE 'Europe/Paris')",
+        { date: date.toISOString() }
+      )
+      .getExists();
+  }
+
   async findAllArchived(): Promise<Month[]> {
     const archivedMonths = await MonthDao.find({
       where: {
