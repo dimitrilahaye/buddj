@@ -34,7 +34,6 @@ export class BuddjScreenReimbursements extends HTMLElement {
   private _pendingInjectedAmount = 0;
   private _pendingInjectedProjectId = '';
   private _isInjectionDrawerOpen = false;
-  private _injectionSourceAmount = 0;
   private _injectionRemainingAmount = 0;
   private _injectionTemporaryAmount = 0;
   private _injectionTransferredTotal = 0;
@@ -238,12 +237,6 @@ export class BuddjScreenReimbursements extends HTMLElement {
       renderReminder?: (options: { totalTransferred: number; targetLabel: string }) => void;
     }) | null;
     reminder?.renderReminder?.({ totalTransferred: this._reminderTransferredTotal, targetLabel: 'vos remboursements' });
-    reminder?.addEventListener('click', (event) => {
-      const target = event.target as Element;
-      if (target.closest('[data-injection-reminder-close]')) {
-        this._reminderTransferredTotal = 0;
-      }
-    });
   }
 
   private attachListeners(): void {
@@ -305,7 +298,6 @@ export class BuddjScreenReimbursements extends HTMLElement {
     const projects = this.getInjectableProjects({ projects: store.getState().projects });
     if (projectedBalance <= 0 || projects.length === 0) return;
     this._isInjectionDrawerOpen = true;
-    this._injectionSourceAmount = projectedBalance;
     this._injectionRemainingAmount = projectedBalance;
     this._injectionTemporaryAmount = projectedBalance;
     this._injectionTransferredTotal = 0;
