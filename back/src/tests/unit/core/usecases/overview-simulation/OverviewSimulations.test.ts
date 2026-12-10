@@ -3,7 +3,6 @@ import { beforeEach } from "mocha";
 import expect from "../../../../test-helpers.js";
 import OverviewSimulation from "../../../../../core/models/overview-simulation/OverviewSimulation.js";
 import GetOverviewSimulations from "../../../../../core/usecases/overview-simulation/GetOverviewSimulations.js";
-import GetOverviewSimulation from "../../../../../core/usecases/overview-simulation/GetOverviewSimulation.js";
 import CreateOverviewSimulation from "../../../../../core/usecases/overview-simulation/CreateOverviewSimulation.js";
 import UpdateOverviewSimulation from "../../../../../core/usecases/overview-simulation/UpdateOverviewSimulation.js";
 import RemoveOverviewSimulation from "../../../../../core/usecases/overview-simulation/RemoveOverviewSimulation.js";
@@ -64,31 +63,6 @@ describe("Unit | Core | Usecases | OverviewSimulation", function () {
 
       // then
       expect(result).to.deep.equal([existing()]);
-    });
-  });
-
-  describe("GetOverviewSimulation", function () {
-    it("should return the simulation", async function () {
-      // given
-      repository.findById.withArgs("simulation-id").resolves(existing());
-
-      // when
-      const result = await new GetOverviewSimulation(repository).execute({
-        id: "simulation-id",
-      });
-
-      // then
-      expect(result).to.deep.equal(existing());
-    });
-
-    it("should throw when the simulation does not exist", async function () {
-      // given
-      repository.findById.resolves(null);
-
-      // when / then
-      await expect(
-        new GetOverviewSimulation(repository).execute({ id: "unknown" })
-      ).to.be.rejectedWith(OverviewSimulationNotFoundError);
     });
   });
 

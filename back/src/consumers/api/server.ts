@@ -428,12 +428,6 @@ function buildApi(
     })
   );
   api.use(
-    routes.project.getProject(router, {
-      usecase: dependencies.getProjectUsecase,
-      dto: dependencies.projectDto,
-    })
-  );
-  api.use(
     routes.project.reApplyProject(router, {
       usecase: dependencies.reApplyProjectUsecase,
       dto: dependencies.projectDto,
@@ -503,12 +497,6 @@ function buildApi(
   api.use(
     routes.overviewSimulation.getOverviewSimulations(router, {
       usecase: dependencies.getOverviewSimulationsUsecase,
-      dto: dependencies.overviewSimulationDto,
-    })
-  );
-  api.use(
-    routes.overviewSimulation.getOverviewSimulation(router, {
-      usecase: dependencies.getOverviewSimulationUsecase,
       dto: dependencies.overviewSimulationDto,
     })
   );

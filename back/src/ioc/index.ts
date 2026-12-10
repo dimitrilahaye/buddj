@@ -118,7 +118,6 @@ import RemoveBudget from "../core/usecases/month/RemoveBudget.js";
 import AddAmountProject from "../core/usecases/project/AddAmountProject.js";
 import CreateProject from "../core/usecases/project/CreateProject.js";
 import GetAllProjectsByCategory from "../core/usecases/project/GetAllProjectsByCategory.js";
-import GetProject from "../core/usecases/project/GetProject.js";
 import ReApplyProject from "../core/usecases/project/ReApplyProject.js";
 import RemoveProject from "../core/usecases/project/RemoveProject.js";
 import RollbackProject from "../core/usecases/project/RollbackProject.js";
@@ -156,7 +155,6 @@ import getSavingsAccountTrackerDeserializer, {
   GetSavingsAccountTrackerDeserializer,
 } from "../consumers/api/deserializers/savings-account/getSavingsAccountTracker.js";
 import GetOverviewSimulations from "../core/usecases/overview-simulation/GetOverviewSimulations.js";
-import GetOverviewSimulation from "../core/usecases/overview-simulation/GetOverviewSimulation.js";
 import CreateOverviewSimulation from "../core/usecases/overview-simulation/CreateOverviewSimulation.js";
 import UpdateOverviewSimulation from "../core/usecases/overview-simulation/UpdateOverviewSimulation.js";
 import RemoveOverviewSimulation from "../core/usecases/overview-simulation/RemoveOverviewSimulation.js";
@@ -213,7 +211,6 @@ export type Deps = {
   addAmountProjectUsecase: AddAmountProject;
   createProjectUsecase: CreateProject;
   getAllProjectsByCategoryUsecase: GetAllProjectsByCategory;
-  getProjectUsecase: GetProject;
   reApplyProjectUsecase: ReApplyProject;
   removeProjectUsecase: RemoveProject;
   rollbackProjectUsecase: RollbackProject;
@@ -231,7 +228,6 @@ export type Deps = {
   deleteSavingsAccountOperationDeserializer: DeleteSavingsAccountOperationDeserializer;
   getSavingsAccountTrackerDeserializer: GetSavingsAccountTrackerDeserializer;
   getOverviewSimulationsUsecase: GetOverviewSimulations;
-  getOverviewSimulationUsecase: GetOverviewSimulation;
   createOverviewSimulationUsecase: CreateOverviewSimulation;
   updateOverviewSimulationUsecase: UpdateOverviewSimulation;
   removeOverviewSimulationUsecase: RemoveOverviewSimulation;
