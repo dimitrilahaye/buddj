@@ -32,6 +32,7 @@ const errorHandler = (
       statusCode = 404;
       break;
     case "AccountInitialBalanceError":
+    case "MonthNotArchivedError":
     case "WeeklyExpenseAmountError":
     case "AccountOutflowLabelCanNotBeEmptyError":
     case "AccountOutflowAmountMustBePositiveError":

@@ -5,4 +5,11 @@ class MonthNotFoundError extends Error {
   }
 }
 
-export { MonthNotFoundError };
+class MonthNotArchivedError extends Error {
+  constructor() {
+    super("Seul un mois archivé peut être supprimé");
+    this.name = "MonthNotArchivedError";
+  }
+}
+
+export { MonthNotArchivedError, MonthNotFoundError };
