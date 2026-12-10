@@ -2,6 +2,10 @@ import sinon from "sinon";
 import expect from "../../../test-helpers.js";
 import AccountBudgetFactory from "../../../../core/factories/AccountBudgetFactory.js";
 import WeeklyBudget from "../../../../core/models/month/account/WeeklyBudget.js";
+import {
+  AccountBudgetInitialBalanceMustBePositiveError,
+  AccountBudgetNameCantBeEmptyError,
+} from "../../../../core/errors/WeeklyBudgetErrors.js";
 
 describe("Unit | Core | Factories | AccountBudgetFactory", function () {
   describe("#create", function () {
@@ -34,5 +38,27 @@ describe("Unit | Core | Factories | AccountBudgetFactory", function () {
         endAt: null,
       });
     });
+
+    it("add-03 should refuse a name made of spaces", function () {
+      // given
+      const factory = new AccountBudgetFactory({ get: () => "uuid" });
+
+      // when / then
+      expect(() =>
+        factory.create({ name: "   ", initialBalance: 100 })
+      ).to.throw(AccountBudgetNameCantBeEmptyError);
+    });
+
+    for (const initialBalance of [0, -100]) {
+      it(`add-04 should refuse the amount ${initialBalance}`, function () {
+        // given
+        const factory = new AccountBudgetFactory({ get: () => "uuid" });
+
+        // when / then
+        expect(() =>
+          factory.create({ name: "Vacances", initialBalance })
+        ).to.throw(AccountBudgetInitialBalanceMustBePositiveError);
+      });
+    }
   });
 });

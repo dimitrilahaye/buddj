@@ -1,4 +1,8 @@
-import { AccountBudgetNameCantBeEmptyError } from "../../../errors/WeeklyBudgetErrors.js";
+import {
+  AccountBudgetBalanceCanNotBeNegativeError,
+  AccountBudgetInitialBalanceMustBePositiveError,
+  AccountBudgetNameCantBeEmptyError,
+} from "../../../errors/WeeklyBudgetErrors.js";
 import WeeklyExpense from "./WeeklyExpense.js";
 import { WeeklyExpenseNotFoundError } from "../../../errors/WeeklyExpenseErrors.js";
 
@@ -35,6 +39,21 @@ export default class WeeklyBudget {
       this.pendingFrom = props.pendingFrom;
     }
     this.calculateCurrentBalance();
+  }
+
+  static assertValid(name: string, initialBalance: number) {
+    if (name.trim().length === 0) {
+      throw new AccountBudgetNameCantBeEmptyError();
+    }
+    if (initialBalance <= 0) {
+      throw new AccountBudgetInitialBalanceMustBePositiveError();
+    }
+  }
+
+  assertBalanceIsNotNegative() {
+    if (this.currentBalance < 0) {
+      throw new AccountBudgetBalanceCanNotBeNegativeError();
+    }
   }
 
   isPending() {
