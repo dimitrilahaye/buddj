@@ -103,7 +103,34 @@ function startOfMonth(day: string): string {
   return `${day.slice(0, 7)}-01`;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Nombre de tranches (jours, semaines ou mois) couvertes par [from, to], calculé sans les générer */
+function countBuckets(
+  from: string,
+  to: string,
+  granularity: "day" | "week" | "month"
+): number {
+  switch (granularity) {
+    case "day":
+      return (fromIso(to).getTime() - fromIso(from).getTime()) / DAY_MS + 1;
+    case "week":
+      return (
+        (fromIso(startOfWeek(to)).getTime() -
+          fromIso(startOfWeek(from)).getTime()) /
+          (7 * DAY_MS) +
+        1
+      );
+    case "month": {
+      const [fromYear, fromMonth] = from.split("-").map(Number);
+      const [toYear, toMonth] = to.split("-").map(Number);
+      return (toYear - fromYear) * 12 + (toMonth - fromMonth) + 1;
+    }
+  }
+}
+
 export default {
+  countBuckets,
   isCalendarDay,
   parisDayOf,
   parisMidnight,

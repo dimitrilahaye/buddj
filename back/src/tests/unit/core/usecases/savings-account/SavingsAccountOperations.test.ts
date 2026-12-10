@@ -13,6 +13,7 @@ import {
   SavingsAccountOperationAmountMustBePositiveError,
   SavingsAccountOperationNotFoundError,
   SavingsAccountTrackerRangeError,
+  SavingsAccountTrackerRangeTooLongError,
 } from "../../../../../core/errors/SavingsAccountErrors.js";
 import {
   idProviderStub,
@@ -267,6 +268,39 @@ describe("Unit | Core | Usecases | SavingsAccount", function () {
           to: "2026-11-01",
         })
       ).to.be.rejectedWith(SavingsAccountTrackerRangeError);
+    });
+
+    it("range-01 should reject a range of more than 400 buckets", async function () {
+      // given
+      savingsAccountRepositoryStub.findById.resolves(account());
+      const usecase = new GetSavingsAccountTracker(savingsAccountRepositoryStub);
+
+      // when / then : 401 semaines
+      await expect(
+        usecase.execute({
+          savingsAccountId: "account-id",
+          granularity: "week",
+          from: "2026-01-05",
+          to: "2033-09-05",
+        })
+      ).to.be.rejectedWith(SavingsAccountTrackerRangeTooLongError);
+    });
+
+    it("range-02 should accept a range of 400 buckets", async function () {
+      // given
+      savingsAccountRepositoryStub.findById.resolves(account());
+      const usecase = new GetSavingsAccountTracker(savingsAccountRepositoryStub);
+
+      // when : 400 semaines
+      const tracker = await usecase.execute({
+        savingsAccountId: "account-id",
+        granularity: "week",
+        from: "2026-01-05",
+        to: "2033-09-04",
+      });
+
+      // then
+      expect(tracker.buckets).to.have.length(400);
     });
   });
 });

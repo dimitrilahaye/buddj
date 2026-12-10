@@ -1,8 +1,13 @@
 import TrackedSpendingRepository from "../../ports/repositories/TrackedSpendingRepository.js";
-import GetSpendingTrackerCommand from "../../commands/GetSpendingTrackerCommand.js";
+import GetSpendingTrackerCommand, {
+  MAX_TRACKER_BUCKETS,
+} from "../../commands/GetSpendingTrackerCommand.js";
 import SpendingTracker from "../../models/spending-tracker/SpendingTracker.js";
 import ParisCalendar from "../../models/spending-tracker/ParisCalendar.js";
-import { SpendingTrackerRangeError } from "../../errors/SpendingTrackerErrors.js";
+import {
+  SpendingTrackerRangeError,
+  SpendingTrackerRangeTooLongError,
+} from "../../errors/SpendingTrackerErrors.js";
 
 export default class GetSpendingTracker {
   constructor(
@@ -12,6 +17,12 @@ export default class GetSpendingTracker {
   async execute(command: GetSpendingTrackerCommand): Promise<SpendingTracker> {
     if (command.from > command.to) {
       throw new SpendingTrackerRangeError();
+    }
+    if (
+      ParisCalendar.countBuckets(command.from, command.to, command.granularity) >
+      MAX_TRACKER_BUCKETS
+    ) {
+      throw new SpendingTrackerRangeTooLongError();
     }
 
     const entries = await this.trackedSpendingRepository.findBetween(
