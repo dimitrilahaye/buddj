@@ -142,7 +142,7 @@ describe('infos des écrans', () => {
 
     const dialog = infoDialog('Sorties annuelles');
     expect(within(dialog).getByRole('heading', { name: 'Sorties annuelles' })).toBeTruthy();
-    expect(within(dialog).getByText(/ce qu’il faut mettre de côté chaque mois/)).toBeTruthy();
+    expect(within(dialog).getByText(/s’ajoutent d’elles-mêmes au mois concerné/)).toBeTruthy();
     expect(isOpen('Sorties annuelles')).toBe(true);
   });
 
