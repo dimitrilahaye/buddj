@@ -28,6 +28,11 @@ export default class YearlyOutflows {
     if (saving.month < 1 || saving.month > 12) {
       throw new YearlySavingsAddError();
     }
+    if (saving.type === "outflow") {
+      assertValidSaving(saving.label, saving.amount);
+    } else {
+      assertValidSaving(saving.name, saving.initialBalance);
+    }
     switch (saving.type) {
       case "outflow":
         this.outflowsList.push(saving);
@@ -41,12 +46,7 @@ export default class YearlyOutflows {
   }
 
   update(id: string, label: string, amount: number) {
-    if (label.trim().length === 0) {
-      throw new YearlySavingLabelCanNotBeEmptyError();
-    }
-    if (amount <= 0) {
-      throw new YearlySavingAmountMustBePositiveError();
-    }
+    assertValidSaving(label, amount);
     const outflowIndex = this.outflowsList.findIndex((o) => o.id === id);
     if (outflowIndex !== -1) {
       const current = this.outflowsList[outflowIndex];
@@ -86,5 +86,14 @@ export default class YearlyOutflows {
     if (!outflow && !budget) {
       throw new YearlySavingsIdDoesNotExistError();
     }
+  }
+}
+
+function assertValidSaving(label: string, amount: number) {
+  if (label.trim().length === 0) {
+    throw new YearlySavingLabelCanNotBeEmptyError();
+  }
+  if (amount <= 0) {
+    throw new YearlySavingAmountMustBePositiveError();
   }
 }

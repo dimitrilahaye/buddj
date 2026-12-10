@@ -2,6 +2,8 @@ import expect from "../../../../test-helpers.js";
 import YearlyOutflow from "../../../../../core/models/yearly-outflows/YearlyOutflow.js";
 import YearlyOutflows from "../../../../../core/models/yearly-outflows/YearlyOutflows.js";
 import {
+  YearlySavingAmountMustBePositiveError,
+  YearlySavingLabelCanNotBeEmptyError,
   YearlySavingsAddError,
   YearlySavingsIdDoesNotExistError,
 } from "../../../../../core/errors/YearlyOutflowsErrors.js";
@@ -45,6 +47,37 @@ describe("Unit | Core | Models | Yearly outflows | YearlyOutflows", () => {
   });
 
   describe("#add", () => {
+    const outflow = (label: string, amount: number) =>
+      new YearlyOutflow({ id: "id", month: 12, label, amount });
+    const budget = (name: string, initialBalance: number) =>
+      new YearlyBudget({ id: "id", month: 12, name, initialBalance });
+
+    for (const saving of [outflow("  ", 10), budget("", 10)]) {
+      it(`add-05 should refuse a ${saving.type} with a blank label`, () => {
+        // given
+        const yearlyOutflows = new YearlyOutflows([]);
+
+        // when / then
+        expect(() => yearlyOutflows.add(saving)).to.throw(
+          YearlySavingLabelCanNotBeEmptyError
+        );
+        expect(yearlyOutflows.getAll()).to.have.length(0);
+      });
+    }
+
+    for (const saving of [outflow("Taxe foncière", 0), budget("Noël", -50)]) {
+      it(`add-06 should refuse a ${saving.type} with an amount not above 0`, () => {
+        // given
+        const yearlyOutflows = new YearlyOutflows([]);
+
+        // when / then
+        expect(() => yearlyOutflows.add(saving)).to.throw(
+          YearlySavingAmountMustBePositiveError
+        );
+        expect(yearlyOutflows.getAll()).to.have.length(0);
+      });
+    }
+
     describe("When month is not correct", () => {
       it("should throw an error", () => {
         // given
