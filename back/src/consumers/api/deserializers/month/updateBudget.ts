@@ -13,7 +13,7 @@ const deserializer: UpdateBudgetDeserializer = (params: any, body: any) => {
     Koi.validate(params.budgetId).uuid();
     Koi.validate(body.name).string();
   } catch (e: any) {
-    throw new SerializationError("addBudget", e.message);
+    throw new SerializationError("updateBudget", e.message);
   }
 
   return {

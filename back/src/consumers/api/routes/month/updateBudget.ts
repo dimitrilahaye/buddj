@@ -21,7 +21,7 @@ function updateBudget(
         const command = deserializer(params, body);
         const month = await usecase.execute(command);
         const data = dto(month);
-        res.status(201).send({ success: true, data });
+        res.status(200).send({ success: true, data });
       } catch (e) {
         next(e);
       }
