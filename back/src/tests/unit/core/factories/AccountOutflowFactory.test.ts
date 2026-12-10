@@ -2,6 +2,10 @@ import sinon from "sinon";
 import expect from "../../../test-helpers.js";
 import AccountOutflow from "../../../../core/models/month/account/AccountOutflow.js";
 import AccountOutflowFactory from "../../../../core/factories/AccountOutflowFactory.js";
+import {
+  AccountOutflowAmountMustBePositiveError,
+  AccountOutflowLabelCanNotBeEmptyError,
+} from "../../../../core/errors/AccountOuflowErrors.js";
 
 describe("Unit | Core | Factories | AccountOutflowFactory", function () {
   describe("#create", function () {
@@ -32,5 +36,29 @@ describe("Unit | Core | Factories | AccountOutflowFactory", function () {
         isYearly: false,
       });
     });
+
+    for (const label of ["", "   "]) {
+      it(`add-01 should refuse the label ${JSON.stringify(label)}`, function () {
+        // given
+        const factory = new AccountOutflowFactory({ get: () => "uuid" });
+
+        // when / then
+        expect(() => factory.create({ label, amount: 10 })).to.throw(
+          AccountOutflowLabelCanNotBeEmptyError
+        );
+      });
+    }
+
+    for (const amount of [0, -10]) {
+      it(`add-02 should refuse the amount ${amount}`, function () {
+        // given
+        const factory = new AccountOutflowFactory({ get: () => "uuid" });
+
+        // when / then
+        expect(() => factory.create({ label: "Tandem", amount })).to.throw(
+          AccountOutflowAmountMustBePositiveError
+        );
+      });
+    }
   });
 });

@@ -3,6 +3,24 @@ import sinon from "sinon";
 import Month from "../../../../core/models/month/Month.js";
 import MonthFactory from "../../../../core/factories/MonthFactory.js";
 import { AccountInitialBalanceError } from "../../../../core/errors/AccountErrors.js";
+import {
+  AccountOutflowAmountMustBePositiveError,
+  AccountOutflowLabelCanNotBeEmptyError,
+} from "../../../../core/errors/AccountOuflowErrors.js";
+
+function monthCommand(overrides: {
+  outflows?: { label: string; amount: number }[];
+  weeklyBudgets?: { name: string; initialBalance: number; expenses?: any[] }[];
+}) {
+  return {
+    date: new Date(),
+    initialBalance: 2000,
+    outflows: overrides.outflows ?? [{ label: "Loyer", amount: 800 }],
+    weeklyBudgets: overrides.weeklyBudgets ?? [
+      { name: "Courses", initialBalance: 200, expenses: [] },
+    ],
+  };
+}
 
 describe("Unit | Core | Factories | MonthFactory", function () {
   describe("#create", function () {
@@ -133,6 +151,28 @@ describe("Unit | Core | Factories | MonthFactory", function () {
       // when / then
       expect(() => factory.create(command)).to.throw(
         AccountInitialBalanceError
+      );
+    });
+
+    it("month-new-01 should refuse an outflow with an empty label", function () {
+      // given
+      const factory = new MonthFactory({ get: () => "uuid" });
+      const command = monthCommand({ outflows: [{ label: "  ", amount: 10 }] });
+
+      // when / then
+      expect(() => factory.create(command)).to.throw(
+        AccountOutflowLabelCanNotBeEmptyError
+      );
+    });
+
+    it("month-new-01 should refuse an outflow with an amount not above 0", function () {
+      // given
+      const factory = new MonthFactory({ get: () => "uuid" });
+      const command = monthCommand({ outflows: [{ label: "Loyer", amount: -1 }] });
+
+      // when / then
+      expect(() => factory.create(command)).to.throw(
+        AccountOutflowAmountMustBePositiveError
       );
     });
   });
