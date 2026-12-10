@@ -3,12 +3,24 @@ import { NextFunction, Request, Response } from "express";
 export const UNEXPECTED_ERROR_MESSAGE =
   "Une erreur inattendue est survenue, veuillez réessayer";
 
+const MALFORMED_JSON_MESSAGE = "Le corps de la requête n'est pas un JSON valide";
+
+/** Erreur levée par express.json() quand le corps n'est pas un JSON valide */
+function isMalformedJsonBody(error: Error) {
+  return (error as Error & { type?: string }).type === "entity.parse.failed";
+}
+
 const errorHandler = (
   error: Error,
   request: Request,
   response: Response,
   next: NextFunction
 ) => {
+  if (isMalformedJsonBody(error)) {
+    console.error(400, error.message);
+    response.status(400).json({ success: false, message: MALFORMED_JSON_MESSAGE });
+    return;
+  }
   let statusCode: number;
   switch (error.name) {
     case "UpdateExpenseCommandError":
