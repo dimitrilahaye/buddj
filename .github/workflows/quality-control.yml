@@ -39,7 +39,7 @@ jobs:
     - name: 🟢 Back — Use Node
       uses: actions/setup-node@v7
       with:
-        node-version: "26.14.0"
+        node-version: "26.15.0"
 
     - name: 📦 Back — Install
       working-directory: ./back
@@ -85,7 +85,7 @@ jobs:
     - name: 🟢 Front — Use Node
       uses: actions/setup-node@v7
       with:
-        node-version: "26.14.0"
+        node-version: "26.15.0"
 
     - name: 📦 Front — Install
       working-directory: ./front-v3
