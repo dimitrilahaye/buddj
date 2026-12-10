@@ -105,6 +105,61 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
     });
   });
 
+  describe("#existsForCalendarMonth", function () {
+    async function saveMonthDatedAt(isoDate: string) {
+      const factory = new MonthFactory(new IdProvider());
+      const month = factory.create({
+        date: new Date(isoDate),
+        initialBalance: 2000,
+        outflows: [],
+        weeklyBudgets: [],
+      });
+      await new MonthRepository().save(month);
+    }
+
+    it("month-new-02 should find a month stored on the first day at midnight UTC", async function () {
+      // given
+      await saveMonthDatedAt("2026-12-01T00:00:00.000Z");
+
+      // when / then
+      expect(
+        await new MonthRepository().existsForCalendarMonth(
+          new Date("2026-12-01T00:00:00.000Z")
+        )
+      ).to.be.true;
+    });
+
+    it("month-new-02 should find a month stored on the first day at midnight in Paris", async function () {
+      // given
+      await saveMonthDatedAt("2026-11-30T23:00:00.000Z");
+
+      // when / then
+      expect(
+        await new MonthRepository().existsForCalendarMonth(
+          new Date("2026-12-01T00:00:00.000Z")
+        )
+      ).to.be.true;
+    });
+
+    it("month-new-02 should not find another calendar month", async function () {
+      // given
+      await saveMonthDatedAt("2026-12-01T00:00:00.000Z");
+
+      // when / then
+      const repository = new MonthRepository();
+      expect(
+        await repository.existsForCalendarMonth(
+          new Date("2027-01-01T00:00:00.000Z")
+        )
+      ).to.be.false;
+      expect(
+        await repository.existsForCalendarMonth(
+          new Date("2026-11-01T00:00:00.000Z")
+        )
+      ).to.be.false;
+    });
+  });
+
   describe("#findAllUnarchived", function () {
     it("should return all unarchived months", async function () {
       // given

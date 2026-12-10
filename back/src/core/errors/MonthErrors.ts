@@ -12,4 +12,11 @@ class MonthNotArchivedError extends Error {
   }
 }
 
-export { MonthNotArchivedError, MonthNotFoundError };
+class MonthAlreadyExistsError extends Error {
+  constructor() {
+    super("Ce mois existe déjà");
+    this.name = "MonthAlreadyExistsError";
+  }
+}
+
+export { MonthAlreadyExistsError, MonthNotArchivedError, MonthNotFoundError };
