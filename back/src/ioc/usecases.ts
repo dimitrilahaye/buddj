@@ -33,7 +33,6 @@ import DeleteMonthlyTemplate from "../core/usecases/monthly-template/DeleteMonth
 import AddAmountProject from "../core/usecases/project/AddAmountProject.js";
 import CreateProject from "../core/usecases/project/CreateProject.js";
 import GetAllProjectsByCategory from "../core/usecases/project/GetAllProjectsByCategory.js";
-import GetProject from "../core/usecases/project/GetProject.js";
 import ReApplyProject from "../core/usecases/project/ReApplyProject.js";
 import RemoveProject from "../core/usecases/project/RemoveProject.js";
 import RollbackProject from "../core/usecases/project/RollbackProject.js";
@@ -50,7 +49,6 @@ import UpdateSavingsAccountOperation from "../core/usecases/savings-account/Upda
 import DeleteSavingsAccountOperation from "../core/usecases/savings-account/DeleteSavingsAccountOperation.js";
 import GetSavingsAccountTracker from "../core/usecases/savings-account/GetSavingsAccountTracker.js";
 import GetOverviewSimulations from "../core/usecases/overview-simulation/GetOverviewSimulations.js";
-import GetOverviewSimulation from "../core/usecases/overview-simulation/GetOverviewSimulation.js";
 import CreateOverviewSimulation from "../core/usecases/overview-simulation/CreateOverviewSimulation.js";
 import UpdateOverviewSimulation from "../core/usecases/overview-simulation/UpdateOverviewSimulation.js";
 import RemoveOverviewSimulation from "../core/usecases/overview-simulation/RemoveOverviewSimulation.js";
@@ -226,8 +224,6 @@ const getAllProjectsByCategoryUsecase = new GetAllProjectsByCategory(
   projectRepository
 );
 
-const getProjectUsecase = new GetProject(projectRepository);
-
 const reApplyProjectUsecase = new ReApplyProject(projectRepository);
 
 const removeProjectUsecase = new RemoveProject(projectRepository);
@@ -269,10 +265,6 @@ const getSavingsAccountTrackerUsecase = new GetSavingsAccountTracker(
 );
 
 const getOverviewSimulationsUsecase = new GetOverviewSimulations(
-  overviewSimulationRepository
-);
-
-const getOverviewSimulationUsecase = new GetOverviewSimulation(
   overviewSimulationRepository
 );
 
@@ -328,7 +320,6 @@ export {
   addAmountProjectUsecase,
   createProjectUsecase,
   getAllProjectsByCategoryUsecase,
-  getProjectUsecase,
   reApplyProjectUsecase,
   removeProjectUsecase,
   rollbackProjectUsecase,
@@ -342,7 +333,6 @@ export {
   deleteSavingsAccountOperationUsecase,
   getSavingsAccountTrackerUsecase,
   getOverviewSimulationsUsecase,
-  getOverviewSimulationUsecase,
   createOverviewSimulationUsecase,
   updateOverviewSimulationUsecase,
   removeOverviewSimulationUsecase,

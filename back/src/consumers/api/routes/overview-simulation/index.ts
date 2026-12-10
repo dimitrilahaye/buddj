@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
 import GetOverviewSimulations from "../../../../core/usecases/overview-simulation/GetOverviewSimulations.js";
-import GetOverviewSimulation from "../../../../core/usecases/overview-simulation/GetOverviewSimulation.js";
 import CreateOverviewSimulation, {
   CreateOverviewSimulationCommand,
 } from "../../../../core/usecases/overview-simulation/CreateOverviewSimulation.js";
@@ -37,29 +36,6 @@ function getOverviewSimulations(
       next(e);
     }
   });
-}
-
-function getOverviewSimulation(
-  router: Router,
-  {
-    usecase,
-    dto,
-  }: { usecase: GetOverviewSimulation; dto: OverviewSimulationDtoBuilder }
-) {
-  return router.get(
-    `${PATH}/:simulationId`,
-    requestValidator({ params: idParams }),
-    async (req, res, next) => {
-      try {
-        const simulation = await usecase.execute({
-          id: req.params.simulationId,
-        });
-        res.status(200).send({ success: true, data: dto(simulation) });
-      } catch (e) {
-        next(e);
-      }
-    }
-  );
 }
 
 function createOverviewSimulation(
@@ -136,7 +112,6 @@ function removeOverviewSimulation(
 
 export {
   getOverviewSimulations,
-  getOverviewSimulation,
   createOverviewSimulation,
   updateOverviewSimulation,
   removeOverviewSimulation,

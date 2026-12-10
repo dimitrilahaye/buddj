@@ -8,10 +8,7 @@ import {
   mockedServer,
 } from "../../../../integration/consumers/test-helpers.js";
 import deps, { Deps } from "../../../../../ioc/index.js";
-import {
-  OverviewSimulationNameCanNotBeEmptyError,
-  OverviewSimulationNotFoundError,
-} from "../../../../../core/errors/OverviewSimulationErrors.js";
+import { OverviewSimulationNameCanNotBeEmptyError } from "../../../../../core/errors/OverviewSimulationErrors.js";
 
 const SIMULATION_ID = "7a5b8c62-4b7e-4c0e-9c3e-1f2d3e4f5a6b";
 
@@ -64,42 +61,6 @@ describe("Integration | Consumers | Routes | /overview-simulations", function ()
       success: true,
       data: ["dto-a", "dto-b"],
     });
-  });
-
-  it("GET by id should return the dto of the simulation", async function () {
-    // given
-    const execute = sinon.stub().resolves("simulation");
-    const cookie = await serverWith({
-      getOverviewSimulationUsecase: { execute } as any,
-      overviewSimulationDto: (() => "dto") as any,
-    });
-
-    // when
-    const response = await request(server)
-      .get(`/overview-simulations/${SIMULATION_ID}`)
-      .set("Cookie", cookie);
-
-    // then
-    expect(response.statusCode).to.equal(200);
-    expect(response.body.data).to.equal("dto");
-    expect(execute).to.have.been.calledOnceWith({ id: SIMULATION_ID });
-  });
-
-  it("GET by id should return 404 when the simulation does not exist", async function () {
-    // given
-    const cookie = await serverWith({
-      getOverviewSimulationUsecase: {
-        execute: sinon.stub().rejects(new OverviewSimulationNotFoundError()),
-      } as any,
-    });
-
-    // when
-    const response = await request(server)
-      .get(`/overview-simulations/${SIMULATION_ID}`)
-      .set("Cookie", cookie);
-
-    // then
-    expect(response.statusCode).to.equal(404);
   });
 
   it("POST should create the simulation and return 201", async function () {
