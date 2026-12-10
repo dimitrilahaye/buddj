@@ -6,6 +6,7 @@ export default class AccountOutflowFactory {
     }
 
     create(command: any): AccountOutflow {
+        AccountOutflow.assertValid(command.label, command.amount);
         return new AccountOutflow({
             id: this.idProvider.get(),
             amount: command.amount,

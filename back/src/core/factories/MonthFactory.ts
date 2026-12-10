@@ -18,6 +18,7 @@ export default class MonthFactory {
       id: this.idProvider.get(),
       currentBalance: command.initialBalance,
       outflows: command.outflows.map((outflow) => {
+        AccountOutflow.assertValid(outflow.label, outflow.amount);
         return new AccountOutflow({
           id: this.idProvider.get(),
           amount: outflow.amount,

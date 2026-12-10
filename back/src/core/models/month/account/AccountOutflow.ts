@@ -41,13 +41,17 @@ export default class AccountOutflow {
     this.isChecked = false;
   }
 
-  update(label: string, amount: number) {
+  static assertValid(label: string, amount: number) {
     if (label.trim().length === 0) {
       throw new AccountOutflowLabelCanNotBeEmptyError();
     }
     if (amount <= 0) {
       throw new AccountOutflowAmountMustBePositiveError();
     }
+  }
+
+  update(label: string, amount: number) {
+    AccountOutflow.assertValid(label, amount);
     this.label = label;
     this.amount = Number(amount.toFixed(2));
   }
