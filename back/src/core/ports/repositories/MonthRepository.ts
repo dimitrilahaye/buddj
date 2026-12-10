@@ -28,7 +28,7 @@ export default interface MonthRepository {
     weeklyId: string
   ): Promise<void>;
 
-  deleteExpense(expenseId: string): Promise<void>;
+  deleteExpense(month: Month, weeklyId: string, expenseId: string): Promise<void>;
 
   deleteOutflow(outflowId: string): Promise<void>;
 

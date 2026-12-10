@@ -36,12 +36,14 @@ describe("Unit | Core | Usecases | DeleteExpense", function () {
     expect(
       foundMonth.deleteExpenseFromWeeklyBudget
     ).to.have.been.calledOnceWith(command.weeklyId, command.expenseId);
+    // atomic-03 : la suppression et le nouveau solde passent par une seule opération du repository
     expect(monthRepositoryStub.deleteExpense).to.have.been.calledOnceWith(
+      foundMonth,
+      command.weeklyId,
       command.expenseId
     );
-    expect(
-      monthRepositoryStub.updateWeeklyBudgetCurrentBalance
-    ).to.have.been.calledOnceWith(foundMonth, command.weeklyId);
+    expect(monthRepositoryStub.updateWeeklyBudgetCurrentBalance).not.to.have
+      .been.called;
     expect(eventPublisherStub.publish).to.have.been.calledOnceWithExactly(
       "expenseDeleted",
       { expenseId: command.expenseId }
