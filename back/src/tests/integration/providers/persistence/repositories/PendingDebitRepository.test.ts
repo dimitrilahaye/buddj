@@ -181,5 +181,44 @@ describe("Integration | Providers | Persistence | Repositories | PendingDebitRep
       });
       expect(pendingDebits.outflows).to.have.length(2);
     });
+
+    it("pending-01 should only carry over budgets with money left or unchecked expenses", async () => {
+      // Given
+      const checkedExpense = (id: string, amount: number) =>
+        new WeeklyExpense({ id, amount, label: "Courses", isChecked: true, date: new Date() });
+      const budgetWithMoneyLeft = new WeeklyBudget({
+        id: "0b9c7b0e-6a39-4d3c-9f0f-5a8f3a2a1c01",
+        initialBalance: 200,
+        name: "Courses",
+        expenses: [checkedExpense("0b9c7b0e-6a39-4d3c-9f0f-5a8f3a2a1c02", 188)],
+      });
+      const emptiedBudget = new WeeklyBudget({
+        id: "0b9c7b0e-6a39-4d3c-9f0f-5a8f3a2a1c03",
+        initialBalance: 200,
+        name: "Sorties",
+        expenses: [checkedExpense("0b9c7b0e-6a39-4d3c-9f0f-5a8f3a2a1c04", 200)],
+      });
+      const month = new Month({
+        id: "0b9c7b0e-6a39-4d3c-9f0f-5a8f3a2a1c05",
+        date: new Date("2026-11-01"),
+        isArchived: true,
+        account: new Account({
+          id: "0b9c7b0e-6a39-4d3c-9f0f-5a8f3a2a1c06",
+          currentBalance: 1000,
+          outflows: [],
+          weeklyBudgets: [budgetWithMoneyLeft, emptiedBudget],
+        }),
+      });
+      await MonthDao.save(MonthDao.fromDomain(month));
+
+      // When
+      const pendingDebits = await new PendingDebitRepository().getAll();
+
+      // Then
+      expect(pendingDebits.budgets.map((budget) => budget.id)).to.deep.equal([
+        budgetWithMoneyLeft.id,
+      ]);
+      expect(pendingDebits.budgets[0].initialBalance).to.equal(12);
+    });
   });
 });

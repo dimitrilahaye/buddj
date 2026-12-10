@@ -15,7 +15,7 @@ export default class TypeOrmPendingDebitRepository
       const foundBudgets = month.account.weeklyBudgets.filter(
         (budget) =>
           budget.currentBalance > 0 ||
-          budget.expenses.filter((expense) => expense.isChecked === false)
+          budget.expenses.some((expense) => expense.isChecked === false)
       );
       return foundBudgets.map(
         (budget) => new PendingBudget(budget, month.date)
