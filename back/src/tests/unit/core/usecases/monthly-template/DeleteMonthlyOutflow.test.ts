@@ -1,6 +1,9 @@
 import expect from "../../../../test-helpers.js";
 import DeleteMonthlyOutflow from "../../../../../core/usecases/monthly-template/DeleteMonthlyOutflow.js";
-import { MonthlyTemplateDoesNotExistError } from "../../../../../core/errors/MonthlyTemplateErrors.js";
+import {
+  MonthlyTemplateDoesNotExistError,
+  MonthlyOutflowTemplateNotFoundError,
+} from "../../../../../core/errors/MonthlyTemplateErrors.js";
 import {
   monthlyBudgetTemplateRepositoryStub,
   monthlyOutflowTemplateRepositoryStub,
@@ -16,6 +19,28 @@ describe("Unit | Core | Usecases | DeleteMonthlyOutflow", function () {
   });
 
   it("should return updated template", async () => {});
+
+  describe("when the line does not belong to the template", () => {
+    it("tpl-del-02 should throw and delete nothing", async () => {
+      // given
+      const command = { templateId: "template-id", outflowId: "other-template-line" };
+      monthlyTemplateRepositoryStub.getById.resolves({
+        id: command.templateId,
+        removeOutflow: sinon.stub().throws(new MonthlyOutflowTemplateNotFoundError()),
+      });
+      monthlyOutflowTemplateRepositoryStub.getAllByTemplateId.resolves([]);
+      monthlyBudgetTemplateRepositoryStub.getAllByTemplateId.resolves([]);
+      const usecase = new DeleteMonthlyOutflow(
+        monthlyTemplateRepositoryStub,
+        monthlyOutflowTemplateRepositoryStub,
+        monthlyBudgetTemplateRepositoryStub
+      );
+
+      // when / then
+      await expect(usecase.execute(command)).to.be.rejectedWith(MonthlyOutflowTemplateNotFoundError);
+      expect(monthlyOutflowTemplateRepositoryStub.deleteById).to.not.have.been.called;
+    });
+  });
   describe("when template does not exist", () => {
     it("should throw an error", async () => {
       // given

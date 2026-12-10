@@ -48,10 +48,16 @@ export default class MonthlyTemplate {
   }
 
   removeOutflow(outflowId: string) {
+    if (!this.outflows.some((o) => o.id === outflowId)) {
+      throw new MonthlyOutflowTemplateNotFoundError();
+    }
     this.outflows = this.outflows.filter((o) => o.id !== outflowId);
   }
 
   removeBudget(budgetId: string) {
+    if (!this.budgets.some((b) => b.id === budgetId)) {
+      throw new MonthlyBudgetTemplateNotFoundError();
+    }
     this.budgets = this.budgets.filter((b) => b.id !== budgetId);
   }
 
