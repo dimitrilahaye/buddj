@@ -20,7 +20,7 @@ describe("Integration | Consumers | Routes | PATCH /months/:monthId/budgets/:bud
       server.close();
     });
 
-    it("should return a 200 on happy path", async function () {
+    it("budget-patch-01 should return a 200 on happy path", async function () {
       // given
       const command: UpdateBudgetCommand = {
         monthId: "a0c3861c-1383-4ef3-8c6b-167dcddd8f78",
@@ -68,7 +68,7 @@ describe("Integration | Consumers | Routes | PATCH /months/:monthId/budgets/:bud
       expect(
         (depsStub.updateBudgetUsecase.execute as SinonStub).args
       ).to.deep.equal([[command]]);
-      expect(response.statusCode).to.be.equal(201);
+      expect(response.statusCode).to.be.equal(200);
       expect(response.body.success).to.be.true;
       expect(response.body.data).to.be.equal(dto);
     });
@@ -94,6 +94,7 @@ describe("Integration | Consumers | Routes | PATCH /months/:monthId/budgets/:bud
       // then
       expect(response.statusCode).to.be.equal(400);
       expect(response.body.success).to.be.false;
+      expect(response.body.message).to.match(/^updateBudget:/);
     });
 
     it("should return 404 error if a model is not found", async function () {
