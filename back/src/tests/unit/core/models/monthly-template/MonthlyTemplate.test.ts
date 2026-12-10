@@ -2,7 +2,11 @@ import expect, { Clock } from "../../../../test-helpers.js";
 import MonthlyTemplate from "../../../../../core/models/monthly-template/MonthlyTemplate.js";
 import MonthlyWeeklyBudgetTemplate from "../../../../../core/models/monthly-template/MonthlyBudgetTemplate.js";
 import MonthlyOutflowTemplate from "../../../../../core/models/monthly-template/MonthlyOutflowTemplate.js";
-import { MonthlyTemplateNameCanNotBeEmptyError } from "../../../../../core/errors/MonthlyTemplateErrors.js";
+import {
+  MonthlyBudgetTemplateNotFoundError,
+  MonthlyOutflowTemplateNotFoundError,
+  MonthlyTemplateNameCanNotBeEmptyError,
+} from "../../../../../core/errors/MonthlyTemplateErrors.js";
 import { resetStubs } from "../../usecases/test-helpers.js";
 import { after } from "mocha";
 
@@ -117,7 +121,25 @@ describe("Unit | Core | Models | Template | MonthlyTemplate", function () {
   });
 
   describe("#removeOutflow", () => {
-    it("should delete the outflow", function () {
+    it("tpl-del-02 should refuse an outflow that is not in the template", function () {
+      // given
+      const template = new MonthlyTemplate({
+        id: "id",
+        name: "template",
+        isDefault: true,
+        outflows: [
+          new MonthlyOutflowTemplate({ id: "mine", label: "outflow", amount: 10 }),
+        ],
+      });
+
+      // when / then
+      expect(() => template.removeOutflow("other-template-outflow")).to.throw(
+        MonthlyOutflowTemplateNotFoundError
+      );
+      expect(template.outflows).to.have.length(1);
+    });
+
+    it("tpl-del-01 should delete the outflow", function () {
       // given
       const outflowId = "id";
       const props = {
@@ -143,7 +165,29 @@ describe("Unit | Core | Models | Template | MonthlyTemplate", function () {
   });
 
   describe("#removeBudget", () => {
-    it("should delete the budget", function () {
+    it("tpl-del-04 should refuse a budget that is not in the template", function () {
+      // given
+      const template = new MonthlyTemplate({
+        id: "id",
+        name: "template",
+        isDefault: true,
+        budgets: [
+          new MonthlyWeeklyBudgetTemplate({
+            id: "mine",
+            name: "Semaine 1",
+            initialBalance: 200,
+          }),
+        ],
+      });
+
+      // when / then
+      expect(() => template.removeBudget("other-template-budget")).to.throw(
+        MonthlyBudgetTemplateNotFoundError
+      );
+      expect(template.budgets).to.have.length(1);
+    });
+
+    it("tpl-del-03 should delete the budget", function () {
       // given
       const budgetId = "id";
       const props = {
