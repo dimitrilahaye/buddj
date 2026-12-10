@@ -356,7 +356,8 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       await repository.save(month);
 
       // when
-      await repository.deleteExpense(expense.id);
+      month.deleteExpenseFromWeeklyBudget(weeklyId, expense.id);
+      await repository.deleteExpense(month, weeklyId, expense.id);
 
       // then
       const persistedExpense = await WeeklyExpenseDao.findOneBy({
@@ -367,6 +368,34 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
         id: weeklyId,
       });
       expect(persistedExpense).not.to.be.oneOf(persistedWeeklyBudget.expenses);
+      expect(Number(persistedWeeklyBudget.currentBalance)).to.equal(
+        month.account.weeklyBudgets[0].currentBalance
+      );
+    });
+
+    it("atomic-03 should keep the expense when the budget balance can not be written", async () => {
+      // given
+      const monthDao = await insertUnarchivedMonth();
+      const month = monthDao.toDomain();
+      const repository = new MonthRepository();
+      const weekly = month.account.weeklyBudgets[0];
+      const expense = new WeeklyExpenseFactory(new IdProvider()).create({
+        amount: 10,
+        label: "JOW",
+      });
+      month.addExpenseToWeeklyBudget(weekly.id, expense);
+      await repository.save(month);
+      month.deleteExpenseFromWeeklyBudget(weekly.id, expense.id);
+      // solde illisible pour Postgres : la seconde écriture échoue
+      (weekly as any).currentBalance = "not-a-number";
+
+      // when
+      await expect(
+        repository.deleteExpense(month, weekly.id, expense.id)
+      ).to.be.rejected;
+
+      // then
+      expect(await WeeklyExpenseDao.findOneBy({ id: expense.id })).not.to.be.null;
     });
   });
 

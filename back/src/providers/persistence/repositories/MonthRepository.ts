@@ -154,8 +154,24 @@ export default class TypeOrmMonthRepository implements MonthRepository {
     return dao.toDomain();
   }
 
-  async deleteExpense(expenseId: string): Promise<void> {
-    await WeeklyExpenseDao.getRepository().delete(expenseId);
+  async deleteExpense(
+    month: Month,
+    weeklyId: string,
+    expenseId: string
+  ): Promise<void> {
+    const weekly = month.account.weeklyBudgets.find(
+      (weekly) => weekly.id === weeklyId
+    );
+    await WeeklyExpenseDao.getRepository().manager.transaction(
+      async (manager) => {
+        await manager.delete(WeeklyExpenseDao, expenseId);
+        if (weekly) {
+          await manager.update(WeeklyBudgetDao, weeklyId, {
+            currentBalance: weekly.currentBalance,
+          });
+        }
+      }
+    );
   }
 
   async deleteOutflow(outflowId: string): Promise<void> {

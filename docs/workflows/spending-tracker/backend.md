@@ -147,8 +147,8 @@ sequenceDiagram
 
     Front->>Route: DELETE
     Route->>UC: execute(DeleteExpenseCommand)
-    UC->>MonthRepo: getById, deleteExpense, updateWeeklyBudgetCurrentBalance
-    MonthRepo->>DB: DELETE weekly_expenses, UPDATE weekly_budgets
+    UC->>MonthRepo: getById, deleteExpense
+    MonthRepo->>DB: transaction : DELETE weekly_expenses, UPDATE weekly_budgets
     UC->>Bus: publish("expenseDeleted", { expenseId })
     Bus-->>UC: retour immédiat
     UC-->>Route: Month

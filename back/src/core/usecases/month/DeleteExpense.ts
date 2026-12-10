@@ -18,11 +18,10 @@ export default class DeleteExpense {
 
     month.deleteExpenseFromWeeklyBudget(command.weeklyId, command.expenseId);
 
-    await this.monthRepository.deleteExpense(command.expenseId);
-
-    await this.monthRepository.updateWeeklyBudgetCurrentBalance(
+    await this.monthRepository.deleteExpense(
       month,
-      command.weeklyId
+      command.weeklyId,
+      command.expenseId
     );
 
     this.eventPublisher.publish("expenseDeleted", {
