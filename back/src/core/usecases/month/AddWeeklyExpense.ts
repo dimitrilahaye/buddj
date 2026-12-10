@@ -25,11 +25,6 @@ export default class AddWeeklyExpense {
 
     month.addExpenseToWeeklyBudget(command.weeklyBudgetId, expense);
 
-    await this.monthRepository.updateWeeklyBudgetCurrentBalance(
-      month,
-      command.weeklyBudgetId
-    );
-
     await this.monthRepository.addExpenseToWeeklyBudget(
       month,
       command.weeklyBudgetId,

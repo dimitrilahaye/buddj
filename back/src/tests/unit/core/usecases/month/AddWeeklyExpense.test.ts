@@ -72,12 +72,9 @@ describe("Unit | Core | Usecases | AddWeeklyExpense", function () {
         expense
       )
     ).to.be.true;
-    expect(
-      monthRepositoryStub.updateWeeklyBudgetCurrentBalance.calledOnceWithExactly(
-        month,
-        command.weeklyBudgetId
-      )
-    ).to.be.true;
+    // atomic-02 : l'ajout écrit la dépense et le solde en une seule opération du repository
+    expect(monthRepositoryStub.updateWeeklyBudgetCurrentBalance).not.to.have
+      .been.called;
     expect(eventPublisherStub.publish).to.have.been.calledOnceWithExactly(
       "expenseAdded",
       {

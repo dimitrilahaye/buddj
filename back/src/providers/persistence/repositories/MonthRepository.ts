@@ -25,10 +25,14 @@ export default class TypeOrmMonthRepository implements MonthRepository {
     if (weekly && weeklyDao) {
       const expenseDao = WeeklyExpenseDao.fromDomain(expense);
       expenseDao.weeklyBudget = weeklyDao;
-      await expenseDao.save();
-      await WeeklyBudgetDao.getRepository().update(weeklyDao.id, {
-        currentBalance: weekly.currentBalance,
-      });
+      await WeeklyExpenseDao.getRepository().manager.transaction(
+        async (manager) => {
+          await manager.save(expenseDao);
+          await manager.update(WeeklyBudgetDao, weeklyDao.id, {
+            currentBalance: weekly.currentBalance,
+          });
+        }
+      );
     }
   }
 
@@ -196,8 +200,10 @@ export default class TypeOrmMonthRepository implements MonthRepository {
   }
 
   async delete(month: Month): Promise<void> {
-    await MonthDao.delete(month.id);
-    await AccountDao.delete(month.account.id);
+    await MonthDao.getRepository().manager.transaction(async (manager) => {
+      await manager.delete(MonthDao, month.id);
+      await manager.delete(AccountDao, month.account.id);
+    });
   }
 
   async getTransferableById(
