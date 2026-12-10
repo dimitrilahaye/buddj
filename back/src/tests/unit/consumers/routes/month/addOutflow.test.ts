@@ -12,7 +12,7 @@ import AddOutflowCommand from "../../../../../core/commands/AddOutflowCommand.js
 import { MonthNotFoundError } from "../../../../../core/errors/MonthErrors.js";
 import { Deps } from "../../../../../ioc/index.js";
 
-describe("Integration | Consumers | Routes | PUT /months/{monthId}/outflows", function () {
+describe("Integration | Consumers | Routes | POST /months/{monthId}/outflows", function () {
   let server: http.Server;
 
   describe("When user is authenticated", function () {
