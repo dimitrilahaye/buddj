@@ -18,10 +18,10 @@ export default class UpdateProject {
       throw new ProjectNotFoundError();
     }
 
-    if (command.name) {
+    if (command.name !== undefined) {
       project.updateName(new ProjectName(command.name));
     }
-    if (command.target) {
+    if (command.target !== undefined) {
       project.updateTarget(new ProjectTarget(command.target));
     }
 
