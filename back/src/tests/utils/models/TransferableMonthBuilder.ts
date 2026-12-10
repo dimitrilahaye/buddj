@@ -43,7 +43,8 @@ export default class TransferableMonthBuilder {
             if (currentWeeklyBudget) {
               const expenseAmount =
                 currentWeeklyBudget.initialBalance - currentBalance;
-              currentWeeklyBudget.addExpense(
+              // Contourne la règle métier : les tests modélisent aussi des budgets déjà négatifs.
+              currentWeeklyBudget.expenses.push(
                 new WeeklyExpense({
                   id: "id",
                   date: new Date(),
@@ -51,6 +52,7 @@ export default class TransferableMonthBuilder {
                   amount: expenseAmount,
                 })
               );
+              currentWeeklyBudget.calculateCurrentBalance();
             }
             return this;
           },

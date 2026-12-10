@@ -50,6 +50,12 @@ export default class WeeklyBudget {
     }
   }
 
+  private assertCanSpend(amount: number) {
+    if (Number((this.currentBalance - amount).toFixed(2)) < 0) {
+      throw new AccountBudgetBalanceCanNotBeNegativeError();
+    }
+  }
+
   assertBalanceIsNotNegative() {
     if (this.currentBalance < 0) {
       throw new AccountBudgetBalanceCanNotBeNegativeError();
@@ -61,6 +67,7 @@ export default class WeeklyBudget {
   }
 
   addExpense(expense: WeeklyExpense) {
+    this.assertCanSpend(expense.amount);
     this.expenses.push(expense);
     this.calculateCurrentBalance();
   }
@@ -84,6 +91,9 @@ export default class WeeklyBudget {
 
   updateExpenseAmount(expenseId: string, amount: number) {
     const expense = this.findExpenseById(expenseId);
+    if (amount > expense.amount) {
+      this.assertCanSpend(amount - expense.amount);
+    }
     expense.updateAmount(amount);
     this.calculateCurrentBalance();
   }
