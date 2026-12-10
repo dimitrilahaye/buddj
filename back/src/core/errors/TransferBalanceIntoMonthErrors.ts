@@ -5,4 +5,11 @@ class TransferBalanceIntoMonthError extends Error {
   }
 }
 
-export { TransferBalanceIntoMonthError };
+class TransferAmountMustBePositiveError extends Error {
+  constructor() {
+    super("Le montant du transfert doit être positif");
+    this.name = "TransferAmountMustBePositiveError";
+  }
+}
+
+export { TransferAmountMustBePositiveError, TransferBalanceIntoMonthError };
