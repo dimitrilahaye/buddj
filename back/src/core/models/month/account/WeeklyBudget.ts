@@ -62,10 +62,6 @@ export default class WeeklyBudget {
     }
   }
 
-  isPending() {
-    return this.pendingFrom !== null;
-  }
-
   addExpense(expense: WeeklyExpense) {
     this.assertCanSpend(expense.amount);
     this.expenses.push(expense);

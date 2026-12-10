@@ -51,51 +51,6 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
       });
     });
 
-    describe("#isPending", () => {
-      describe("when budget is pending", () => {
-        it("should return true", () => {
-          // given
-          const props = {
-            id: "uuid",
-            name: "Semaine 1",
-            initialBalance: 200,
-            pendingFrom: new Date(),
-            expenses: [],
-          };
-
-          // when
-          const budget = new WeeklyBudget(props);
-
-          // when
-          const isPending = budget.isPending();
-
-          // then
-          expect(isPending).to.be.true;
-        });
-
-        describe("when budget is not pending", () => {
-          it("should return false", () => {
-            // given
-            const props = {
-              id: "uuid",
-              name: "Semaine 1",
-              initialBalance: 200,
-              expenses: [],
-            };
-
-            // when
-            const budget = new WeeklyBudget(props);
-
-            // when
-            const isPending = budget.isPending();
-
-            // then
-            expect(isPending).to.be.false;
-          });
-        });
-      });
-    });
-
     describe("when there is no expense", () => {
       it("should give a weekly budget with right data", function () {
         // given

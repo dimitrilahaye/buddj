@@ -29,10 +29,6 @@ export default class AccountOutflow {
     }
   }
 
-  isPending() {
-    return this.pendingFrom !== null;
-  }
-
   check() {
     this.isChecked = true;
   }

@@ -39,45 +39,6 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow", function () 
     });
   });
 
-  describe("#isPending", () => {
-    describe("when outflow is pending", () => {
-      it("should return true", () => {
-        // given
-        const props = {
-          id: "uuid",
-          label: "outlfow",
-          amount: 10.05,
-          pendingFrom: new Date(),
-        };
-        const outflow = new AccountOutflow(props);
-
-        // when
-        const isPending = outflow.isPending();
-
-        // then
-        expect(isPending).to.be.true;
-      });
-
-      describe("when outflow is not pending", () => {
-        it("should return false", () => {
-          // given
-          const props = {
-            id: "uuid",
-            label: "outlfow",
-            amount: 10.05,
-          };
-          const outflow = new AccountOutflow(props);
-
-          // when
-          const isPending = outflow.isPending();
-
-          // then
-          expect(isPending).to.be.false;
-        });
-      });
-    });
-  });
-
   describe("#check", function () {
     it("should check the outflow", function () {
       // given
