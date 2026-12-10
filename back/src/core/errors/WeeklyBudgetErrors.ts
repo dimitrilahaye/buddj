@@ -19,8 +19,24 @@ class AccountBudgetCanNotBeRemovedError extends Error {
   }
 }
 
+class AccountBudgetInitialBalanceMustBePositiveError extends Error {
+  constructor() {
+    super("Le montant du budget doit être positif");
+    this.name = "AccountBudgetInitialBalanceMustBePositiveError";
+  }
+}
+
+class AccountBudgetBalanceCanNotBeNegativeError extends Error {
+  constructor() {
+    super("Le solde du budget ne peut pas devenir négatif");
+    this.name = "AccountBudgetBalanceCanNotBeNegativeError";
+  }
+}
+
 export {
   WeeklyBudgetNotFoundError,
+  AccountBudgetInitialBalanceMustBePositiveError,
+  AccountBudgetBalanceCanNotBeNegativeError,
   AccountBudgetNameCantBeEmptyError,
   AccountBudgetCanNotBeRemovedError,
 };

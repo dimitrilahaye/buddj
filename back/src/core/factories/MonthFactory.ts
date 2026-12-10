@@ -28,7 +28,8 @@ export default class MonthFactory {
         });
       }),
       weeklyBudgets: command.weeklyBudgets.map((weeklyBudget) => {
-        return new WeeklyBudget({
+        WeeklyBudget.assertValid(weeklyBudget.name, weeklyBudget.initialBalance);
+        const budget = new WeeklyBudget({
           id: this.idProvider.get(),
           initialBalance: weeklyBudget.initialBalance,
           name: weeklyBudget.name,
@@ -46,6 +47,8 @@ export default class MonthFactory {
                 })
             ) ?? [],
         });
+        budget.assertBalanceIsNotNegative();
+        return budget;
       }),
     });
 

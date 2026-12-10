@@ -47,6 +47,8 @@ const errorHandler = (
     case "MonthlyOutflowTemplateAmountMustBeGreaterThanZeroError":
     case "MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError":
     case "AccountBudgetNameCantBeEmptyError":
+    case "AccountBudgetInitialBalanceMustBePositiveError":
+    case "AccountBudgetBalanceCanNotBeNegativeError":
     case "YearlySavingTypeDoesNotExistError":
     case "AccountBudgetCanNotBeRemovedError":
     case "AddedInactiveLogError":

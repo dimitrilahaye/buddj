@@ -7,6 +7,11 @@ import {
   AccountOutflowAmountMustBePositiveError,
   AccountOutflowLabelCanNotBeEmptyError,
 } from "../../../../core/errors/AccountOuflowErrors.js";
+import {
+  AccountBudgetBalanceCanNotBeNegativeError,
+  AccountBudgetInitialBalanceMustBePositiveError,
+  AccountBudgetNameCantBeEmptyError,
+} from "../../../../core/errors/WeeklyBudgetErrors.js";
 
 function monthCommand(overrides: {
   outflows?: { label: string; amount: number }[];
@@ -173,6 +178,51 @@ describe("Unit | Core | Factories | MonthFactory", function () {
       // when / then
       expect(() => factory.create(command)).to.throw(
         AccountOutflowAmountMustBePositiveError
+      );
+    });
+
+    it("month-new-01 should refuse a budget with a name made of spaces", function () {
+      // given
+      const factory = new MonthFactory({ get: () => "uuid" });
+      const command = monthCommand({
+        weeklyBudgets: [{ name: "  ", initialBalance: 200, expenses: [] }],
+      });
+
+      // when / then
+      expect(() => factory.create(command)).to.throw(
+        AccountBudgetNameCantBeEmptyError
+      );
+    });
+
+    it("month-new-01 should refuse a budget with an amount not above 0", function () {
+      // given
+      const factory = new MonthFactory({ get: () => "uuid" });
+      const command = monthCommand({
+        weeklyBudgets: [{ name: "Courses", initialBalance: 0, expenses: [] }],
+      });
+
+      // when / then
+      expect(() => factory.create(command)).to.throw(
+        AccountBudgetInitialBalanceMustBePositiveError
+      );
+    });
+
+    it("month-new-01 should refuse a budget whose expenses exceed its amount", function () {
+      // given
+      const factory = new MonthFactory({ get: () => "uuid" });
+      const command = monthCommand({
+        weeklyBudgets: [
+          {
+            name: "Courses",
+            initialBalance: 30,
+            expenses: [{ label: "Marché", amount: 45, date: new Date() }],
+          },
+        ],
+      });
+
+      // when / then
+      expect(() => factory.create(command)).to.throw(
+        AccountBudgetBalanceCanNotBeNegativeError
       );
     });
   });
