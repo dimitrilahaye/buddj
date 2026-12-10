@@ -1,6 +1,6 @@
 # Suivi des dépenses : workflows backend
 
-Le suivi des dépenses (`spending-tracker`) tient un journal horodaté des dépenses hebdo (`expense`) et des sorties (`outflow`) ajoutées après la création d'un mois. Le journal est alimenté par des événements de domaine typés, traités hors du chemin de la requête. Il survit à la suppression des mois, car la table `tracked_spendings` n'a aucune clé étrangère.
+Le suivi des dépenses (`spending-tracker`) tient un journal horodaté des dépenses hebdo (`expense`) ajoutées après la création d'un mois, et des sorties (`outflow`) au moment où elles sont cochées. Le journal est alimenté par des événements de domaine typés, traités hors du chemin de la requête. Il survit à la suppression des mois, car la table `tracked_spendings` n'a aucune clé étrangère.
 
 Briques en jeu :
 
@@ -10,7 +10,7 @@ Briques en jeu :
 | Ports | `back/src/core/ports/providers/EventPublisher.ts`, `EventSubscriber.ts`, `back/src/core/ports/repositories/TrackedSpendingRepository.ts` |
 | Bus (adapter) | `back/src/providers/events/NodeEventBus.ts` |
 | Abonnements | `back/src/ioc/subscriptions.ts` |
-| Use-cases | `back/src/core/usecases/spending-tracker/{TrackSpending,UntrackSpending,GetSpendingTracker}.ts` |
+| Use-cases | `back/src/core/usecases/spending-tracker/{TrackSpending,UntrackSpending,UpdateTrackedSpending,GetSpendingTracker}.ts` |
 | Persistance | `back/src/providers/persistence/repositories/TrackedSpendingRepository.ts`, table `tracked_spendings` |
 | Route | `back/src/consumers/api/routes/spending-tracker/getSpendingTracker.ts` |
 
@@ -19,12 +19,12 @@ Règles communes :
 - **Publication après persistance :** un use-case ne publie qu'après la persistance réussie de l'opération principale. S'il échoue avant, par exemple sur un `MonthNotFoundError`, rien n'est publié.
 - **Handlers hors requête :** `publish` rend la main immédiatement. Chaque handler est planifié via `setImmediate`, donc la réponse HTTP n'attend jamais le journal.
 - **Erreurs isolées :** l'erreur d'un handler est loggée (`[events] handler for "<event>" failed`) et n'est jamais remontée à l'utilisateur.
-- **Idempotence :** l'unicité de `(kind, source_id)` fait qu'un rejeu de `expenseAdded` ou `outflowAdded` est ignoré (`ON CONFLICT DO NOTHING`).
+- **Idempotence :** l'unicité de `(kind, source_id)` fait qu'un rejeu de `expenseAdded` ou `outflowChecked` est ignoré (`ON CONFLICT DO NOTHING`).
 
 Choix assumés :
 
 - **Suppression d'un budget hebdo :** `RemoveBudget` efface les dépenses du budget en cascade sans rien publier. Elles restent donc dans le journal, comme pour un mois supprimé. C'est voulu : supprimer un budget à 0 € dont toutes les dépenses sont cochées sert à désencombrer l'écran des budgets, pas à effacer des dépenses réelles. Seul un `DELETE` explicite de dépense ou de sortie retire une ligne du journal.
-- **Modification d'une dépense :** la route dépréciée `UpdateExpense` n'est pas utilisée par le front. Elle ne publie aucun événement, et le journal garde les valeurs de l'ajout.
+- **Modifications synchronisées :** modifier une dépense ou une sortie met à jour sa ligne du journal (libellé, montant, et jour pour une dépense déplacée). Si la ligne n'existe pas, par exemple pour une sortie jamais cochée, la mise à jour ne touche rien.
 - **Échec d'écriture dans le journal :** la ligne est perdue et il n'y a pas de rattrapage. L'opération de l'utilisateur, elle, est conservée.
 
 ## Ajout d'une dépense hebdo
@@ -44,11 +44,11 @@ sequenceDiagram
     participant Repo as TrackedSpendingRepository
     participant DB as Postgres
 
-    Front->>Route: POST { label, amount }
+    Front->>Route: POST { label, amount, date }
     Route->>UC: execute(AddWeeklyExpenseCommand)
-    UC->>UC: WeeklyExpenseFactory.create (date = now)
-    UC->>MonthRepo: getById, updateWeeklyBudgetCurrentBalance, addExpenseToWeeklyBudget
-    MonthRepo->>DB: weekly_budgets, weekly_expenses
+    UC->>UC: WeeklyExpenseFactory.create
+    UC->>MonthRepo: getById, addExpenseToWeeklyBudget
+    MonthRepo->>DB: transaction : INSERT weekly_expenses, UPDATE weekly_budgets
     UC->>Bus: publish("expenseAdded", { expenseId, label, amount, occurredAt: expense.date })
     Bus-->>UC: retour immédiat
     UC-->>Route: Month
@@ -61,41 +61,72 @@ sequenceDiagram
     Repo->>DB: INSERT tracked_spendings ON CONFLICT DO NOTHING
 ```
 
-## Ajout d'une sortie
+## Cochage et décochage d'une sortie
 
-`POST /months/:monthId/outflows`
+`PUT /months/:monthId/outflows/checking`
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Front
-    participant Route as routes/month/addOutflow
-    participant UC as AddOutflow
+    participant Route as routes/month/manageOutflowsChecking
+    participant UC as ManageOutflowsChecking
     participant MonthRepo as MonthRepository
     participant Bus as NodeEventBus
     participant Sub as ioc/subscriptions
-    participant Track as TrackSpending
+    participant Track as TrackSpending / UntrackSpending
     participant Repo as TrackedSpendingRepository
     participant DB as Postgres
 
-    Front->>Route: POST { label, amount }
-    Route->>UC: execute(AddOutflowCommand)
-    UC->>UC: AccountOutflowFactory.create
-    UC->>MonthRepo: getById, addOutflow
-    MonthRepo->>DB: outflows
-    UC->>Bus: publish("outflowAdded", { outflowId, label, amount, occurredAt: now })
+    Front->>Route: PUT { currentBalance, outflows: [{ id, isChecked }] }
+    Route->>UC: execute(ManageOutflowsCheckingCommand)
+    UC->>MonthRepo: getById, updateAccountCurrentBalance, manageOutflowsChecking
+    MonthRepo->>DB: accounts, outflows
+    UC->>Bus: publish("outflowChecked", { outflowId, label, amount, occurredAt: now }) pour chaque sortie qui passe à cochée
+    UC->>Bus: publish("outflowUnchecked", { outflowId }) pour chaque sortie qui passe à non cochée
     Bus-->>UC: retour immédiat
     UC-->>Route: Month
-    Route-->>Front: 201 { success, data: monthDto }
+    Route-->>Front: 200 { success, data: monthDto }
 
     Note over Bus,DB: Après la réponse (setImmediate)
-    Bus->>Sub: handler outflowAdded
-    Sub->>Track: execute({ kind: "outflow", sourceId: outflowId, label, amount, occurredAt })
-    Track->>Repo: save(TrackedSpending)
-    Repo->>DB: INSERT tracked_spendings ON CONFLICT DO NOTHING
+    Bus->>Sub: handlers outflowChecked / outflowUnchecked
+    Sub->>Track: TrackSpending({ kind: "outflow", ... }) ou UntrackSpending({ kind: "outflow", sourceId })
+    Track->>Repo: save ou deleteBySource
+    Repo->>DB: INSERT ... ON CONFLICT DO NOTHING, ou DELETE
 ```
 
-La table `outflows` n'a pas de date de création. L'horodatage du journal est donc pris dans le use-case, au moment de l'ajout.
+Seules les transitions d'état publient : une sortie renvoyée avec le même état ne change rien au journal. La table `outflows` n'a pas de date de cochage, l'horodatage du journal est donc pris dans le use-case, au moment du cochage. Une sortie cochée dès la création du mois n'entre jamais dans le journal.
+
+## Modification d'une dépense ou d'une sortie
+
+`PUT /months/:monthId/weekly/:weeklyId/expenses/:expenseId` et `PATCH /months/:monthId/outflows/:outflowId`
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Front
+    participant UC as UpdateExpense / UpdateOutflow
+    participant MonthRepo as MonthRepository
+    participant Bus as NodeEventBus
+    participant Sub as ioc/subscriptions
+    participant Upd as UpdateTrackedSpending
+    participant Repo as TrackedSpendingRepository
+    participant DB as Postgres
+
+    Front->>UC: PUT ou PATCH { label, amount, ... }
+    UC->>MonthRepo: getById, save ou updateOutflow
+    UC->>Bus: publish("expenseUpdated", { expenseId, label, amount, occurredAt? }) ou publish("outflowUpdated", { outflowId, label, amount })
+    Bus-->>UC: retour immédiat
+    UC-->>Front: 200 { success, data: monthDto }
+
+    Note over Bus,DB: Après la réponse (setImmediate)
+    Bus->>Sub: handler expenseUpdated / outflowUpdated
+    Sub->>Upd: execute({ kind, sourceId, label, amount, occurredAt? })
+    Upd->>Repo: updateBySource(kind, sourceId, changes)
+    Repo->>DB: UPDATE tracked_spendings WHERE kind and source_id
+```
+
+`occurredAt` n'est envoyé que si la dépense a changé de jour.
 
 ## Suppression d'une dépense hebdo
 
@@ -172,20 +203,20 @@ Exemple : la base est indisponible au moment d'écrire dans le journal.
 ```mermaid
 sequenceDiagram
     autonumber
-    participant UC as Use-case (AddOutflow...)
+    participant UC as Use-case (ManageOutflowsChecking...)
     participant Bus as NodeEventBus
     participant Track as TrackSpending
     participant Repo as TrackedSpendingRepository
     participant Log as console.error
 
-    UC->>Bus: publish("outflowAdded", payload)
+    UC->>Bus: publish("outflowChecked", payload)
     Bus-->>UC: retour immédiat (la réponse HTTP part normalement)
     Note over Bus,Log: Après la réponse (setImmediate)
     Bus->>Track: execute(command)
     Track->>Repo: save
     Repo--xTrack: Error
     Track--xBus: rejet
-    Bus->>Log: [events] handler for "outflowAdded" failed
+    Bus->>Log: [events] handler for "outflowChecked" failed
 ```
 
 L'opération de l'utilisateur est conservée. Seule la ligne du journal manque, et elle n'est pas rejouée automatiquement.
@@ -204,7 +235,7 @@ sequenceDiagram
 
     Front->>UC: DELETE /months/:monthId
     UC->>MonthRepo: delete(month)
-    MonthRepo->>DB: DELETE months, accounts (cascade outflows, weekly_budgets, weekly_expenses)
+    MonthRepo->>DB: transaction : DELETE months, accounts (cascade outflows, weekly_budgets, weekly_expenses)
     Note over DB: tracked_spendings n'a aucune FK : les lignes du mois restent dans le journal
     UC-->>Front: 200
 ```
@@ -234,6 +265,10 @@ sequenceDiagram
     end
     Deser-->>Route: GetSpendingTrackerCommand
     Route->>UC: execute(command)
+    alt plus de 400 buckets (ParisCalendar.countBuckets)
+        UC--xRoute: SpendingTrackerRangeTooLongError
+        Route-->>Front: 422 { success: false, message }
+    end
     UC->>Cal: parisMidnight(from), parisMidnight(to + 1 jour)
     UC->>Repo: findBetween(début, fin)
     Repo->>DB: SELECT ... WHERE occurred_at >= début AND occurred_at < fin ORDER BY occurred_at
