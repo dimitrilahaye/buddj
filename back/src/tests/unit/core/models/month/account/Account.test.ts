@@ -9,6 +9,7 @@ import {
   WeeklyBudgetNotFoundError,
 } from "../../../../../../core/errors/WeeklyBudgetErrors.js";
 import { AccountOutflowNotFoundError } from "../../../../../../core/errors/AccountOuflowErrors.js";
+import { AccountBudgetBalanceCanNotBeNegativeError } from "../../../../../../core/errors/WeeklyBudgetErrors.js";
 
 describe("Unit | Core | Models | Month | Account | Account", function () {
   describe("#constructor", function () {
@@ -1260,6 +1261,40 @@ describe("Unit | Core | Models | Month | Account | Account", function () {
     });
   });
   describe("#updateExpenseWeeklyBudget", function () {
+    it("budget-neg-03 should refuse to move an expense to a budget it would leave negative", function () {
+      // given
+      const expenseToMove = new WeeklyExpense({
+        id: "expense-id",
+        label: "Restaurant",
+        amount: 45,
+        date: new Date(),
+      });
+      const courses = new WeeklyBudget({
+        id: "courses",
+        name: "Courses",
+        initialBalance: 200,
+        expenses: [expenseToMove],
+      });
+      const sorties = new WeeklyBudget({
+        id: "sorties",
+        name: "Sorties",
+        initialBalance: 30,
+      });
+      const account = new Account({
+        id: "uuid",
+        currentBalance: 2000,
+        outflows: [],
+        weeklyBudgets: [courses, sorties],
+      });
+
+      // when / then
+      expect(() =>
+        account.updateExpenseWeeklyBudget("courses", "sorties", "expense-id")
+      ).to.throw(AccountBudgetBalanceCanNotBeNegativeError);
+      expect(courses.expenses).to.deep.equal([expenseToMove]);
+      expect(sorties.expenses).to.deep.equal([]);
+    });
+
     it("should change the weekly budget of the expense", function () {
       // given
       const expenseIdToMove = "expense-id";

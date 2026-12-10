@@ -1,7 +1,10 @@
 import expect from "../../../../../test-helpers.js";
 import sinon from "sinon";
 import WeeklyBudget from "../../../../../../core/models/month/account/WeeklyBudget.js";
-import { AccountBudgetNameCantBeEmptyError } from "../../../../../../core/errors/WeeklyBudgetErrors.js";
+import {
+  AccountBudgetBalanceCanNotBeNegativeError,
+  AccountBudgetNameCantBeEmptyError,
+} from "../../../../../../core/errors/WeeklyBudgetErrors.js";
 import WeeklyExpense from "../../../../../../core/models/month/account/WeeklyExpense.js";
 import { WeeklyExpenseNotFoundError } from "../../../../../../core/errors/WeeklyExpenseErrors.js";
 
@@ -799,6 +802,81 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
 
       // then
       expect(canBeRemoved).to.be.false;
+    });
+  });
+
+  describe("a budget balance can not become negative", function () {
+    const expense = (id: string, amount: number) =>
+      new WeeklyExpense({ id, amount, label: "Marché", date: new Date() });
+    // Courses : 200 € d'enveloppe, 170 € déjà dépensés, 30 € restants.
+    const courses = () =>
+      new WeeklyBudget({
+        id: "courses",
+        name: "Courses",
+        initialBalance: 200,
+        expenses: [expense("e1", 160), expense("e2", 10)],
+      });
+
+    it("budget-neg-01 should refuse an expense above the current balance", function () {
+      // given
+      const budget = courses();
+
+      // when / then
+      expect(() => budget.addExpense(expense("e3", 45))).to.throw(
+        AccountBudgetBalanceCanNotBeNegativeError
+      );
+      expect(budget.expenses).to.have.length(2);
+      expect(budget.currentBalance).to.equal(30);
+    });
+
+    it("budget-neg-01 should accept an expense that empties the budget", function () {
+      // given
+      const budget = courses();
+
+      // when
+      budget.addExpense(expense("e3", 30));
+
+      // then
+      expect(budget.currentBalance).to.equal(0);
+    });
+
+    it("budget-neg-02 should refuse an amount increase above the current balance", function () {
+      // given
+      const budget = courses();
+
+      // when / then
+      expect(() => budget.updateExpenseAmount("e2", 60)).to.throw(
+        AccountBudgetBalanceCanNotBeNegativeError
+      );
+      expect(budget.findExpenseById("e2").amount).to.equal(10);
+      expect(budget.currentBalance).to.equal(30);
+    });
+
+    it("budget-neg-02 should accept an amount increase that empties the budget", function () {
+      // given
+      const budget = courses();
+
+      // when
+      budget.updateExpenseAmount("e2", 40);
+
+      // then
+      expect(budget.currentBalance).to.equal(0);
+    });
+
+    it("budget-neg-02 should accept an amount decrease on a budget already negative", function () {
+      // given
+      const budget = new WeeklyBudget({
+        id: "courses",
+        name: "Courses",
+        initialBalance: 200,
+        expenses: [expense("e1", 250)],
+      });
+
+      // when
+      budget.updateExpenseAmount("e1", 220);
+
+      // then
+      expect(budget.currentBalance).to.equal(-20);
     });
   });
 });

@@ -77,7 +77,9 @@ export default class MonthBuilder {
         toWeek: (weekName: string) => {
           const week = this.builtWeeklyBudgets.find((w) => w.name === weekName);
           if (week) {
-            week.addExpense(expense);
+            // Contourne la règle métier : les tests modélisent aussi des budgets déjà négatifs.
+            week.expenses.push(expense);
+            week.calculateCurrentBalance();
           }
           return this;
         },

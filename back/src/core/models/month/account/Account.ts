@@ -128,8 +128,9 @@ export default class Account {
     }
     const originalWeekly = this.findWeeklyBudgetById(originalWeeklyId);
     const expense = originalWeekly.findExpenseById(expenseId);
-    this.deleteExpenseFromWeeklyBudget(originalWeeklyId, expenseId);
+    // Ajout d'abord : s'il est refusé, la dépense reste dans son budget d'origine.
     this.addExpenseToWeeklyBudget(newWeeklyId, expense);
+    this.deleteExpenseFromWeeklyBudget(originalWeeklyId, expenseId);
   }
 
   updateCurrentBalance(currentBalance: number) {
