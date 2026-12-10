@@ -1,7 +1,8 @@
-import { BaseEntity, Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { BaseEntity, Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
 import MonthlyTemplate from "../../../core/models/monthly-template/MonthlyTemplate.js";
 
 @Entity({ name: "monthly_templates" })
+@Index("UQ_monthly_templates_single_default", ["isDefault"], { unique: true, where: '"is_default" = true' })
 export class MonthlyTemplateDao extends BaseEntity {
   @PrimaryGeneratedColumn("uuid")
   id: string;
