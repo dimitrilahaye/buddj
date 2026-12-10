@@ -237,6 +237,27 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       );
       expect(foundExpenseIntoWeeklyBudget).not.to.be.null;
     });
+
+    it("atomic-02 should not keep the expense when the budget balance can not be written", async () => {
+      // given
+      const monthDao = await insertUnarchivedMonth();
+      const month = monthDao.toDomain();
+      const weekly = month.account.weeklyBudgets[0];
+      const newExpense = new WeeklyExpenseFactory(new IdProvider()).create({
+        amount: 10,
+        label: "JOW",
+      });
+      // solde illisible pour Postgres : la seconde écriture échoue
+      (weekly as any).currentBalance = "not-a-number";
+
+      // when
+      await expect(
+        new MonthRepository().addExpenseToWeeklyBudget(month, weekly.id, newExpense)
+      ).to.be.rejected;
+
+      // then
+      expect(await WeeklyExpenseDao.findOneBy({ id: newExpense.id })).to.be.null;
+    });
   });
 
   describe("#addOutflow", () => {
@@ -594,6 +615,20 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
         id: month.account.id,
       });
       expect(persistedAccount).to.be.null;
+    });
+
+    it("atomic-01 should keep the month when its account can not be deleted", async () => {
+      // given
+      const monthDao = await insertUnarchivedMonth();
+      const month = monthDao.toDomain();
+      // identifiant illisible pour Postgres : la seconde suppression échoue
+      month.account.id = "not-a-uuid";
+
+      // when
+      await expect(new MonthRepository().delete(month)).to.be.rejected;
+
+      // then
+      expect(await MonthDao.findOneBy({ id: month.id })).not.to.be.null;
     });
   });
 
