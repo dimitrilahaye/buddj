@@ -11,7 +11,7 @@ import deps from "../../../../../ioc/index.js";
 import { AddMonthlyBudgetCommand } from "../../../../../core/usecases/monthly-template/AddMonthlyBudget.js";
 import { Deps } from "../../../../../ioc/index.js";
 import {
-  MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError,
+  MonthlyBudgetTemplateInitialBalanceMustBePositiveError,
   MonthlyBudgetTemplateNameCanNotBeEmptyError,
   MonthlyTemplateDoesNotExistError,
 } from "../../../../../core/errors/MonthlyTemplateErrors.js";
@@ -136,7 +136,7 @@ describe("Integration | Consumers | Routes | POST /monthly-templates/:templateId
           .stub()
           .withArgs(command)
           .throwsException(
-            new MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError()
+            new MonthlyBudgetTemplateInitialBalanceMustBePositiveError()
           );
 
         server = mockedServer({ isAuthenticated: true }, deps);

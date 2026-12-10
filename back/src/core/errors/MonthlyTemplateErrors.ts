@@ -40,10 +40,10 @@ class MonthlyBudgetTemplateNameCanNotBeEmptyError extends Error {
   }
 }
 
-class MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError extends Error {
+class MonthlyBudgetTemplateInitialBalanceMustBePositiveError extends Error {
   constructor() {
     super("Le solde initial du budget doit être positif");
-    this.name = "MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError";
+    this.name = "MonthlyBudgetTemplateInitialBalanceMustBePositiveError";
   }
 }
 
@@ -70,5 +70,5 @@ export {
   MonthlyOutflowTemplateLabelCanNotBeEmptyError,
   MonthlyBudgetTemplateNameCanNotBeEmptyError,
   MonthlyOutflowTemplateAmountMustBeGreaterThanZeroError,
-  MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError,
+  MonthlyBudgetTemplateInitialBalanceMustBePositiveError,
 };

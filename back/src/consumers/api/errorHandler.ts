@@ -59,7 +59,7 @@ const errorHandler = (
     case "MonthlyOutflowTemplateLabelCanNotBeEmptyError":
     case "MonthlyBudgetTemplateNameCanNotBeEmptyError":
     case "MonthlyOutflowTemplateAmountMustBeGreaterThanZeroError":
-    case "MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError":
+    case "MonthlyBudgetTemplateInitialBalanceMustBePositiveError":
     case "AccountBudgetNameCantBeEmptyError":
     case "AccountBudgetInitialBalanceMustBePositiveError":
     case "AccountBudgetBalanceCanNotBeNegativeError":

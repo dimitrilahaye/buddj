@@ -1,7 +1,7 @@
 import expect from "../../../../test-helpers.js";
 import MonthlyBudgetTemplate from "../../../../../core/models/monthly-template/MonthlyBudgetTemplate.js";
 import {
-  MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError,
+  MonthlyBudgetTemplateInitialBalanceMustBePositiveError,
   MonthlyBudgetTemplateNameCanNotBeEmptyError,
 } from "../../../../../core/errors/MonthlyTemplateErrors.js";
 
@@ -22,7 +22,16 @@ describe("Unit | Core | Models | Template | MonthlyBudgetTemplate", function () 
       expect(budget).to.deep.equal(props);
     });
 
-    it("should throw an error if initial balance is less than 1", function () {
+    it("min-01 should accept an initial balance under one euro", function () {
+      const budget = new MonthlyBudgetTemplate({
+        id: "id",
+        name: "Café",
+        initialBalance: 0.5,
+      });
+      expect(budget.initialBalance).to.equal(0.5);
+    });
+
+    it("should throw an error if initial balance is not positive", function () {
       // given
       const props = {
         id: "id",
@@ -32,7 +41,7 @@ describe("Unit | Core | Models | Template | MonthlyBudgetTemplate", function () 
 
       // when / then
       expect(() => new MonthlyBudgetTemplate(props)).to.throw(
-        MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError
+        MonthlyBudgetTemplateInitialBalanceMustBePositiveError
       );
     });
 

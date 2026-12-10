@@ -3,7 +3,7 @@ import MonthlyTemplate from "../../../../../core/models/monthly-template/Monthly
 import MonthlyBudgetTemplate from "../../../../../core/models/monthly-template/MonthlyBudgetTemplate.js";
 import MonthlyOutflowTemplate from "../../../../../core/models/monthly-template/MonthlyOutflowTemplate.js";
 import {
-  MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError,
+  MonthlyBudgetTemplateInitialBalanceMustBePositiveError,
   MonthlyBudgetTemplateNotFoundError,
   MonthlyOutflowTemplateLabelCanNotBeEmptyError,
   MonthlyOutflowTemplateNotFoundError,
@@ -71,7 +71,7 @@ describe("Unit | Core | Models | Template | MonthlyTemplate updates", function (
 
     it("should validate the new values", function () {
       expect(() => template().updateBudget("budget-id", "Courses", 0)).to.throw(
-        MonthlyBudgetTemplateInitialBalanceCanNotBeLessThanOneError
+        MonthlyBudgetTemplateInitialBalanceMustBePositiveError
       );
     });
 
