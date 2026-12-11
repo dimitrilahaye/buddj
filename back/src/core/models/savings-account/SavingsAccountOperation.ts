@@ -30,3 +30,12 @@ export default class SavingsAccountOperation {
     return this.type === "deposit" ? this.amount : -this.amount;
   }
 }
+
+/** Solde d'une liste d'opérations : ajouts moins retraits, arrondi au centime */
+export function balanceOf(operations: SavingsAccountOperation[]): number {
+  const total = operations.reduce(
+    (sum, operation) => sum + operation.signedAmount,
+    0
+  );
+  return Math.round(total * 100) / 100;
+}

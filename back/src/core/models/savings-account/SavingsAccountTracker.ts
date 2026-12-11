@@ -1,4 +1,4 @@
-import SavingsAccountOperation from "./SavingsAccountOperation.js";
+import SavingsAccountOperation, { balanceOf } from "./SavingsAccountOperation.js";
 import ParisCalendar from "../spending-tracker/ParisCalendar.js";
 import { SpendingTrackerGranularity } from "../../commands/GetSpendingTrackerCommand.js";
 
@@ -85,10 +85,8 @@ export default class SavingsAccountTracker {
     this.from = props.from;
     this.to = props.to;
 
-    this.openingBalance = roundCents(
-      props.operations
-        .filter((operation) => operation.date < props.from)
-        .reduce((acc, operation) => acc + operation.signedAmount, 0)
+    this.openingBalance = balanceOf(
+      props.operations.filter((operation) => operation.date < props.from)
     );
 
     const operationsInRange = props.operations.filter(
