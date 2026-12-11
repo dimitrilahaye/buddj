@@ -1,10 +1,7 @@
 import SavingsAccountRepository from "../../ports/repositories/SavingsAccountRepository.js";
 import SavingsAccount from "../../models/savings-account/SavingsAccount.js";
 import { UpdateSavingsAccountOperationCommand } from "../../commands/SavingsAccountCommands.js";
-import {
-  SavingsAccountNotFoundError,
-  SavingsAccountOperationNotFoundError,
-} from "../../errors/SavingsAccountErrors.js";
+import { SavingsAccountNotFoundError } from "../../errors/SavingsAccountErrors.js";
 import operationFromCommand from "./operationFromCommand.js";
 
 export default class UpdateSavingsAccountOperation {
@@ -21,12 +18,10 @@ export default class UpdateSavingsAccountOperation {
     if (!account) {
       throw new SavingsAccountNotFoundError();
     }
-    if (!account.findOperation(command.operationId)) {
-      throw new SavingsAccountOperationNotFoundError();
-    }
 
     const operation = operationFromCommand(command.operationId, command);
-    await this.savingsAccountRepository.saveOperation(operation);
+    account.updateOperation(operation);
+    await this.savingsAccountRepository.saveOperation(account, operation);
 
     return (await this.savingsAccountRepository.findById(
       command.savingsAccountId

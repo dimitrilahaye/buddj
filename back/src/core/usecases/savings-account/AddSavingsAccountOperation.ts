@@ -22,7 +22,8 @@ export default class AddSavingsAccountOperation {
     }
 
     const operation = operationFromCommand(this.idProvider.get(), command);
-    await this.savingsAccountRepository.saveOperation(operation);
+    account.addOperation(operation);
+    await this.savingsAccountRepository.saveOperation(account, operation);
 
     return (await this.savingsAccountRepository.findById(
       command.savingsAccountId
