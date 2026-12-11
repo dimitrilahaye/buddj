@@ -53,7 +53,10 @@ export default class TypeormSavingsAccountRepository
     return account.toDomain(operations.map((operation) => operation.toDomain()));
   }
 
-  async saveOperation(operation: SavingsAccountOperation): Promise<void> {
+  async saveOperation(
+    _account: SavingsAccount,
+    operation: SavingsAccountOperation
+  ): Promise<void> {
     await SavingsAccountOperationDao.getRepository().manager.transaction(
       async (manager) => {
         await manager.save(SavingsAccountOperationDao.fromDomain(operation));
@@ -63,9 +66,10 @@ export default class TypeormSavingsAccountRepository
   }
 
   async deleteOperation(
-    savingsAccountId: string,
+    account: SavingsAccount,
     operationId: string
   ): Promise<void> {
+    const savingsAccountId = account.id;
     await SavingsAccountOperationDao.getRepository().manager.transaction(
       async (manager) => {
         await manager.delete(SavingsAccountOperationDao, {

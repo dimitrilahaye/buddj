@@ -8,9 +8,12 @@ export default interface SavingsAccountRepository {
   /** Compte avec ses opérations, triées par date décroissante */
   findById(savingsAccountId: string): Promise<SavingsAccount | null>;
 
-  /** Crée ou met à jour l'opération puis recalcule le solde du compte, atomiquement */
-  saveOperation(operation: SavingsAccountOperation): Promise<void>;
+  /** Crée ou met à jour l'opération et enregistre le solde calculé par le domaine, atomiquement */
+  saveOperation(
+    account: SavingsAccount,
+    operation: SavingsAccountOperation
+  ): Promise<void>;
 
-  /** Supprime l'opération puis recalcule le solde du compte, atomiquement */
-  deleteOperation(savingsAccountId: string, operationId: string): Promise<void>;
+  /** Supprime l'opération et enregistre le solde calculé par le domaine, atomiquement */
+  deleteOperation(account: SavingsAccount, operationId: string): Promise<void>;
 }

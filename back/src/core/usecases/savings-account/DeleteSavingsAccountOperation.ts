@@ -1,10 +1,7 @@
 import SavingsAccountRepository from "../../ports/repositories/SavingsAccountRepository.js";
 import SavingsAccount from "../../models/savings-account/SavingsAccount.js";
 import { DeleteSavingsAccountOperationCommand } from "../../commands/SavingsAccountCommands.js";
-import {
-  SavingsAccountNotFoundError,
-  SavingsAccountOperationNotFoundError,
-} from "../../errors/SavingsAccountErrors.js";
+import { SavingsAccountNotFoundError } from "../../errors/SavingsAccountErrors.js";
 
 export default class DeleteSavingsAccountOperation {
   constructor(
@@ -20,12 +17,10 @@ export default class DeleteSavingsAccountOperation {
     if (!account) {
       throw new SavingsAccountNotFoundError();
     }
-    if (!account.findOperation(command.operationId)) {
-      throw new SavingsAccountOperationNotFoundError();
-    }
 
+    account.removeOperation(command.operationId);
     await this.savingsAccountRepository.deleteOperation(
-      command.savingsAccountId,
+      account,
       command.operationId
     );
 

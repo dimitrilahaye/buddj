@@ -6,6 +6,7 @@ import { SavingsAccountDao } from "../../../../../providers/persistence/entities
 import SavingsAccountOperation, {
   SavingsAccountOperationType,
 } from "../../../../../core/models/savings-account/SavingsAccountOperation.js";
+import SavingsAccount from "../../../../../core/models/savings-account/SavingsAccount.js";
 import IdProvider from "../../../../../providers/IdProvider.js";
 
 const idProvider = new IdProvider();
@@ -27,6 +28,14 @@ describe("Integration | Providers | Persistence | Repositories | SavingsAccountR
       amount,
       label: null,
       date,
+    });
+  }
+
+  function accountWith(operations: SavingsAccountOperation[]) {
+    return new SavingsAccount({
+      id: accountId,
+      name: "Livret A Banque Exemple",
+      operations,
     });
   }
 
@@ -56,23 +65,30 @@ describe("Integration | Providers | Persistence | Repositories | SavingsAccountR
     const withdrawal = operation("withdrawal", 300.5, "2026-11-10");
 
     // when / then
-    await repository.saveOperation(initial);
-    await repository.saveOperation(withdrawal);
+    await repository.saveOperation(accountWith([initial]), initial);
+    await repository.saveOperation(
+      accountWith([initial, withdrawal]),
+      withdrawal
+    );
     expect(await amount()).to.equal(4699.5);
 
-    await repository.saveOperation(
-      operation("withdrawal", 200, "2026-11-10", withdrawal.id)
-    );
+    const edited = operation("withdrawal", 200, "2026-11-10", withdrawal.id);
+    await repository.saveOperation(accountWith([initial, edited]), edited);
     expect(await amount()).to.equal(4800);
 
-    await repository.deleteOperation(accountId, withdrawal.id);
+    await repository.deleteOperation(accountWith([initial]), withdrawal.id);
     expect(await amount()).to.equal(5000);
   });
 
   it("should return accounts with their operations sorted by date descending", async () => {
     // given
-    await repository.saveOperation(operation("deposit", 100, "2026-10-01"));
-    await repository.saveOperation(operation("withdrawal", 20, "2026-11-05"));
+    const deposit = operation("deposit", 100, "2026-10-01");
+    const withdrawal = operation("withdrawal", 20, "2026-11-05");
+    await repository.saveOperation(accountWith([deposit]), deposit);
+    await repository.saveOperation(
+      accountWith([deposit, withdrawal]),
+      withdrawal
+    );
 
     // when
     const [account] = await repository.findAll();

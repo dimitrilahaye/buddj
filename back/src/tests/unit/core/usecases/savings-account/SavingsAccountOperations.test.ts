@@ -59,7 +59,7 @@ describe("Unit | Core | Usecases | SavingsAccount", function () {
   });
 
   describe("AddSavingsAccountOperation", function () {
-    it("should save a trimmed operation and return the reloaded account", async function () {
+    it("savings-bal-07 should save a trimmed operation with the account balance and return the reloaded account", async function () {
       // given
       idProviderStub.get.returns("new-id");
       const reloaded = account();
@@ -84,9 +84,10 @@ describe("Unit | Core | Usecases | SavingsAccount", function () {
 
       // then
       expect(savingsAccountRepositoryStub.saveOperation).to.have.been.calledOnce;
-      expect(
-        savingsAccountRepositoryStub.saveOperation.firstCall.args[0]
-      ).to.deep.equal(
+      const [savedAccount, savedOperation] =
+        savingsAccountRepositoryStub.saveOperation.firstCall.args;
+      expect(savedAccount.amount).to.equal(4700);
+      expect(savedOperation).to.deep.equal(
         new SavingsAccountOperation({
           id: "new-id",
           savingsAccountId: "account-id",
@@ -142,7 +143,7 @@ describe("Unit | Core | Usecases | SavingsAccount", function () {
   });
 
   describe("UpdateSavingsAccountOperation", function () {
-    it("should save the edited operation with its id", async function () {
+    it("savings-bal-07 should save the edited operation with its id and the account balance", async function () {
       // given
       savingsAccountRepositoryStub.findById.resolves(account());
       const usecase = new UpdateSavingsAccountOperation(
@@ -160,9 +161,10 @@ describe("Unit | Core | Usecases | SavingsAccount", function () {
       });
 
       // then
-      expect(
-        savingsAccountRepositoryStub.saveOperation.firstCall.args[0]
-      ).to.deep.equal(
+      const [savedAccount, savedOperation] =
+        savingsAccountRepositoryStub.saveOperation.firstCall.args;
+      expect(savedAccount.amount).to.equal(4800);
+      expect(savedOperation).to.deep.equal(
         new SavingsAccountOperation({
           id: "operation-id",
           savingsAccountId: "account-id",
@@ -196,7 +198,7 @@ describe("Unit | Core | Usecases | SavingsAccount", function () {
   });
 
   describe("DeleteSavingsAccountOperation", function () {
-    it("should delete the operation", async function () {
+    it("savings-bal-07 should delete the operation with the account balance", async function () {
       // given
       savingsAccountRepositoryStub.findById.resolves(account());
       const usecase = new DeleteSavingsAccountOperation(
@@ -210,9 +212,13 @@ describe("Unit | Core | Usecases | SavingsAccount", function () {
       });
 
       // then
-      expect(
-        savingsAccountRepositoryStub.deleteOperation
-      ).to.have.been.calledOnceWith("account-id", "operation-id");
+      expect(savingsAccountRepositoryStub.deleteOperation).to.have.been
+        .calledOnce;
+      const [savedAccount, operationId] =
+        savingsAccountRepositoryStub.deleteOperation.firstCall.args;
+      expect(savedAccount.id).to.equal("account-id");
+      expect(savedAccount.amount).to.equal(0);
+      expect(operationId).to.equal("operation-id");
     });
 
     it("should reject an unknown operation", async function () {
