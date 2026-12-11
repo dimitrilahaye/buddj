@@ -11,7 +11,7 @@ export class SavingsAccountDao extends BaseEntity {
   @Column({ type: "varchar" })
   name: string;
 
-  /** Solde, uniquement recalculé à partir des opérations */
+  /** Copie du solde calculé par le domaine, écrite avec chaque opération ; jamais relue */
   @Column({ type: "decimal", default: 0 })
   amount: number;
 
@@ -19,7 +19,6 @@ export class SavingsAccountDao extends BaseEntity {
     return new SavingsAccount({
       id: this.id,
       name: this.name,
-      amount: Number(this.amount),
       operations,
     });
   }

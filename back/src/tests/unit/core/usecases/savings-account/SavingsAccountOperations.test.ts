@@ -34,7 +34,6 @@ function account(operations: SavingsAccountOperation[] = [existingOperation]) {
   return new SavingsAccount({
     id: "account-id",
     name: "Livret A Banque Exemple",
-    amount: 5000,
     operations,
   });
 }
