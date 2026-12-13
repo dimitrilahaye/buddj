@@ -3,9 +3,15 @@ import expect from "../../../../test-helpers.js";
 import ManageExpensesCheckingCommand from "../../../../../core/commands/ManageExpensesCheckingCommand.js";
 import ManageExpensesChecking from "../../../../../core/usecases/month/ManageExpensesChecking.js";
 import { MonthNotFoundError } from "../../../../../core/errors/MonthErrors.js";
-import { monthRepositoryStub } from "../test-helpers.js";
+import { dateProviderStub, monthRepositoryStub } from "../test-helpers.js";
 
 describe("Unit | Core | Usecases | ManageExpensesChecking", function () {
+  const now = new Date("2026-12-13T10:00:00.000Z");
+
+  beforeEach(() => {
+    dateProviderStub.getNow.returns(now);
+  });
+
   it("should return an up to date Month", async function () {
     // given
     const weeklyIdForCheck = "weekly-1";
@@ -42,7 +48,7 @@ describe("Unit | Core | Usecases | ManageExpensesChecking", function () {
     };
     monthRepositoryStub.getById.withArgs(command.monthId).resolves(month);
 
-    const usecase = new ManageExpensesChecking(monthRepositoryStub);
+    const usecase = new ManageExpensesChecking(monthRepositoryStub, dateProviderStub);
 
     // when
     const updatedMonth = await usecase.execute(command);
@@ -57,7 +63,8 @@ describe("Unit | Core | Usecases | ManageExpensesChecking", function () {
     expect(
       month.checkExpense.calledOnceWithExactly(
         weeklyIdForCheck,
-        expenseIdForCheck
+        expenseIdForCheck,
+        now
       )
     ).to.be.true;
     expect(
@@ -104,7 +111,7 @@ describe("Unit | Core | Usecases | ManageExpensesChecking", function () {
 
     monthRepositoryStub.getById.withArgs(command.monthId).resolves(null);
 
-    const usecase = new ManageExpensesChecking(monthRepositoryStub);
+    const usecase = new ManageExpensesChecking(monthRepositoryStub, dateProviderStub);
 
     // when / then
     await expect(usecase.execute(command)).to.be.rejectedWith(

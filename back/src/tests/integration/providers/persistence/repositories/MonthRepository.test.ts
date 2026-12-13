@@ -513,7 +513,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
         amount: 10,
         label: "JOW",
       });
-      outflowToUncheck.check();
+      outflowToUncheck.check(new Date());
       month.addOutflow(outflowToCheck);
       month.addOutflow(outflowToUncheck);
       await repository.save(month);
@@ -561,7 +561,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
         amount: 10,
         label: "JOW",
       });
-      expenseToUncheck.check();
+      expenseToUncheck.check(new Date());
       month.addExpenseToWeeklyBudget(firstWeeklyId, expenseToCheck);
       month.addExpenseToWeeklyBudget(secondWeeklyId, expenseToUncheck);
       await repository.save(month);

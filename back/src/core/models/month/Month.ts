@@ -106,16 +106,16 @@ export default class Month {
     return this.account.findExpenseFromWeeklyBudget(weeklyId, expenseId);
   }
 
-  checkExpense(weeklyId: string, expenseId: string) {
-    this.account.checkExpense(weeklyId, expenseId);
+  checkExpense(weeklyId: string, expenseId: string, checkedAt: Date) {
+    this.account.checkExpense(weeklyId, expenseId, checkedAt);
   }
 
   uncheckExpense(weeklyId: string, expenseId: string) {
     this.account.uncheckExpense(weeklyId, expenseId);
   }
 
-  checkOutflow(outflowId: string) {
-    this.account.checkOutflow(outflowId);
+  checkOutflow(outflowId: string, checkedAt: Date) {
+    this.account.checkOutflow(outflowId, checkedAt);
   }
 
   uncheckOutflow(outflowId: string) {

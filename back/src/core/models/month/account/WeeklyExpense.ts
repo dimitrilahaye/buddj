@@ -22,9 +22,9 @@ export default class WeeklyExpense {
     }
 
     /** Date la coche à sa première transition : recocher une dépense déjà cochée garde la date d'origine */
-    check() {
+    check(checkedAt: Date) {
         if (!this.isChecked) {
-            this.checkedAt = new Date();
+            this.checkedAt = checkedAt;
         }
         this.isChecked = true;
     }

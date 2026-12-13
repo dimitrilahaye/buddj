@@ -88,9 +88,9 @@ export default class Account {
     return this.findWeeklyBudgetById(weeklyId).findExpenseById(expenseId);
   }
 
-  checkExpense(weeklyId: string, expenseId: string) {
+  checkExpense(weeklyId: string, expenseId: string, checkedAt: Date) {
     const weekly = this.findWeeklyBudgetById(weeklyId);
-    weekly.checkExpense(expenseId);
+    weekly.checkExpense(expenseId, checkedAt);
   }
 
   uncheckExpense(weeklyId: string, expenseId: string) {
@@ -98,9 +98,9 @@ export default class Account {
     weekly.uncheckExpense(expenseId);
   }
 
-  checkOutflow(outflowId: string) {
+  checkOutflow(outflowId: string, checkedAt: Date) {
     const outflow = this.findAccountOutflowById(outflowId);
-    outflow.check();
+    outflow.check(checkedAt);
   }
 
   uncheckOutflow(outflowId: string) {

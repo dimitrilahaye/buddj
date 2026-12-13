@@ -68,6 +68,7 @@ import {
 import {
   monthFactory,
   idProvider,
+  dateProvider,
   monthlyOutflowFactory,
   monthlyBudgetFactory,
   weeklyExpenseFactory,
@@ -84,12 +85,14 @@ const getUnarchivedMonthsUsecase = new GetUnarchivedMonths(monthRepository);
 const getArchivedMonthsUsecase = new GetArchivedMonths(monthRepository);
 
 const manageExpensesCheckingUsecase = new ManageExpensesChecking(
-  monthRepository
+  monthRepository,
+  dateProvider
 );
 
 const manageOutflowsCheckingUsecase = new ManageOutflowsChecking(
   monthRepository,
-  eventBus
+  eventBus,
+  dateProvider
 );
 
 const getAllMonthlyTemplatesUsecase = new GetAllMonthlyTemplates(

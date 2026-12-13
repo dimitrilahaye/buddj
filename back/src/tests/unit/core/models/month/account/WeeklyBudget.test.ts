@@ -204,7 +204,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
       expect(budget.currentBalance).to.be.equal(180);
 
       // when
-      budget.checkExpense(existingExpense.id);
+      budget.checkExpense(existingExpense.id, new Date("2026-12-13T10:00:00.000Z"));
 
       // then
       expect(budget.expenses[0].isChecked).to.be.true;
@@ -228,7 +228,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
       expect(budget.currentBalance).to.be.equal(-10);
 
       // when
-      budget.checkExpense(existingExpense.id);
+      budget.checkExpense(existingExpense.id, new Date("2026-12-13T10:00:00.000Z"));
 
       // then
       expect(budget.expenses[0].isChecked).to.be.true;
@@ -251,7 +251,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
       const budget = new WeeklyBudget(props);
 
       // when / then
-      expect(() => budget.checkExpense("unknown-expense-id")).to.throw(
+      expect(() => budget.checkExpense("unknown-expense-id", new Date("2026-12-13T10:00:00.000Z"))).to.throw(
         WeeklyExpenseNotFoundError
       );
     });
@@ -674,7 +674,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
       // then
       expect(budget.amountForOutflow).to.be.equal(200);
 
-      budget.checkExpense("uuid");
+      budget.checkExpense("uuid", new Date("2026-12-13T10:00:00.000Z"));
       expect(budget.amountForOutflow).to.be.equal(190);
     });
     it("should give the right amount for outflow calculation when weekly current balance is negative", () => {
@@ -699,7 +699,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyBudget", function () {
       // then
       expect(budget.amountForOutflow).to.be.equal(210);
 
-      budget.checkExpense("uuid");
+      budget.checkExpense("uuid", new Date("2026-12-13T10:00:00.000Z"));
       expect(budget.amountForOutflow).to.be.equal(0);
     });
   });

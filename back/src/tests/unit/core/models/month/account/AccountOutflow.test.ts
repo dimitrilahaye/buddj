@@ -1,4 +1,4 @@
-import expect, { Clock } from "../../../../../test-helpers.js";
+import expect from "../../../../../test-helpers.js";
 import AccountOutflow from "../../../../../../core/models/month/account/AccountOutflow.js";
 
 describe("Unit | Core | Models | Month | Account | AccountOutflow", function () {
@@ -41,11 +41,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow", function () 
   });
 
   describe("#check", function () {
-    const clock = new Clock();
     const now = new Date("2026-12-13T10:00:00.000Z");
-
-    beforeEach(() => clock.start(now));
-    afterEach(() => clock.restore());
 
     it("checked-order-01 should record the check date when checking an unchecked outflow", function () {
       // given
@@ -56,7 +52,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow", function () 
       });
 
       // when
-      outflow.check();
+      outflow.check(now);
 
       // then
       expect(outflow.checkedAt?.getTime()).to.equal(now.getTime());
@@ -74,7 +70,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow", function () 
       });
 
       // when
-      outflow.check();
+      outflow.check(now);
 
       // then
       expect(outflow.checkedAt).to.deep.equal(firstCheck);
@@ -90,7 +86,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow", function () 
       });
 
       // when
-      outflow.check();
+      outflow.check(now);
 
       // then
       expect(outflow.isChecked).to.be.true;
