@@ -46,11 +46,15 @@ export function buildExpensesCheckingPayload(month: MonthView): ExpensesChecking
   return { weeklyBudgets };
 }
 
-/** Fusionne la réponse métier (état coché) dans une copie du mois — utile au service in-memory. */
+/**
+ * Fusionne la réponse métier (état coché) dans une copie du mois — utile au service in-memory.
+ * Simule le serveur : une dépense qui passe à cochée prend la date du moment, une dépense décochée la perd.
+ */
 export function applyCheckingPayloadToMonthView(
   month: MonthView,
   body: ExpensesCheckingPayload,
 ): MonthView {
+  const now = new Date().toISOString();
   const next = cloneMonthView(month);
   for (const row of body.weeklyBudgets) {
     for (const g of next.budgetGroups) {
@@ -58,7 +62,10 @@ export function applyCheckingPayloadToMonthView(
         if (b.weeklyBudgetId !== row.id) continue;
         for (const up of row.expenses) {
           const ex = b.expenses.find((e) => e.id === up.id);
-          if (ex) ex.taken = up.isChecked;
+          if (!ex) continue;
+          if (!up.isChecked) delete ex.checkedAt;
+          else if (!ex.taken) ex.checkedAt = now;
+          ex.taken = up.isChecked;
         }
       }
     }
