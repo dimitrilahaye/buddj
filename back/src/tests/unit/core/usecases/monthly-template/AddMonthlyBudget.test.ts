@@ -6,12 +6,19 @@ import {
   monthlyBudgetTemplateRepositoryStub,
   monthlyOutflowTemplateRepositoryStub,
   monthlyTemplateRepositoryStub,
+  dateProviderStub,
   resetStubs,
 } from "../test-helpers.js";
 import sinon from "sinon";
-import { afterEach } from "mocha";
+import { afterEach, beforeEach } from "mocha";
 
 describe("Unit | Core | Usecases | AddMonthlyBudget", function () {
+  const now = new Date("2026-12-13T10:00:00.000Z");
+
+  beforeEach(() => {
+    dateProviderStub.getNow.returns(now);
+  });
+
   afterEach(() => {
     resetStubs();
   });
@@ -35,7 +42,8 @@ describe("Unit | Core | Usecases | AddMonthlyBudget", function () {
         monthlyTemplateRepositoryStub,
         monthlyOutflowTemplateRepositoryStub,
         monthlyBudgetTemplateRepositoryStub,
-        factory
+        factory,
+        dateProviderStub
       );
 
       // when / then
@@ -60,6 +68,7 @@ describe("Unit | Core | Usecases | AddMonthlyBudget", function () {
     const templateGetByIdSpy = {
       id: command.templateId,
       addBudget: sinon.spy(),
+      assignMonth: sinon.stub().returnsThis(),
       outflows: [],
       budgets: [],
     };
@@ -78,7 +87,8 @@ describe("Unit | Core | Usecases | AddMonthlyBudget", function () {
       monthlyTemplateRepositoryStub,
       monthlyOutflowTemplateRepositoryStub,
       monthlyBudgetTemplateRepositoryStub,
-      factory
+      factory,
+      dateProviderStub
     );
 
     // when
@@ -104,5 +114,6 @@ describe("Unit | Core | Usecases | AddMonthlyBudget", function () {
 
     expect(monthlyTemplate.budgets).to.be.equals(expectedTemplateBudgets);
     expect(monthlyTemplate.outflows).to.be.equals(expectedTemplateOutflows);
+    expect(templateGetByIdSpy.assignMonth).to.have.been.calledOnceWithExactly(now);
   });
 });

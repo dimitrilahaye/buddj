@@ -2,6 +2,7 @@ import GetMonthlyTemplateByIdDomainService from "../../domain-services/monthly-t
 import MonthlyBudgetTemplateRepository from "../../ports/repositories/MonthlyBudgetTemplateRepository.js";
 import MonthlyOutflowTemplateRepository from "../../ports/repositories/MonthlyOutflowTemplateRepository.js";
 import MonthlyTemplateRepository from "../../ports/repositories/MonthlyTemplateRepository.js";
+import DateProvider from "../../ports/providers/DateProvider.js";
 
 export interface DeleteMonthlyOutflowCommand {
   templateId: string;
@@ -14,7 +15,8 @@ export default class DeleteMonthlyOutflow {
   constructor(
     public monthlyTemplateRepository: MonthlyTemplateRepository,
     public monthlyOutflowTemplateRepository: MonthlyOutflowTemplateRepository,
-    public monthlyBudgetTemplateRepository: MonthlyBudgetTemplateRepository
+    public monthlyBudgetTemplateRepository: MonthlyBudgetTemplateRepository,
+    public dateProvider: DateProvider
   ) {
     this.getMonthlyTemplateByIdDomainService =
       new GetMonthlyTemplateByIdDomainService(
@@ -33,6 +35,6 @@ export default class DeleteMonthlyOutflow {
 
     await this.monthlyOutflowTemplateRepository.deleteById(command.outflowId);
 
-    return template;
+    return template.assignMonth(this.dateProvider.getNow());
   }
 }
