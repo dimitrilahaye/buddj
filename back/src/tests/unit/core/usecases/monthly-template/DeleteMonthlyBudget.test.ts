@@ -8,12 +8,19 @@ import {
   monthlyBudgetTemplateRepositoryStub,
   monthlyOutflowTemplateRepositoryStub,
   monthlyTemplateRepositoryStub,
+  dateProviderStub,
   resetStubs,
 } from "../test-helpers.js";
 import sinon from "sinon";
-import { afterEach } from "mocha";
+import { afterEach, beforeEach } from "mocha";
 
 describe("Unit | Core | Usecases | DeleteMonthlyBudget", function () {
+  const now = new Date("2026-12-13T10:00:00.000Z");
+
+  beforeEach(() => {
+    dateProviderStub.getNow.returns(now);
+  });
+
   afterEach(() => {
     resetStubs();
   });
@@ -33,7 +40,8 @@ describe("Unit | Core | Usecases | DeleteMonthlyBudget", function () {
       const usecase = new DeleteMonthlyBudget(
         monthlyTemplateRepositoryStub,
         monthlyOutflowTemplateRepositoryStub,
-        monthlyBudgetTemplateRepositoryStub
+        monthlyBudgetTemplateRepositoryStub,
+        dateProviderStub
       );
 
       // when / then
@@ -49,7 +57,8 @@ describe("Unit | Core | Usecases | DeleteMonthlyBudget", function () {
       const usecase = new DeleteMonthlyBudget(
         monthlyTemplateRepositoryStub,
         monthlyOutflowTemplateRepositoryStub,
-        monthlyBudgetTemplateRepositoryStub
+        monthlyBudgetTemplateRepositoryStub,
+        dateProviderStub
       );
 
       // when / then
@@ -67,6 +76,7 @@ describe("Unit | Core | Usecases | DeleteMonthlyBudget", function () {
       const templateGetByIdSpy = {
         id: command.templateId,
         removeBudget: sinon.spy(),
+        assignMonth: sinon.stub().returnsThis(),
         outflows: [],
         budgets: [],
       };
@@ -84,7 +94,8 @@ describe("Unit | Core | Usecases | DeleteMonthlyBudget", function () {
       const usecase = new DeleteMonthlyBudget(
         monthlyTemplateRepositoryStub,
         monthlyOutflowTemplateRepositoryStub,
-        monthlyBudgetTemplateRepositoryStub
+        monthlyBudgetTemplateRepositoryStub,
+        dateProviderStub
       );
 
       // when
@@ -111,6 +122,7 @@ describe("Unit | Core | Usecases | DeleteMonthlyBudget", function () {
 
       expect(monthlyTemplate.budgets).to.be.equals(expectedTemplateBudgets);
       expect(monthlyTemplate.outflows).to.be.equals(expectedTemplateOutflows);
+      expect(templateGetByIdSpy.assignMonth).to.have.been.calledOnceWithExactly(now);
     });
   });
 });

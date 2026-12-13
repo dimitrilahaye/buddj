@@ -135,27 +135,31 @@ const deleteMonthlyTemplateUsecase = new DeleteMonthlyTemplate(
 const deleteMonthlyOutflowUsecase = new DeleteMonthlyOutflow(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
-  monthlyBudgetTemplateRepository
+  monthlyBudgetTemplateRepository,
+  dateProvider
 );
 
 const deleteMonthlyBudgetUsecase = new DeleteMonthlyBudget(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
-  monthlyBudgetTemplateRepository
+  monthlyBudgetTemplateRepository,
+  dateProvider
 );
 
 const addMonthlyOutflowUsecase = new AddMonthlyOutflow(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
   monthlyBudgetTemplateRepository,
-  monthlyOutflowFactory
+  monthlyOutflowFactory,
+  dateProvider
 );
 
 const addMonthlyBudgetUsecase = new AddMonthlyBudget(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
   monthlyBudgetTemplateRepository,
-  monthlyBudgetFactory
+  monthlyBudgetFactory,
+  dateProvider
 );
 
 const addWeeklyExpenseUsecase = new AddWeeklyExpense(
@@ -180,13 +184,15 @@ const updateOutflowUsecase = new UpdateOutflow(monthRepository, eventBus);
 const updateMonthlyOutflowUsecase = new UpdateMonthlyOutflow(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
-  monthlyBudgetTemplateRepository
+  monthlyBudgetTemplateRepository,
+  dateProvider
 );
 
 const updateMonthlyBudgetUsecase = new UpdateMonthlyBudget(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
-  monthlyBudgetTemplateRepository
+  monthlyBudgetTemplateRepository,
+  dateProvider
 );
 
 const updateYearlyOutflowUsecase = new UpdateYearlyOutflow(
