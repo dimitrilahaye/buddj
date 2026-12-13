@@ -415,6 +415,7 @@ export class BuddjScreenBudgets extends HTMLElement {
           if (exp.id) itemEl.setAttribute('expense-id', exp.id);
           if (exp.day) itemEl.setAttribute('day', exp.day);
           if (exp.taken) itemEl.setAttribute('taken', '');
+          if (exp.checkedAt) itemEl.setAttribute('checked-at', exp.checkedAt);
           cardEl.appendChild(itemEl);
         }
         groupEl.appendChild(cardEl);

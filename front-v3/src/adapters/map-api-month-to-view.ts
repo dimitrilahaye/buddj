@@ -10,7 +10,7 @@ type ApiWeeklyBudgetRow = {
   name: string;
   pendingFrom: string | null;
   isYearly?: boolean;
-  expenses: Array<{ id: string; amount: number; label: string; isChecked: boolean; date?: string }>;
+  expenses: Array<{ id: string; amount: number; label: string; isChecked: boolean; checkedAt?: string | null; date?: string }>;
 };
 
 type ApiOutflowRow = {
@@ -83,6 +83,7 @@ function mapWeeklyBudgetToBudget({
         desc: pe.text,
         amount: Number(e.amount),
         taken: e.isChecked,
+        ...(e.checkedAt ? { checkedAt: e.checkedAt } : {}),
         ...(e.date ? { day: todayIso({ now: new Date(e.date) }) } : {}),
       };
     }),
