@@ -30,8 +30,8 @@ export default abstract class Project {
     this.target = target;
   }
 
-  add(amount: ProjectAmount) {
-    this.logs.add(new TransferLog(amount, new Date(), true));
+  add(amount: ProjectAmount, date: Date) {
+    this.logs.add(new TransferLog(amount, date, true));
   }
 
   totalAmount() {

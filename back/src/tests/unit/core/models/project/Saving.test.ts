@@ -1,4 +1,4 @@
-import expect, { Clock } from "../../../../test-helpers.js";
+import expect from "../../../../test-helpers.js";
 import ProjectName from "../../../../../core/models/project/ProjectName.js";
 import ProjectTarget from "../../../../../core/models/project/ProjectTarget.js";
 import TransferLogs from "../../../../../core/models/project/TransferLogs.js";
@@ -59,15 +59,9 @@ describe("Unit | Core | Models | Project | Saving", function () {
 
   describe("#add", () => {
     const logDate = new Date("2024-01-01");
-    let clock = new Clock();
-
-    afterEach(() => {
-      clock.restore();
-    });
 
     it("should add the log", () => {
       // given
-      clock.start(logDate);
       const name = new ProjectName("iPhone");
       const target = new ProjectTarget(200);
       const logs = new TransferLogs([
@@ -76,12 +70,12 @@ describe("Unit | Core | Models | Project | Saving", function () {
       const saving = new Saving("1", name, target, logs);
 
       // when
-      saving.add(new ProjectAmount(20));
+      saving.add(new ProjectAmount(20), logDate);
 
       // then
       const lastLog = saving.logs.logs.at(-1);
       expect(lastLog?.amount.value).to.be.equal(20);
-      expect(lastLog?.date.getTime()).to.be.equal(logDate.getTime());
+      expect(lastLog?.date).to.equal(logDate);
       expect(lastLog?.isActive).to.be.true;
       expect(saving.totalAmount()).to.be.equal(20);
     });

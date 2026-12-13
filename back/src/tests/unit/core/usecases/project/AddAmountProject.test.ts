@@ -1,5 +1,9 @@
 import expect from "../../../../test-helpers.js";
-import { resetStubs, projectRepositoryStub } from "../test-helpers.js";
+import {
+  resetStubs,
+  projectRepositoryStub,
+  dateProviderStub,
+} from "../test-helpers.js";
 import AddAmountProject from "../../../../../core/usecases/project/AddAmountProject.js";
 import { ProjectNotFoundError } from "../../../../../core/errors/ProjectErrors.js";
 import { afterEach } from "mocha";
@@ -13,7 +17,7 @@ describe("Unit | Core | Usecases | AddAmountProject", () => {
   it("should throw an error if project does not exist", async () => {
     // given
     projectRepositoryStub.getById.resolves(null);
-    const usecase = new AddAmountProject(projectRepositoryStub);
+    const usecase = new AddAmountProject(projectRepositoryStub, dateProviderStub);
 
     // then
     await expect(
@@ -27,7 +31,9 @@ describe("Unit | Core | Usecases | AddAmountProject", () => {
       add: sinon.spy(),
     };
     projectRepositoryStub.getById.resolves(projectFound);
-    const usecase = new AddAmountProject(projectRepositoryStub);
+    const now = new Date("2026-12-13T10:00:00.000Z");
+    dateProviderStub.getNow.returns(now);
+    const usecase = new AddAmountProject(projectRepositoryStub, dateProviderStub);
 
     // when
     const project = await usecase.execute({
@@ -41,7 +47,8 @@ describe("Unit | Core | Usecases | AddAmountProject", () => {
     );
     expect(projectFound.add).to.have.been.calledOnce;
     expect(projectFound.add).to.have.been.calledWithMatch(
-      sinon.match.has("value", 10)
+      sinon.match.has("value", 10),
+      now
     );
     expect(projectRepositoryStub.save).to.have.been.calledOnceWithExactly(
       projectFound
