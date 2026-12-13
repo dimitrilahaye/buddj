@@ -14,6 +14,7 @@ import RemoveBudget from "../core/usecases/month/RemoveBudget.js";
 import TransferBalanceIntoMonth from "../core/usecases/month/TransferBalanceIntoMonth.js";
 import UnarchiveMonth from "../core/usecases/month/UnarchiveMonth.js";
 import UpdateBudget from "../core/usecases/month/UpdateBudget.js";
+import CorrectCurrentBalance from "../core/usecases/month/CorrectCurrentBalance.js";
 import UpdateExpense from "../core/usecases/month/UpdateExpense.js";
 import UpdateOutflow from "../core/usecases/month/UpdateOutflow.js";
 import UpdateMonthlyOutflow from "../core/usecases/monthly-template/UpdateMonthlyOutflow.js";
@@ -213,6 +214,8 @@ const removeBudgetUsecase = new RemoveBudget(monthRepository);
 
 const updateBudgetUsecase = new UpdateBudget(monthRepository);
 
+const correctCurrentBalanceUsecase = new CorrectCurrentBalance(monthRepository);
+
 const transferBalanceIntoMonthUsecase = new TransferBalanceIntoMonth(
   monthRepository
 );
@@ -331,6 +334,7 @@ export {
   addBudgetUsecase,
   removeBudgetUsecase,
   updateBudgetUsecase,
+  correctCurrentBalanceUsecase,
   transferBalanceIntoMonthUsecase,
   getYearlyOutflowsUsecase,
   addYearlyOutflowUsecase,

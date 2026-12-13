@@ -114,6 +114,10 @@ import updateBudgetDeserializer, {
   UpdateBudgetDeserializer,
 } from "../consumers/api/deserializers/month/updateBudget.js";
 import UpdateBudget from "../core/usecases/month/UpdateBudget.js";
+import CorrectCurrentBalance from "../core/usecases/month/CorrectCurrentBalance.js";
+import correctCurrentBalanceDeserializer, {
+  CorrectCurrentBalanceDeserializer,
+} from "../consumers/api/deserializers/month/correctCurrentBalance.js";
 import RemoveBudget from "../core/usecases/month/RemoveBudget.js";
 import AddAmountProject from "../core/usecases/project/AddAmountProject.js";
 import CreateProject from "../core/usecases/project/CreateProject.js";
@@ -202,6 +206,7 @@ export type Deps = {
   addBudgetUsecase: AddBudget;
   removeBudgetUsecase: RemoveBudget;
   updateBudgetUsecase: UpdateBudget;
+  correctCurrentBalanceUsecase: CorrectCurrentBalance;
   getArchivedMonthsUsecase: GetArchivedMonths;
   unarchiveMonthUsecase: UnarchiveMonth;
   deleteMonthUsecase: DeleteMonth;
@@ -238,6 +243,7 @@ export type Deps = {
   addOutflowDeserializer: AddOutflowDeserializer;
   addBudgetDeserializer: AddBudgetDeserializer;
   updateBudgetDeserializer: UpdateBudgetDeserializer;
+  correctCurrentBalanceDeserializer: CorrectCurrentBalanceDeserializer;
   addWeeklyExpenseDeserializer: AddWeeklyExpenseDeserializer;
   archiveMonthDeserializer: ArchiveMonthDeserializer;
   deleteExpenseDeserializer: DeleteExpenseDeserializer;
@@ -276,6 +282,7 @@ export default {
   addOutflowDeserializer,
   addBudgetDeserializer,
   updateBudgetDeserializer,
+  correctCurrentBalanceDeserializer,
   addWeeklyExpenseDeserializer,
   archiveMonthDeserializer,
   deleteExpenseDeserializer,

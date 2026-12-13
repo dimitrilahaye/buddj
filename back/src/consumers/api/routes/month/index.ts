@@ -2,6 +2,7 @@ export * from "./addBudget.js";
 export * from "./addOutflow.js";
 export * from "./addWeeklyExpense.js";
 export * from "./archiveMonth.js";
+export * from "./correctCurrentBalance.js";
 export * from "./createNewMonth.js";
 export * from "./deleteExpense.js";
 export * from "./deleteMonth.js";

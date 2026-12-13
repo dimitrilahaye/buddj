@@ -295,6 +295,13 @@ function buildApi(
     })
   );
   api.use(
+    routes.month.correctCurrentBalance(router, {
+      usecase: dependencies.correctCurrentBalanceUsecase,
+      dto: dependencies.monthDto,
+      deserializer: dependencies.correctCurrentBalanceDeserializer,
+    })
+  );
+  api.use(
     routes.month.manageOutflowsChecking(router, {
       manageOutflowsCheckingUsecase: dependencies.manageOutflowsCheckingUsecase,
       monthDto: dependencies.monthDto,
