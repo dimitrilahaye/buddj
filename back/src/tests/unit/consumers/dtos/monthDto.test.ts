@@ -2,24 +2,18 @@ import Account from "../../../../core/models/month/account/Account.js";
 import AccountOutflow from "../../../../core/models/month/account/AccountOutflow.js";
 import WeeklyBudget from "../../../../core/models/month/account/WeeklyBudget.js";
 import Month from "../../../../core/models/month/Month.js";
-import expect, { Clock } from "../../../test-helpers.js";
+import expect from "../../../test-helpers.js";
 import monthDto from "../../../../consumers/api/dtos/monthDto.js";
 import WeeklyExpense from "../../../../core/models/month/account/WeeklyExpense.js";
 
 describe("Unit | Consumers | Dtos | monthDto", function () {
   const monthDate = new Date("2024-01-01");
-  let clock = new Clock();
-
-  afterEach(() => {
-    clock.restore();
-  });
 
   it("should give a month DTO with right data", function () {
     // given
-    clock.start(monthDate);
     const monthProps = {
       id: "uuid",
-      date: new Date(),
+      date: monthDate,
       account: new Account({
         id: "uuid",
         currentBalance: 2000,
@@ -202,10 +196,9 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
 
   it("should tell which outflows and budgets come from yearly outflows", function () {
     // given
-    clock.start(monthDate);
     const month = new Month({
       id: "uuid",
-      date: new Date(),
+      date: monthDate,
       account: new Account({
         id: "uuid",
         currentBalance: 2000,
