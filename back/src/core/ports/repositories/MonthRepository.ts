@@ -32,12 +32,7 @@ export default interface MonthRepository {
 
   deleteOutflow(outflowId: string): Promise<void>;
 
-  manageOutflowsChecking(
-    outflows: {
-      id: string;
-      isChecked: boolean;
-    }[]
-  ): Promise<void>;
+  manageOutflowsChecking(outflows: AccountOutflow[]): Promise<void>;
 
   manageExpensesChecking(
     month: Month,

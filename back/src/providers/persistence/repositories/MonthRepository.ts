@@ -77,15 +77,11 @@ export default class TypeOrmMonthRepository implements MonthRepository {
     });
   }
 
-  async manageOutflowsChecking(
-    outflows: {
-      id: string;
-      isChecked: boolean;
-    }[]
-  ): Promise<void> {
-    for (const { id, isChecked } of outflows) {
+  async manageOutflowsChecking(outflows: AccountOutflow[]): Promise<void> {
+    for (const { id, isChecked, checkedAt } of outflows) {
       await OutflowDao.update(id, {
         isChecked,
+        checkedAt,
       });
     }
   }

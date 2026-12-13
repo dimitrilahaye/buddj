@@ -45,7 +45,9 @@ export default class ManageOutflowsChecking {
 
     await this.monthRepository.updateAccountCurrentBalance(month);
 
-    await this.monthRepository.manageOutflowsChecking(command.outflows);
+    await this.monthRepository.manageOutflowsChecking(
+      command.outflows.map((outflow) => month.findOutflow(outflow.id))
+    );
 
     checkedOutflows.forEach((outflow) =>
       this.eventPublisher.publish("outflowChecked", {
