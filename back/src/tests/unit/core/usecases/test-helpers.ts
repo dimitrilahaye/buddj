@@ -12,6 +12,10 @@ const eventPublisherStub = {
   publish: sinon.stub(),
 };
 
+const labelUsageRepositoryStub = {
+  findAll: sinon.stub(),
+};
+
 const trackedSpendingRepositoryStub = {
   save: sinon.stub(),
   deleteBySource: sinon.stub(),
@@ -96,6 +100,7 @@ function resetStubs() {
   savingsAccountRepositoryStub.saveOperation.reset();
   savingsAccountRepositoryStub.deleteOperation.reset();
   eventPublisherStub.publish.reset();
+  labelUsageRepositoryStub.findAll.reset();
   trackedSpendingRepositoryStub.save.reset();
   trackedSpendingRepositoryStub.deleteBySource.reset();
   trackedSpendingRepositoryStub.updateBySource.reset();
@@ -159,6 +164,7 @@ export {
   projectRepositoryStub,
   eventPublisherStub,
   trackedSpendingRepositoryStub,
+  labelUsageRepositoryStub,
   savingsAccountRepositoryStub,
   resetStubs,
 };
