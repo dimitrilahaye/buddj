@@ -262,7 +262,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       const newExpense = expenseFactory.create({
         amount: 10,
         label: "JOW",
-      });
+      }, new Date());
 
       // when
       await repository.addExpenseToWeeklyBudget(month, weeklyId, newExpense);
@@ -289,7 +289,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       const newExpense = new WeeklyExpenseFactory(new IdProvider()).create({
         amount: 10,
         label: "JOW",
-      });
+      }, new Date());
       // solde illisible pour Postgres : la seconde écriture échoue
       (weekly as any).currentBalance = "not-a-number";
 
@@ -394,7 +394,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       const expense = expenseFactory.create({
         amount: 10,
         label: "JOW",
-      });
+      }, new Date());
       month.addExpenseToWeeklyBudget(weeklyId, expense);
       await repository.save(month);
 
@@ -425,7 +425,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       const expense = new WeeklyExpenseFactory(new IdProvider()).create({
         amount: 10,
         label: "JOW",
-      });
+      }, new Date());
       month.addExpenseToWeeklyBudget(weekly.id, expense);
       await repository.save(month);
       month.deleteExpenseFromWeeklyBudget(weekly.id, expense.id);
@@ -554,13 +554,13 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       const expenseToCheck = expenseFactory.create({
         amount: 10,
         label: "JOW",
-      });
+      }, new Date());
       expenseToCheck.uncheck();
       const secondWeeklyId = month.account.weeklyBudgets[1].id;
       const expenseToUncheck = expenseFactory.create({
         amount: 10,
         label: "JOW",
-      });
+      }, new Date());
       expenseToUncheck.check(new Date());
       month.addExpenseToWeeklyBudget(firstWeeklyId, expenseToCheck);
       month.addExpenseToWeeklyBudget(secondWeeklyId, expenseToUncheck);
@@ -766,7 +766,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       const expense = expenseFactory.create({
         amount: 10,
         label: "JOW",
-      });
+      }, new Date());
       budget.addExpense(expense);
       await WeeklyBudgetDao.save(WeeklyBudgetDao.fromDomain(budget));
 

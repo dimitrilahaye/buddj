@@ -5,14 +5,18 @@ import AddWeeklyExpenseCommand from "../../../../../core/commands/AddWeeklyExpen
 import { MonthNotFoundError } from "../../../../../core/errors/MonthErrors.js";
 import { beforeEach } from "mocha";
 import {
+  dateProviderStub,
   eventPublisherStub,
   monthRepositoryStub,
   resetStubs,
 } from "../test-helpers.js";
 
 describe("Unit | Core | Usecases | AddWeeklyExpense", function () {
+  const now = new Date("2026-11-13T08:30:00.000Z");
+
   beforeEach(() => {
     resetStubs();
+    dateProviderStub.getNow.returns(now);
   });
 
   it("should return a new added weekly expense", async function () {
@@ -45,7 +49,8 @@ describe("Unit | Core | Usecases | AddWeeklyExpense", function () {
     const usecase = new AddWeeklyExpense(
       weeklyExpenseFactory,
       monthRepositoryStub,
-      eventPublisherStub
+      eventPublisherStub,
+      dateProviderStub
     );
 
     // when
@@ -57,7 +62,7 @@ describe("Unit | Core | Usecases | AddWeeklyExpense", function () {
         label: command.label,
         amount: command.amount,
         date: "2026-11-13",
-      })
+      }, now)
     ).to.be.true;
     expect(
       month.addExpenseToWeeklyBudget.calledOnceWithExactly(
@@ -108,7 +113,8 @@ describe("Unit | Core | Usecases | AddWeeklyExpense", function () {
     const usecase = new AddWeeklyExpense(
       weeklyExpenseFactory,
       monthRepositoryStub,
-      eventPublisherStub
+      eventPublisherStub,
+      dateProviderStub
     );
 
     // when / then

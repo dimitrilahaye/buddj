@@ -1,4 +1,5 @@
 import EventPublisher from "../../ports/providers/EventPublisher.js";
+import DateProvider from "../../ports/providers/DateProvider.js";
 import WeeklyExpenseFactory from "../../factories/WeeklyExpenseFactory.js";
 import MonthRepository from "../../ports/repositories/MonthRepository.js";
 import AddWeeklyExpenseCommand from "../../commands/AddWeeklyExpenseCommand.js";
@@ -8,7 +9,8 @@ export default class AddWeeklyExpense {
   constructor(
     public readonly weeklyExpenseFactory: WeeklyExpenseFactory,
     public readonly monthRepository: MonthRepository,
-    public readonly eventPublisher: EventPublisher
+    public readonly eventPublisher: EventPublisher,
+    public readonly dateProvider: DateProvider
   ) {}
 
   async execute(command: AddWeeklyExpenseCommand) {
@@ -16,7 +18,7 @@ export default class AddWeeklyExpense {
       label: command.label,
       amount: command.amount,
       date: command.date,
-    });
+    }, this.dateProvider.getNow());
     const month = await this.monthRepository.getById(command.monthId);
 
     if (month === null) {
