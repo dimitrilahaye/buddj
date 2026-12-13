@@ -171,7 +171,7 @@ export class BuddjScreenRecurring extends HTMLElement {
       if (target.closest('[data-header-add-charge]')) {
         e.preventDefault();
         const drawer = document.getElementById('charge-add-drawer') as BuddjChargeAddDrawerElement;
-        drawer?.open();
+        drawer?.open({ withLabelSuggestions: true });
       }
     });
     this.addEventListener('buddj-charge-taken-change', this._onChargeTakenChange as EventListener);

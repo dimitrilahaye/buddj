@@ -68,6 +68,11 @@ import { SavingsStore } from './application/project/savings-store.js';
 import { ReimbursementsStore } from './application/project/reimbursements-store.js';
 import type { SpendingTrackerService } from './application/spending-tracker/spending-tracker-service.js';
 import { createSpendingTrackerServiceFromApi } from './adapters/spending-tracker-service-from-api.js';
+import { createLabelSuggestionServiceFromApi } from './adapters/label-suggestion-service-from-api.js';
+import type { LabelSuggestionService } from './application/label-suggestion/label-suggestion-service.js';
+import { createSuggestLabels } from './application/label-suggestion/suggest-labels.js';
+import type { BuddjChargeAddDrawerElement } from './components/organisms/buddj-charge-add-drawer.js';
+import type { BuddjExpenseAddDrawerElement } from './components/organisms/buddj-expense-add-drawer.js';
 import { createLoadSpendingTracker } from './application/spending-tracker/load-spending-tracker.js';
 import { SpendingTrackerStore } from './application/spending-tracker/spending-tracker-store.js';
 import type { SavingsAccountService } from './application/savings-account/savings-account-service.js';
@@ -187,6 +192,7 @@ export type BootstrapOptions = {
   spendingTrackerService?: SpendingTrackerService;
   savingsAccountService?: SavingsAccountService;
   overviewSimulationService?: OverviewSimulationService;
+  labelSuggestionService?: LabelSuggestionService;
 };
 
 export function bootstrap(options: BootstrapOptions): void {
@@ -198,6 +204,9 @@ export function bootstrap(options: BootstrapOptions): void {
   const projectService = options.projectService ?? createProjectServiceFromApi({ apiUrl: config.apiUrl });
   const spendingTrackerService =
     options.spendingTrackerService ?? createSpendingTrackerServiceFromApi({ apiUrl: config.apiUrl });
+  const labelSuggestionService =
+    options.labelSuggestionService ?? createLabelSuggestionServiceFromApi({ apiUrl: config.apiUrl });
+  const suggestLabels = createSuggestLabels({ labelSuggestionService });
   const savingsAccountService =
     options.savingsAccountService ?? createSavingsAccountServiceFromApi({ apiUrl: config.apiUrl });
   const overviewSimulationService =
@@ -424,6 +433,8 @@ export function bootstrap(options: BootstrapOptions): void {
 
   const monthSearchDrawer = document.getElementById('month-search-drawer') as BuddjMonthSearchDrawerElement | null;
   monthSearchDrawer?.init({ monthStore });
+  (document.getElementById('charge-add-drawer') as BuddjChargeAddDrawerElement | null)?.init?.({ suggestLabels });
+  (document.getElementById('expense-add-drawer') as BuddjExpenseAddDrawerElement | null)?.init?.({ suggestLabels });
 
   function applyRoute(match: { name: string; params: Record<string, string> }): void {
     const isStandalone = STANDALONE_ROUTE_NAMES.has(match.name);

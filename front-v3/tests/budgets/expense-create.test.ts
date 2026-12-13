@@ -9,6 +9,7 @@ import type { MonthService } from '../../src/application/month/month-service.js'
 import '../../src/register-components.js';
 import { bootstrap } from '../../src/bootstrap.js';
 import { fillLineDrawer } from '../helpers/line-menu.js';
+import { createLabelSuggestionServiceFromInMemory } from '../../src/adapters/label-suggestion-service-from-in-memory.js';
 
 function shellDocument(): void {
   document.body.innerHTML = `
@@ -73,6 +74,7 @@ describe('ajout dépense → POST (in-memory)', () => {
     bootstrap({
       authService: createAuthServiceFromInMemory(true),
       monthService: createMonthServiceFromInMemory({ months, createExpenseDelayMs: 120 }),
+      labelSuggestionService: createLabelSuggestionServiceFromInMemory(),
     });
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Mes budgets', level: 1 })).toBeTruthy();
@@ -90,7 +92,7 @@ describe('ajout dépense → POST (in-memory)', () => {
       expect(expenseDrawer.classList.contains('expense-add-drawer--open')).toBe(true);
     });
 
-    const labelInput = within(expenseDrawer).getByRole('textbox', { name: 'Libellé de la dépense' });
+    const labelInput = within(expenseDrawer).getByRole('combobox', { name: 'Libellé de la dépense' });
     fireEvent.input(labelInput, { target: { value: 'Toto' } });
 
     fireEvent.click(expenseDrawer.querySelector('[data-expense-add-amount]')!);
@@ -160,7 +162,11 @@ describe('ajout dépense → POST (in-memory)', () => {
           return service.createExpense(input);
         },
       };
-      bootstrap({ authService: createAuthServiceFromInMemory(true), monthService: spied });
+      bootstrap({
+        authService: createAuthServiceFromInMemory(true),
+        monthService: spied,
+        labelSuggestionService: createLabelSuggestionServiceFromInMemory(),
+      });
       await screen.findByRole('heading', { name: 'Mes budgets', level: 1 });
 
       const card = screen.getByRole('heading', { name: 'Semaine 1', level: 2 }).closest('buddj-budget-card') as HTMLElement;

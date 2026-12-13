@@ -216,7 +216,7 @@ export class BuddjBudgetCard extends HTMLElement {
       e.stopPropagation();
       const drawer = document.getElementById('expense-add-drawer') as BuddjExpenseAddDrawerElement;
       const weeklyBudgetId = this.getAttribute('weekly-budget-id') ?? '';
-      drawer?.open({ weeklyBudgetId });
+      drawer?.open({ weeklyBudgetId, withLabelSuggestions: true });
     });
   }
 
