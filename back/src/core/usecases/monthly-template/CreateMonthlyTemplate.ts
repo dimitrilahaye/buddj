@@ -1,6 +1,7 @@
 import { nextAvailableTemplateName } from "../../domain-services/monthly-template/templateNames.js";
 import MonthlyTemplate from "../../models/monthly-template/MonthlyTemplate.js";
 import IdProvider from "../../ports/providers/IdProvider.js";
+import DateProvider from "../../ports/providers/DateProvider.js";
 import MonthlyTemplateRepository from "../../ports/repositories/MonthlyTemplateRepository.js";
 
 export const NEW_TEMPLATE_NAME = "Nouveau template";
@@ -8,7 +9,8 @@ export const NEW_TEMPLATE_NAME = "Nouveau template";
 export default class CreateMonthlyTemplate {
   constructor(
     public monthlyTemplateRepository: MonthlyTemplateRepository,
-    public idProvider: IdProvider
+    public idProvider: IdProvider,
+    public dateProvider: DateProvider
   ) {}
 
   async execute(): Promise<MonthlyTemplate> {
@@ -22,6 +24,7 @@ export default class CreateMonthlyTemplate {
       isDefault: false,
     });
 
-    return this.monthlyTemplateRepository.create(template);
+    const created = await this.monthlyTemplateRepository.create(template);
+    return created.assignMonth(this.dateProvider.getNow());
   }
 }

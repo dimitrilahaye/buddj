@@ -3,6 +3,7 @@ import CreateMonthlyTemplate from "../../../../../core/usecases/monthly-template
 import MonthlyTemplate from "../../../../../core/models/monthly-template/MonthlyTemplate.js";
 import {
   idProviderStub,
+  dateProviderStub,
   monthlyTemplateRepositoryStub,
   resetStubs,
 } from "../test-helpers.js";
@@ -16,13 +17,16 @@ describe("Unit | Core | Usecases | CreateMonthlyTemplate", function () {
   it("should create an empty, non default template with a free placeholder name", async () => {
     // given
     idProviderStub.get.returns("new-id");
+    const now = new Date("2026-12-13T10:00:00.000Z");
+    dateProviderStub.getNow.returns(now);
     monthlyTemplateRepositoryStub.getAll.resolves([
       { id: "a", name: "Nouveau template" },
     ]);
     monthlyTemplateRepositoryStub.create.callsFake(async (t) => t);
     const usecase = new CreateMonthlyTemplate(
       monthlyTemplateRepositoryStub,
-      idProviderStub
+      idProviderStub,
+      dateProviderStub
     );
 
     // when
@@ -35,6 +39,7 @@ describe("Unit | Core | Usecases | CreateMonthlyTemplate", function () {
     expect(template.isDefault).to.be.false;
     expect(template.outflows).to.deep.equal([]);
     expect(template.budgets).to.deep.equal([]);
+    expect(template.month).to.equal(now);
     expect(monthlyTemplateRepositoryStub.create).to.have.been.calledOnceWith(
       template
     );

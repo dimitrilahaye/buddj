@@ -2,6 +2,7 @@ import GetMonthlyTemplateByIdDomainService from "../../domain-services/monthly-t
 import { copyTemplateName } from "../../domain-services/monthly-template/templateNames.js";
 import MonthlyTemplate from "../../models/monthly-template/MonthlyTemplate.js";
 import IdProvider from "../../ports/providers/IdProvider.js";
+import DateProvider from "../../ports/providers/DateProvider.js";
 import MonthlyBudgetTemplateRepository from "../../ports/repositories/MonthlyBudgetTemplateRepository.js";
 import MonthlyOutflowTemplateRepository from "../../ports/repositories/MonthlyOutflowTemplateRepository.js";
 import MonthlyTemplateRepository from "../../ports/repositories/MonthlyTemplateRepository.js";
@@ -17,7 +18,8 @@ export default class DuplicateMonthlyTemplate {
     public monthlyTemplateRepository: MonthlyTemplateRepository,
     public monthlyOutflowTemplateRepository: MonthlyOutflowTemplateRepository,
     public monthlyBudgetTemplateRepository: MonthlyBudgetTemplateRepository,
-    public idProvider: IdProvider
+    public idProvider: IdProvider,
+    public dateProvider: DateProvider
   ) {
     this.getMonthlyTemplateByIdDomainService =
       new GetMonthlyTemplateByIdDomainService(
@@ -42,6 +44,7 @@ export default class DuplicateMonthlyTemplate {
       newId: () => this.idProvider.get(),
     });
 
-    return this.monthlyTemplateRepository.create(copy);
+    const created = await this.monthlyTemplateRepository.create(copy);
+    return created.assignMonth(this.dateProvider.getNow());
   }
 }

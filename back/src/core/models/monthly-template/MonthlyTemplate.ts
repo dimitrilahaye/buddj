@@ -36,6 +36,12 @@ export default class MonthlyTemplate {
     }
   }
 
+  /** Mois de référence proposé pour créer un mois depuis ce template, fourni par le use-case. */
+  assignMonth(month: Date): this {
+    this.month = month;
+    return this;
+  }
+
   updateName(name: string) {
     if (name.length === 0) {
       throw new MonthlyTemplateNameCanNotBeEmptyError();
