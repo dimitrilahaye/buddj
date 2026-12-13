@@ -37,6 +37,8 @@ export interface ChargeItemData {
   label: string;
   amount: number;
   taken?: boolean;
+  /** Date de coche (ISO), absente pour les charges cochées avant son suivi. */
+  checkedAt?: string;
   previous?: boolean;
   /** Charge issue des sorties annuelles. */
   yearly?: boolean;
@@ -48,6 +50,7 @@ export interface OutflowData {
   label: string;
   amount: number;
   isChecked: boolean;
+  checkedAt?: string | null;
 }
 
 export interface ChargeGroupData {

@@ -18,6 +18,7 @@ type ApiOutflowRow = {
   amount: number;
   label: string;
   isChecked: boolean;
+  checkedAt?: string | null;
   pendingFrom: string | null;
   isYearly?: boolean;
 };
@@ -138,6 +139,7 @@ export function mapApiMonthPayloadToView(payload: ApiMonthPayload): MonthView {
     label: o.label,
     amount: Number(o.amount),
     isChecked: !!o.isChecked,
+    checkedAt: o.checkedAt ?? null,
   });
   const outflowsData = outflows.map(toOutflowData);
   const yearlyOutflowIds = new Set(outflows.filter((o) => o.isYearly === true).map((o) => o.id));
@@ -149,6 +151,7 @@ export function mapApiMonthPayloadToView(payload: ApiMonthPayload): MonthView {
       label: parsed.text,
       amount: Number(o.amount),
       taken: !!o.isChecked,
+      ...(o.checkedAt ? { checkedAt: o.checkedAt } : {}),
       previous: o.pendingFrom != null,
     };
   };
