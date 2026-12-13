@@ -6,8 +6,7 @@ export default class WeeklyExpenseFactory {
     constructor(public readonly idProvider: IdProvider) {
     }
 
-    create(command: any): WeeklyExpense {
-        const now = new Date();
+    create(command: any, now: Date): WeeklyExpense {
         return new WeeklyExpense({
             id: this.idProvider.get(),
             amount: command.amount,

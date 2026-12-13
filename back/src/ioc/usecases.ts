@@ -156,7 +156,8 @@ const addMonthlyBudgetUsecase = new AddMonthlyBudget(
 const addWeeklyExpenseUsecase = new AddWeeklyExpense(
   weeklyExpenseFactory,
   monthRepository,
-  eventBus
+  eventBus,
+  dateProvider
 );
 
 const archiveMonthUsecase = new ArchiveMonth(monthRepository);

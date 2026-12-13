@@ -24,7 +24,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       const expense = new WeeklyExpenseFactory(idProvider).create({
         amount: 10,
         label: "JOW",
-      });
+      }, new Date());
       month.addExpenseToWeeklyBudget(weeklyId, expense);
       await repository.addExpenseToWeeklyBudget(month, weeklyId, expense);
 
@@ -57,7 +57,7 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       const expense = new WeeklyExpenseFactory(idProvider).create({
         amount: 10,
         label: "JOW",
-      });
+      }, new Date());
       expense.date = new Date("2026-12-06T09:30:00.000Z");
       month.addExpenseToWeeklyBudget(weeklyId, expense);
       await repository.addExpenseToWeeklyBudget(month, weeklyId, expense);
