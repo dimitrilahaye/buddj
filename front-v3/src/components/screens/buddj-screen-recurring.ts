@@ -154,6 +154,7 @@ export class BuddjScreenRecurring extends HTMLElement {
         itemEl.setAttribute('label', charge.label);
         itemEl.setAttribute('amount', String(charge.amount));
         if (charge.taken) itemEl.setAttribute('taken', '');
+        if (charge.checkedAt) itemEl.setAttribute('checked-at', charge.checkedAt);
         if (charge.previous) itemEl.setAttribute('previous', '');
         if (charge.yearly) itemEl.setAttribute('yearly', '');
         groupEl.appendChild(itemEl);
