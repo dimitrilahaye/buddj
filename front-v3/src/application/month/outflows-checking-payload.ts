@@ -43,10 +43,7 @@ export function buildOutflowsCheckingPayload(month: MonthView): OutflowsChecking
   return { outflows };
 }
 
-/**
- * Simule le serveur : une charge qui passe à cochée prend la date du moment et sort du solde actuel,
- * une charge décochée perd sa date et y revient.
- */
+/** Simule le serveur : une charge qui passe à cochée prend la date du moment, une charge décochée la perd. */
 export function applyOutflowsCheckingPayloadToMonthView(
   month: MonthView,
   body: OutflowsCheckingPayload
@@ -59,12 +56,6 @@ export function applyOutflowsCheckingPayloadToMonthView(
     return before?.isChecked ? (before.checkedAt ?? null) : now.toISOString();
   };
   next.outflows = body.outflows.map((o) => ({ ...o, checkedAt: checkedAtOf(o) }));
-  for (const o of body.outflows) {
-    const wasChecked = month.outflows?.find((prev) => prev.id === o.id)?.isChecked ?? false;
-    if (o.isChecked && !wasChecked) next.currentBalance -= o.amount;
-    if (!o.isChecked && wasChecked) next.currentBalance += o.amount;
-  }
-  next.currentBalance = Math.round(next.currentBalance * 100) / 100;
   if (next.chargeGroups) {
     for (const group of next.chargeGroups) {
       for (const charge of group.charges) {
