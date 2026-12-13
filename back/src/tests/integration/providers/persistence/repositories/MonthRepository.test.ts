@@ -17,6 +17,8 @@ import AccountBudgetFactory from "../../../../../core/factories/AccountBudgetFac
 import { OutflowDao } from "../../../../../providers/persistence/entities/Outflow.js";
 import { AccountDao } from "../../../../../providers/persistence/entities/Account.js";
 import { MonthDao } from "../../../../../providers/persistence/entities/Month.js";
+import AccountOutflow from "../../../../../core/models/month/account/AccountOutflow.js";
+import WeeklyExpense from "../../../../../core/models/month/account/WeeklyExpense.js";
 import TransferableMonth from "../../../../../core/models/transferable-month/TransferableMonth.js";
 
 describe("Integration | Providers | Persistence | Repositories | MonthRepository", function () {
@@ -193,6 +195,47 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       // then
       expect(foundMonth).to.be.instanceof(Month);
       expect(foundMonth?.id).to.be.equal(id);
+    });
+    it("checked-order-01 checked-order-02 should give back the check date of outflows and expenses", async function () {
+      // given
+      const month = (await insertUnarchivedMonth()).toDomain();
+      const repository = new MonthRepository();
+      const outflowCheckedAt = new Date("2026-12-10T08:30:00.000Z");
+      const expenseCheckedAt = new Date("2026-12-11T19:45:00.000Z");
+      const weeklyId = month.account.weeklyBudgets[0].id;
+      month.addOutflow(
+        new AccountOutflow({
+          id: "d3c1c0c1-6a51-4a2f-9f4e-2c9b8f0a1001",
+          label: "Loyer",
+          amount: 800,
+          isChecked: true,
+          checkedAt: outflowCheckedAt,
+        })
+      );
+      month.addExpenseToWeeklyBudget(
+        weeklyId,
+        new WeeklyExpense({
+          id: "d3c1c0c1-6a51-4a2f-9f4e-2c9b8f0a1002",
+          label: "JOW",
+          amount: 42,
+          date: new Date("2026-12-11T19:00:00.000Z"),
+          isChecked: true,
+          checkedAt: expenseCheckedAt,
+        })
+      );
+      await repository.save(month);
+
+      // when
+      const foundMonth = await repository.getById(month.id);
+
+      // then
+      expect(
+        foundMonth?.findOutflow("d3c1c0c1-6a51-4a2f-9f4e-2c9b8f0a1001").checkedAt
+      ).to.deep.equal(outflowCheckedAt);
+      const foundExpense = foundMonth?.account.weeklyBudgets
+        .find((weekly) => weekly.id === weeklyId)
+        ?.expenses.find((expense) => expense.id === "d3c1c0c1-6a51-4a2f-9f4e-2c9b8f0a1002");
+      expect(foundExpense?.checkedAt).to.deep.equal(expenseCheckedAt);
     });
     it("should return null if month does not exist", async function () {
       // given

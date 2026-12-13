@@ -46,6 +46,7 @@ export class WeeklyExpenseDao extends BaseEntity {
       id: model.id,
       amount: Number(model.amount),
       isChecked: model.isChecked,
+      checkedAt: model.checkedAt,
       label: model.label,
       date: new Date(model.date),
     });
@@ -56,6 +57,7 @@ export class WeeklyExpenseDao extends BaseEntity {
       id: this.id,
       amount: Number(this.amount),
       isChecked: this.isChecked,
+      checkedAt: this.checkedAt ? new Date(this.checkedAt) : null,
       label: this.label,
       date: new Date(this.date),
     });

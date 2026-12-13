@@ -55,7 +55,7 @@ export class OutflowDao extends BaseEntity {
       label: model.label,
       amount: Number(model.amount),
       isChecked: model.isChecked,
-      checkedAt: null,
+      checkedAt: model.checkedAt,
       pendingFrom: model.pendingFrom ? new Date(model.pendingFrom) : null,
       isYearly: model.isYearly,
     });
@@ -66,6 +66,7 @@ export class OutflowDao extends BaseEntity {
       id: this.id,
       amount: Number(this.amount),
       isChecked: this.isChecked,
+      checkedAt: this.checkedAt ? new Date(this.checkedAt) : null,
       label: this.label,
       pendingFrom: this.pendingFrom ? new Date(this.pendingFrom) : null,
       isYearly: this.isYearly,
