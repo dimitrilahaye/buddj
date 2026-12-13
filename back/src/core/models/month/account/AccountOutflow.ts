@@ -33,9 +33,9 @@ export default class AccountOutflow {
   }
 
   /** Date la coche à sa première transition : recocher une sortie déjà cochée garde la date d'origine */
-  check() {
+  check(checkedAt: Date) {
     if (!this.isChecked) {
-      this.checkedAt = new Date();
+      this.checkedAt = checkedAt;
     }
     this.isChecked = true;
   }

@@ -1,6 +1,5 @@
 import expect from "../../../../test-helpers.js";
-import { Clock } from "../../../../test-helpers.js";
-import { afterEach, beforeEach } from "mocha";
+import { beforeEach } from "mocha";
 import ManageOutflowsCheckingCommand from "../../../../../core/commands/ManageOutflowsCheckingCommand.js";
 import ManageOutflowsChecking from "../../../../../core/usecases/month/ManageOutflowsChecking.js";
 import { MonthNotFoundError } from "../../../../../core/errors/MonthErrors.js";
@@ -8,23 +7,19 @@ import Month from "../../../../../core/models/month/Month.js";
 import Account from "../../../../../core/models/month/account/Account.js";
 import AccountOutflow from "../../../../../core/models/month/account/AccountOutflow.js";
 import {
+  dateProviderStub,
   eventPublisherStub,
   monthRepositoryStub,
   resetStubs,
 } from "../test-helpers.js";
 
 describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
-  const clock = new Clock();
   const now = new Date("2026-11-21T09:00:00.000Z");
 
   beforeEach(() => {
     resetStubs();
     monthRepositoryStub.getById.reset();
-    clock.start(now);
-  });
-
-  afterEach(() => {
-    clock.restore();
+    dateProviderStub.getNow.returns(now);
   });
 
   function buildMonth() {
@@ -69,7 +64,8 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
     monthRepositoryStub.getById.withArgs(command.monthId).resolves(month);
     const usecase = new ManageOutflowsChecking(
       monthRepositoryStub,
-      eventPublisherStub
+      eventPublisherStub,
+      dateProviderStub
     );
 
     // when
@@ -107,7 +103,8 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
     monthRepositoryStub.getById.withArgs(command.monthId).resolves(month);
     const usecase = new ManageOutflowsChecking(
       monthRepositoryStub,
-      eventPublisherStub
+      eventPublisherStub,
+      dateProviderStub
     );
 
     // when
@@ -143,7 +140,8 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
     monthRepositoryStub.getById.withArgs(command.monthId).resolves(null);
     const usecase = new ManageOutflowsChecking(
       monthRepositoryStub,
-      eventPublisherStub
+      eventPublisherStub,
+      dateProviderStub
     );
 
     // when / then

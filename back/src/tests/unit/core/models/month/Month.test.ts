@@ -279,7 +279,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const month = new Month(props);
 
       // when
-      month.checkExpense(targetedWeeklyBudgetId, targetedWeeklyExpenseId);
+      month.checkExpense(targetedWeeklyBudgetId, targetedWeeklyExpenseId, new Date("2026-12-13T10:00:00.000Z"));
 
       // then
       expect(accountStub.checkExpense).to.have.been.calledOnceWith(
@@ -475,7 +475,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const month = new Month(props);
 
       // when
-      month.checkOutflow(targetedOutflowId);
+      month.checkOutflow(targetedOutflowId, new Date("2026-12-13T10:00:00.000Z"));
 
       // then
       expect(accountStub.checkOutflow).to.have.been.calledOnceWith(

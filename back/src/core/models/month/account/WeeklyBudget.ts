@@ -68,9 +68,9 @@ export default class WeeklyBudget {
     this.calculateCurrentBalance();
   }
 
-  checkExpense(expenseId: string) {
+  checkExpense(expenseId: string, checkedAt: Date) {
     const expense = this.findExpenseById(expenseId);
-    expense.check();
+    expense.check(checkedAt);
     this.calculateCurrentBalance();
   }
 

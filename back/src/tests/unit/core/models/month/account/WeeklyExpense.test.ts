@@ -1,4 +1,4 @@
-import expect, {Clock} from "../../../../../test-helpers.js";
+import expect from "../../../../../test-helpers.js";
 import WeeklyExpense from "../../../../../../core/models/month/account/WeeklyExpense.js";
 import {WeeklyExpenseAmountError} from "../../../../../../core/errors/WeeklyExpenseErrors.js";
 
@@ -62,18 +62,14 @@ describe("Unit | Core | Models | Month | Account | WeeklyExpense", function () {
     });
 
     describe("#check", function () {
-        const clock = new Clock();
         const now = new Date("2026-12-13T10:00:00.000Z");
-
-        beforeEach(() => clock.start(now));
-        afterEach(() => clock.restore());
 
         it("checked-order-02 should record the check date when checking an unchecked expense", function () {
             // given
             const expense = new WeeklyExpense({id: 'uuid', label: 'JOW', amount: 10.05, date: new Date()});
 
             // when
-            expense.check();
+            expense.check(now);
 
             // then
             expect(expense.checkedAt?.getTime()).to.equal(now.getTime());
@@ -87,7 +83,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyExpense", function () {
             });
 
             // when
-            expense.check();
+            expense.check(now);
 
             // then
             expect(expense.checkedAt).to.deep.equal(firstCheck);
@@ -104,7 +100,7 @@ describe("Unit | Core | Models | Month | Account | WeeklyExpense", function () {
             });
 
             // when
-            expense.check();
+            expense.check(now);
 
             // then
             expect(expense.isChecked).is.true;

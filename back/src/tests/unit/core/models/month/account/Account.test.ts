@@ -298,7 +298,7 @@ describe("Unit | Core | Models | Month | Account | Account", function () {
       const account = new Account(props);
 
       // when
-      account.checkExpense(targetedWeeklyBudgetId, targetedExpenseId);
+      account.checkExpense(targetedWeeklyBudgetId, targetedExpenseId, new Date("2026-12-13T10:00:00.000Z"));
 
       // then
       expect(weeklyBudgetStub.checkExpense).to.have.been.calledOnceWith(
@@ -359,7 +359,7 @@ describe("Unit | Core | Models | Month | Account | Account", function () {
 
       // when / then
       expect(() =>
-        account.checkExpense("not-existing-budget-id", "weekly-expense-id")
+        account.checkExpense("not-existing-budget-id", "weekly-expense-id", new Date("2026-12-13T10:00:00.000Z"))
       ).to.throw(WeeklyBudgetNotFoundError);
     });
   });
@@ -617,7 +617,7 @@ describe("Unit | Core | Models | Month | Account | Account", function () {
       const account = new Account(props);
 
       // when
-      account.checkOutflow(targetedOutflowId);
+      account.checkOutflow(targetedOutflowId, new Date("2026-12-13T10:00:00.000Z"));
 
       // then
       expect(outflowStub.check).to.have.been.calledOnce;
@@ -666,7 +666,7 @@ describe("Unit | Core | Models | Month | Account | Account", function () {
       const account = new Account(props);
 
       // when / then
-      expect(() => account.checkOutflow("not-existing-outflow-id")).to.throw(
+      expect(() => account.checkOutflow("not-existing-outflow-id", new Date("2026-12-13T10:00:00.000Z"))).to.throw(
         AccountOutflowNotFoundError
       );
     });

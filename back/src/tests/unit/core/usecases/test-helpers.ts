@@ -4,6 +4,10 @@ const idProviderStub = {
   get: sinon.stub(),
 };
 
+const dateProviderStub = {
+  getNow: sinon.stub(),
+};
+
 const eventPublisherStub = {
   publish: sinon.stub(),
 };
@@ -135,6 +139,7 @@ function resetStubs() {
   monthlyOutflowTemplateRepositoryStub.save.reset();
   monthlyBudgetTemplateRepositoryStub.save.reset();
   idProviderStub.get.reset();
+  dateProviderStub.getNow.reset();
   projectRepositoryStub.getAllByCategory.reset();
   projectRepositoryStub.getById.reset();
   projectRepositoryStub.update.reset();
@@ -150,6 +155,7 @@ export {
   monthlyOutflowTemplateRepositoryStub,
   monthlyBudgetTemplateRepositoryStub,
   idProviderStub,
+  dateProviderStub,
   projectRepositoryStub,
   eventPublisherStub,
   trackedSpendingRepositoryStub,

@@ -1,4 +1,5 @@
 import IdProvider from "../providers/IdProvider.js";
+import DateProvider from "../providers/DateProvider.js";
 import MonthFactory from "../core/factories/MonthFactory.js";
 import WeeklyExpenseFactory from "../core/factories/WeeklyExpenseFactory.js";
 import AccountOutflowFactory from "../core/factories/AccountOutflowFactory.js";
@@ -9,6 +10,8 @@ import AccountBudgetFactory from "../core/factories/AccountBudgetFactory.js";
 import ProjectFactory from "../core/factories/ProjectFactory.js";
 
 const idProvider = new IdProvider();
+
+const dateProvider = new DateProvider();
 
 const monthFactory = new MonthFactory(idProvider);
 
@@ -28,6 +31,7 @@ const projectFactory = new ProjectFactory(idProvider);
 
 export {
   idProvider,
+  dateProvider,
   monthFactory,
   weeklyExpenseFactory,
   outflowFactory,
