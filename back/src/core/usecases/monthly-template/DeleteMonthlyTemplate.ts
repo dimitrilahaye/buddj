@@ -4,6 +4,7 @@ import MonthlyTemplate from "../../models/monthly-template/MonthlyTemplate.js";
 import MonthlyBudgetTemplateRepository from "../../ports/repositories/MonthlyBudgetTemplateRepository.js";
 import MonthlyOutflowTemplateRepository from "../../ports/repositories/MonthlyOutflowTemplateRepository.js";
 import MonthlyTemplateRepository from "../../ports/repositories/MonthlyTemplateRepository.js";
+import DateProvider from "../../ports/providers/DateProvider.js";
 
 export interface DeleteMonthlyTemplateCommand {
   id: string;
@@ -15,7 +16,8 @@ export default class DeleteMonthlyTemplate {
   constructor(
     public monthlyTemplateRepository: MonthlyTemplateRepository,
     public monthlyOutflowTemplateRepository: MonthlyOutflowTemplateRepository,
-    public monthlyBudgetTemplateRepository: MonthlyBudgetTemplateRepository
+    public monthlyBudgetTemplateRepository: MonthlyBudgetTemplateRepository,
+    public dateProvider: DateProvider
   ) {
     this.getAllMonthlyTemplatesDomainService =
       new GetAllMonthlyTemplatesDomainService(
@@ -35,6 +37,8 @@ export default class DeleteMonthlyTemplate {
 
     await this.monthlyTemplateRepository.delete(command.id);
 
-    return this.getAllMonthlyTemplatesDomainService.execute();
+    const now = this.dateProvider.getNow();
+    const templates = await this.getAllMonthlyTemplatesDomainService.execute();
+    return templates.map((template) => template.assignMonth(now));
   }
 }

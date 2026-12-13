@@ -4,9 +4,11 @@ import {
   resetStubs,
   monthlyOutflowTemplateRepositoryStub,
   monthlyBudgetTemplateRepositoryStub,
+  dateProviderStub,
 } from "../test-helpers.js";
 import GetAllMonthlyTemplates from "../../../../../core/usecases/monthly-template/GetAllMonthlyTemplates.js";
 import { after } from "mocha";
+import MonthlyTemplate from "../../../../../core/models/monthly-template/MonthlyTemplate.js";
 
 describe("Unit | Core | Usecases | GetAllMonthlyTemplates", function () {
   after(() => {
@@ -15,16 +17,10 @@ describe("Unit | Core | Usecases | GetAllMonthlyTemplates", function () {
 
   it("should return all the templates", async function () {
     // given
-    const firstExpectedTemplate = {
-      id: "id1",
-      outflows: [],
-      budgets: [],
-    };
-    const secondExpectedTemplate = {
-      id: "id2",
-      outflows: [],
-      budgets: [],
-    };
+    const now = new Date("2026-12-13T10:00:00.000Z");
+    dateProviderStub.getNow.returns(now);
+    const firstExpectedTemplate = new MonthlyTemplate({ id: "id1", name: "Hiver", isDefault: true });
+    const secondExpectedTemplate = new MonthlyTemplate({ id: "id2", name: "Été", isDefault: false });
     monthlyTemplateRepositoryStub.getAll.resolves([
       firstExpectedTemplate,
       secondExpectedTemplate,
@@ -59,7 +55,8 @@ describe("Unit | Core | Usecases | GetAllMonthlyTemplates", function () {
     const usecase = new GetAllMonthlyTemplates(
       monthlyTemplateRepositoryStub,
       monthlyOutflowTemplateRepositoryStub,
-      monthlyBudgetTemplateRepositoryStub
+      monthlyBudgetTemplateRepositoryStub,
+      dateProviderStub
     );
 
     // when
@@ -83,6 +80,7 @@ describe("Unit | Core | Usecases | GetAllMonthlyTemplates", function () {
     );
     const [firstBudgetTemplate] = firstTemplate.budgets;
     expect(firstBudgetTemplate).to.be.deep.equal(expectedFirstTemplateBudgets);
+    expect(firstTemplate.month).to.equal(now);
 
     const secondTemplate = monthlyTemplates.find(
       (t) => t.id === secondExpectedTemplate.id
@@ -101,6 +99,7 @@ describe("Unit | Core | Usecases | GetAllMonthlyTemplates", function () {
     expect(secondBudgetTemplate).to.be.deep.equal(
       expectedSecondTemplateBudgets
     );
+    expect(secondTemplate.month).to.equal(now);
 
     expect(
       monthlyOutflowTemplateRepositoryStub.getAllByTemplateId

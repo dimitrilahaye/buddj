@@ -60,6 +60,21 @@ describe("Unit | Core | Models | Template | MonthlyTemplate", function () {
     });
   });
 
+  describe("#assignMonth", () => {
+    it("should set the reference month of the template", () => {
+      // given
+      const template = new MonthlyTemplate({ id: "id", name: "template", isDefault: true });
+      const month = new Date("2026-12-13T10:00:00.000Z");
+
+      // when
+      const returned = template.assignMonth(month);
+
+      // then
+      expect(template.month).to.equal(month);
+      expect(returned).to.equal(template);
+    });
+  });
+
   describe("#updateName", () => {
     const month = new MonthlyTemplate({
       id: "id",

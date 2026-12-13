@@ -5,6 +5,7 @@ import MonthlyOutflowTemplate from "../../../../../core/models/monthly-template/
 import { MonthlyTemplateDoesNotExistError } from "../../../../../core/errors/MonthlyTemplateErrors.js";
 import {
   idProviderStub,
+  dateProviderStub,
   monthlyBudgetTemplateRepositoryStub,
   monthlyOutflowTemplateRepositoryStub,
   monthlyTemplateRepositoryStub,
@@ -22,7 +23,8 @@ describe("Unit | Core | Usecases | DuplicateMonthlyTemplate", function () {
       monthlyTemplateRepositoryStub,
       monthlyOutflowTemplateRepositoryStub,
       monthlyBudgetTemplateRepositoryStub,
-      idProviderStub
+      idProviderStub,
+      dateProviderStub
     );
   }
 
@@ -56,6 +58,8 @@ describe("Unit | Core | Usecases | DuplicateMonthlyTemplate", function () {
       idProviderStub.get.onFirstCall().returns("copy-id");
       idProviderStub.get.onSecondCall().returns("copy-outflow-id");
       monthlyTemplateRepositoryStub.create.callsFake(async (t) => t);
+      const now = new Date("2026-12-13T10:00:00.000Z");
+      dateProviderStub.getNow.returns(now);
 
       // when
       const copy = await buildUsecase().execute({ id: "source" });
@@ -64,6 +68,7 @@ describe("Unit | Core | Usecases | DuplicateMonthlyTemplate", function () {
       expect(copy.id).to.equal("copy-id");
       expect(copy.name).to.equal("Hiver (copie 2)");
       expect(copy.isDefault).to.be.false;
+      expect(copy.month).to.equal(now);
       expect(copy.outflows.map((o) => [o.id, o.label, o.amount])).to.deep.equal([
         ["copy-outflow-id", "Loyer", 800],
       ]);

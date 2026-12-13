@@ -5,9 +5,11 @@ import {
   monthlyBudgetTemplateRepositoryStub,
   monthlyOutflowTemplateRepositoryStub,
   monthlyTemplateRepositoryStub,
+  dateProviderStub,
   resetStubs,
 } from "../test-helpers.js";
 import { afterEach } from "mocha";
+import MonthlyTemplate from "../../../../../core/models/monthly-template/MonthlyTemplate.js";
 
 describe("Unit | Core | Usecases | DeleteMonthlyTemplate", function () {
   afterEach(() => {
@@ -18,7 +20,8 @@ describe("Unit | Core | Usecases | DeleteMonthlyTemplate", function () {
     return new DeleteMonthlyTemplate(
       monthlyTemplateRepositoryStub,
       monthlyOutflowTemplateRepositoryStub,
-      monthlyBudgetTemplateRepositoryStub
+      monthlyBudgetTemplateRepositoryStub,
+      dateProviderStub
     );
   }
 
@@ -39,7 +42,9 @@ describe("Unit | Core | Usecases | DeleteMonthlyTemplate", function () {
     it("should delete it and return the remaining templates", async () => {
       // given
       monthlyTemplateRepositoryStub.getById.resolves({ id: "deleted-id" });
-      const remaining = { id: "remaining-id", outflows: [], budgets: [] };
+      const now = new Date("2026-12-13T10:00:00.000Z");
+      dateProviderStub.getNow.returns(now);
+      const remaining = new MonthlyTemplate({ id: "remaining-id", name: "Été", isDefault: false });
       monthlyTemplateRepositoryStub.getAll.resolves([remaining]);
       monthlyOutflowTemplateRepositoryStub.getAllByTemplateId.resolves([]);
       monthlyBudgetTemplateRepositoryStub.getAllByTemplateId.resolves([]);
@@ -52,6 +57,7 @@ describe("Unit | Core | Usecases | DeleteMonthlyTemplate", function () {
         "deleted-id"
       );
       expect(templates.map((t) => t.id)).to.deep.equal(["remaining-id"]);
+      expect(templates[0].month).to.equal(now);
     });
   });
 });

@@ -98,18 +98,21 @@ const manageOutflowsCheckingUsecase = new ManageOutflowsChecking(
 const getAllMonthlyTemplatesUsecase = new GetAllMonthlyTemplates(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
-  monthlyBudgetTemplateRepository
+  monthlyBudgetTemplateRepository,
+  dateProvider
 );
 
 const updateMonthlyTemplateUsecase = new UpdateMonthlyTemplate(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
-  monthlyBudgetTemplateRepository
+  monthlyBudgetTemplateRepository,
+  dateProvider
 );
 
 const createMonthlyTemplateUsecase = new CreateMonthlyTemplate(
   monthlyTemplateRepository,
-  idProvider
+  idProvider,
+  dateProvider
 );
 
 const getPendingDebitsUsecase = new GetPendingDebits(pendingDebitRepository);
@@ -118,13 +121,15 @@ const duplicateMonthlyTemplateUsecase = new DuplicateMonthlyTemplate(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
   monthlyBudgetTemplateRepository,
-  idProvider
+  idProvider,
+  dateProvider
 );
 
 const deleteMonthlyTemplateUsecase = new DeleteMonthlyTemplate(
   monthlyTemplateRepository,
   monthlyOutflowTemplateRepository,
-  monthlyBudgetTemplateRepository
+  monthlyBudgetTemplateRepository,
+  dateProvider
 );
 
 const deleteMonthlyOutflowUsecase = new DeleteMonthlyOutflow(

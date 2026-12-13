@@ -3,6 +3,7 @@ import MonthlyTemplate from "../../models/monthly-template/MonthlyTemplate.js";
 import MonthlyBudgetTemplateRepository from "../../ports/repositories/MonthlyBudgetTemplateRepository.js";
 import MonthlyOutflowTemplateRepository from "../../ports/repositories/MonthlyOutflowTemplateRepository.js";
 import MonthlyTemplateRepository from "../../ports/repositories/MonthlyTemplateRepository.js";
+import DateProvider from "../../ports/providers/DateProvider.js";
 
 export default class GetAllMonthlyTemplates {
   getAllMonthlyTemplatesDomainService: GetAllMonthlyTemplatesDomainService;
@@ -10,7 +11,8 @@ export default class GetAllMonthlyTemplates {
   constructor(
     public monthlyTemplateRepository: MonthlyTemplateRepository,
     public monthlyOutflowTemplateRepository: MonthlyOutflowTemplateRepository,
-    public monthlyBudgetTemplateRepository: MonthlyBudgetTemplateRepository
+    public monthlyBudgetTemplateRepository: MonthlyBudgetTemplateRepository,
+    public dateProvider: DateProvider
   ) {
     this.getAllMonthlyTemplatesDomainService =
       new GetAllMonthlyTemplatesDomainService(
@@ -21,6 +23,8 @@ export default class GetAllMonthlyTemplates {
   }
 
   async execute(): Promise<MonthlyTemplate[]> {
-    return await this.getAllMonthlyTemplatesDomainService.execute();
+    const now = this.dateProvider.getNow();
+    const templates = await this.getAllMonthlyTemplatesDomainService.execute();
+    return templates.map((template) => template.assignMonth(now));
   }
 }

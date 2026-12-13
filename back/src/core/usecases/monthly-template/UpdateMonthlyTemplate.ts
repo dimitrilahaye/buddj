@@ -7,6 +7,7 @@ import { isSameTemplateName } from "../../domain-services/monthly-template/templ
 import MonthlyBudgetTemplateRepository from "../../ports/repositories/MonthlyBudgetTemplateRepository.js";
 import MonthlyOutflowTemplateRepository from "../../ports/repositories/MonthlyOutflowTemplateRepository.js";
 import MonthlyTemplateRepository from "../../ports/repositories/MonthlyTemplateRepository.js";
+import DateProvider from "../../ports/providers/DateProvider.js";
 
 export interface UpdateMonthlyTemplateCommand {
   id: string;
@@ -20,7 +21,8 @@ export default class UpdateMonthlyTemplate {
   constructor(
     public monthlyTemplateRepository: MonthlyTemplateRepository,
     public monthlyOutflowTemplateRepository: MonthlyOutflowTemplateRepository,
-    public monthlyBudgetTemplateRepository: MonthlyBudgetTemplateRepository
+    public monthlyBudgetTemplateRepository: MonthlyBudgetTemplateRepository,
+    public dateProvider: DateProvider
   ) {
     this.saveMonthlyTemplateDomainService =
       new SaveMonthlyTemplateDomainService(
@@ -49,6 +51,7 @@ export default class UpdateMonthlyTemplate {
     template.updateName(command.name);
     template.updateIsDefault(command.isDefault);
 
-    return this.saveMonthlyTemplateDomainService.execute(template);
+    const saved = await this.saveMonthlyTemplateDomainService.execute(template);
+    return saved.assignMonth(this.dateProvider.getNow());
   }
 }

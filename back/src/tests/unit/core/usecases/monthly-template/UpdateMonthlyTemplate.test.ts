@@ -8,10 +8,12 @@ import {
   monthlyBudgetTemplateRepositoryStub,
   monthlyOutflowTemplateRepositoryStub,
   monthlyTemplateRepositoryStub,
+  dateProviderStub,
   resetStubs,
 } from "../test-helpers.js";
 import sinon from "sinon";
 import { afterEach } from "mocha";
+import MonthlyTemplate from "../../../../../core/models/monthly-template/MonthlyTemplate.js";
 
 describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
   afterEach(() => {
@@ -27,7 +29,8 @@ describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
       const usecase = new UpdateMonthlyTemplate(
         monthlyTemplateRepositoryStub,
         monthlyOutflowTemplateRepositoryStub,
-        monthlyBudgetTemplateRepositoryStub
+        monthlyBudgetTemplateRepositoryStub,
+        dateProviderStub
       );
 
       // when / then
@@ -54,11 +57,9 @@ describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
         { id: command.id, name: command.name },
         { id: "other-id", name: "otherName" },
       ]);
-      const templateSaveSpy = {
-        id: command.id,
-        outflows: [],
-        budgets: [],
-      };
+      const now = new Date("2026-12-13T10:00:00.000Z");
+      dateProviderStub.getNow.returns(now);
+      const templateSaveSpy = new MonthlyTemplate({ id: command.id, name: command.name, isDefault: true });
       monthlyTemplateRepositoryStub.save.resolves(templateSaveSpy);
       const expectedTemplateOutflows = Symbol("expectedTemplateOutflows");
       monthlyOutflowTemplateRepositoryStub.getAllByTemplateId.resolves(
@@ -73,7 +74,8 @@ describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
       const usecase = new UpdateMonthlyTemplate(
         monthlyTemplateRepositoryStub,
         monthlyOutflowTemplateRepositoryStub,
-        monthlyBudgetTemplateRepositoryStub
+        monthlyBudgetTemplateRepositoryStub,
+        dateProviderStub
       );
 
       // when
@@ -102,6 +104,7 @@ describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
 
       expect(monthlyTemplate.budgets).to.be.equals(expectedTemplateBudgets);
       expect(monthlyTemplate.outflows).to.be.equals(expectedTemplateOutflows);
+      expect(monthlyTemplate.month).to.equal(now);
     });
   
   describe("when another template already has this name", () => {
@@ -121,7 +124,8 @@ describe("Unit | Core | Usecases | UpdateMonthlyTemplate", function () {
       const usecase = new UpdateMonthlyTemplate(
         monthlyTemplateRepositoryStub,
         monthlyOutflowTemplateRepositoryStub,
-        monthlyBudgetTemplateRepositoryStub
+        monthlyBudgetTemplateRepositoryStub,
+        dateProviderStub
       );
 
       // when / then
