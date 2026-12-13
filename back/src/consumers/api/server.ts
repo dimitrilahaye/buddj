@@ -125,7 +125,7 @@ function buildApi(
   // Ne modifier la session qu'une fois par jour évite de renvoyer le cookie à chaque requête.
   api.use(function (req, res, next) {
     if (req.user && req.session) {
-      req.session.renewedOn = new Date().toISOString().slice(0, 10);
+      req.session.renewedOn = dependencies.dateProvider.getNow().toISOString().slice(0, 10);
     }
     next();
   });
@@ -137,7 +137,7 @@ function buildApi(
     const data = {
       uptime: process.uptime(),
       message: "Ok",
-      date: new Date(),
+      date: dependencies.dateProvider.getNow(),
     };
 
     res.status(200).send(data);
