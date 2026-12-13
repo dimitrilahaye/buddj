@@ -24,6 +24,7 @@ export type MonthDto = {
       amount: number;
       label: string;
       isChecked: boolean;
+      checkedAt: Date | null;
       pendingFrom: Date | null;
       isYearly: boolean;
     }>;
@@ -37,6 +38,7 @@ export type MonthDto = {
         amount: number;
         label: string;
         isChecked: boolean;
+        checkedAt: Date | null;
         date: Date;
       }>;
     }>;
@@ -58,6 +60,7 @@ export default function monthDto(month: Month): MonthDto {
         amount: outflow.amount,
         label: outflow.label,
         isChecked: outflow.isChecked,
+        checkedAt: outflow.checkedAt,
         pendingFrom: outflow.pendingFrom,
         isYearly: outflow.isYearly,
       })),
@@ -71,6 +74,7 @@ export default function monthDto(month: Month): MonthDto {
           amount: expense.amount,
           label: expense.label,
           isChecked: expense.isChecked,
+          checkedAt: expense.checkedAt,
           date: expense.date,
         })),
       })),

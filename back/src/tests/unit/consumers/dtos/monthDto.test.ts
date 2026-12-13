@@ -131,6 +131,7 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
             amount: 10.05,
             label: "outlfow",
             isChecked: true,
+            checkedAt: null,
             pendingFrom: null,
             isYearly: false,
           },
@@ -147,6 +148,7 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
                 label: "JOW",
                 amount: 10,
                 isChecked: true,
+                checkedAt: null,
                 date: new Date("2026-11-03T08:30:00.000Z"),
               },
               {
@@ -154,6 +156,7 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
                 label: "JOW",
                 amount: 20,
                 isChecked: false,
+                checkedAt: null,
                 date: new Date("2026-11-05T18:00:00.000Z"),
               },
             ],
@@ -239,5 +242,64 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
       false,
       true,
     ]);
+  });
+
+  it("checked-order-03 should give the check date of outflows and expenses", function () {
+    // given
+    const outflowCheckedAt = new Date("2026-12-10T08:30:00.000Z");
+    const expenseCheckedAt = new Date("2026-12-11T19:45:00.000Z");
+    const month = new Month({
+      id: "uuid",
+      date: monthDate,
+      account: new Account({
+        id: "uuid",
+        currentBalance: 2000,
+        outflows: [
+          new AccountOutflow({
+            id: "checked",
+            label: "Loyer",
+            amount: 800,
+            isChecked: true,
+            checkedAt: outflowCheckedAt,
+          }),
+          new AccountOutflow({ id: "unchecked", label: "Box", amount: 30 }),
+        ],
+        weeklyBudgets: [
+          new WeeklyBudget({
+            id: "uuid",
+            name: "Semaine 1",
+            initialBalance: 200,
+            expenses: [
+              new WeeklyExpense({
+                id: "checked",
+                label: "JOW",
+                amount: 10,
+                date: new Date("2026-12-11T19:00:00.000Z"),
+                isChecked: true,
+                checkedAt: expenseCheckedAt,
+              }),
+              new WeeklyExpense({
+                id: "unchecked",
+                label: "Resto",
+                amount: 20,
+                date: new Date("2026-12-12T12:00:00.000Z"),
+              }),
+            ],
+          }),
+        ],
+      }),
+    });
+
+    // when
+    const dto = monthDto(month);
+
+    // then
+    expect(dto.account.outflows.map((o) => o.checkedAt)).to.deep.equal([
+      outflowCheckedAt,
+      null,
+    ]);
+    expect(
+      dto.account.weeklyBudgets[0].expenses.map((e) => e.checkedAt)
+    ).to.deep.equal([expenseCheckedAt, null]);
   });
 });
