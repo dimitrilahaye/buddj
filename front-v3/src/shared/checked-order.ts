@@ -5,6 +5,18 @@ export type CheckOrderEntry = {
   label: string;
 };
 
+/** Lit l'entrée de tri d'une ligne du DOM : `checked-at` porte la date de coche, `labelAttribute` le libellé. */
+function checkOrderEntryOf(
+  el: Element,
+  { isChecked, labelAttribute }: { isChecked: (el: Element) => boolean; labelAttribute: string },
+): CheckOrderEntry {
+  return {
+    checked: isChecked(el),
+    checkedAt: el.getAttribute('checked-at'),
+    label: el.getAttribute(labelAttribute) ?? '',
+  };
+}
+
 const compareLabels = (a: CheckOrderEntry, b: CheckOrderEntry): number =>
   a.label.localeCompare(b.label, undefined, { sensitivity: 'base' });
 
@@ -21,4 +33,12 @@ export function compareByCheckOrder(a: CheckOrderEntry, b: CheckOrderEntry): num
     return Date.parse(b.checkedAt) - Date.parse(a.checkedAt);
   }
   return compareLabels(a, b);
+}
+
+/** Trie sur place des lignes du DOM selon `compareByCheckOrder`. */
+export function sortByCheckOrder<T extends Element>(
+  items: T[],
+  options: { isChecked: (el: Element) => boolean; labelAttribute: string },
+): T[] {
+  return items.sort((a, b) => compareByCheckOrder(checkOrderEntryOf(a, options), checkOrderEntryOf(b, options)));
 }
