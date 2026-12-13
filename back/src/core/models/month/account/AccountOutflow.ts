@@ -8,6 +8,7 @@ export default class AccountOutflow {
   amount: number;
   label: string;
   isChecked: boolean;
+  checkedAt: Date | null;
   pendingFrom: Date | null = null;
   isYearly: boolean;
 
@@ -16,6 +17,7 @@ export default class AccountOutflow {
     label: string;
     amount: number;
     isChecked?: boolean;
+    checkedAt?: Date | null;
     pendingFrom?: Date;
     isYearly?: boolean;
   }) {
@@ -23,18 +25,24 @@ export default class AccountOutflow {
     this.label = props.label;
     this.amount = props.amount;
     this.isChecked = props.isChecked ?? false;
+    this.checkedAt = props.checkedAt ?? null;
     this.isYearly = props.isYearly ?? false;
     if (props.pendingFrom) {
       this.pendingFrom = props.pendingFrom;
     }
   }
 
+  /** Date la coche à sa première transition : recocher une sortie déjà cochée garde la date d'origine */
   check() {
+    if (!this.isChecked) {
+      this.checkedAt = new Date();
+    }
     this.isChecked = true;
   }
 
   uncheck() {
     this.isChecked = false;
+    this.checkedAt = null;
   }
 
   static assertValid(label: string, amount: number) {

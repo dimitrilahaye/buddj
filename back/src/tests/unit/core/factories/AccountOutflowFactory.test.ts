@@ -32,6 +32,7 @@ describe("Unit | Core | Factories | AccountOutflowFactory", function () {
         label: "Tandem",
         amount: 10,
         isChecked: false,
+        checkedAt: null,
         pendingFrom: null,
         isYearly: false,
       });
