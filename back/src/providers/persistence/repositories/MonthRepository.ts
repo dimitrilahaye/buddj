@@ -104,6 +104,7 @@ export default class TypeOrmMonthRepository implements MonthRepository {
         for (const { id: expenseId, isChecked } of expenses) {
           await WeeklyExpenseDao.update(expenseId, {
             isChecked,
+            checkedAt: weekly.findExpenseById(expenseId).checkedAt,
           });
         }
       }
