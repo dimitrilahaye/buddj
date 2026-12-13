@@ -48,8 +48,8 @@ export class BuddjNav extends HTMLElement {
     this.innerHTML = `
       <nav class="nav-main">
         <div class="nav-main-links">
-          <a href="/outflows/${m}" class="nav-link">Charges</a>
           <a href="/budgets/${m}" class="nav-link">Budgets</a>
+          <a href="/outflows/${m}" class="nav-link">Charges</a>
           <a href="/savings-accounts" class="nav-link">Épargnes</a>
         </div>
         <button type="button" class="btn nav-burger" title="${burgerTitle}" aria-label="${burgerTitle}" aria-expanded="${this._burgerOpen}">${burgerIcon}</button>
