@@ -1,4 +1,4 @@
-import expect, { Clock } from "../../../../test-helpers.js";
+import expect from "../../../../test-helpers.js";
 import MonthlyTemplate from "../../../../../core/models/monthly-template/MonthlyTemplate.js";
 import MonthlyWeeklyBudgetTemplate from "../../../../../core/models/monthly-template/MonthlyBudgetTemplate.js";
 import MonthlyOutflowTemplate from "../../../../../core/models/monthly-template/MonthlyOutflowTemplate.js";
@@ -15,19 +15,9 @@ after(() => {
 });
 
 describe("Unit | Core | Models | Template | MonthlyTemplate", function () {
-  const monthDate = new Date("2024-01-01");
-
   describe("#constructor", function () {
-    let clock = new Clock();
-
-    afterEach(() => {
-      clock.restore();
-    });
-
     it("should give an outflow template with right data", function () {
       // given
-      clock.start(monthDate);
-
       const props = {
         id: "id",
         name: "template",
@@ -54,7 +44,7 @@ describe("Unit | Core | Models | Template | MonthlyTemplate", function () {
       // then
       expect(month).to.deep.equal({
         ...props,
-        month: monthDate,
+        month: null,
         startingBalance: 0,
       });
     });
