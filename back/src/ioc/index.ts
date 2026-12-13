@@ -130,6 +130,10 @@ import projectDto, {
   ProjectDtoBuilder,
 } from "../consumers/api/dtos/projectDto.js";
 import GetSpendingTracker from "../core/usecases/spending-tracker/GetSpendingTracker.js";
+import SuggestLabels from "../core/usecases/label-suggestion/SuggestLabels.js";
+import suggestLabelsDeserializer, {
+  SuggestLabelsDeserializer,
+} from "../consumers/api/deserializers/label-suggestion/suggestLabels.js";
 import getSpendingTrackerDeserializer, {
   GetSpendingTrackerDeserializer,
 } from "../consumers/api/deserializers/spending-tracker/getSpendingTracker.js";
@@ -224,6 +228,7 @@ export type Deps = {
   rollbackProjectUsecase: RollbackProject;
   updateProjectUsecase: UpdateProject;
   getSpendingTrackerUsecase: GetSpendingTracker;
+  suggestLabelsUsecase: SuggestLabels;
   getSavingsAccountsUsecase: GetSavingsAccounts;
   addSavingsAccountOperationUsecase: AddSavingsAccountOperation;
   updateSavingsAccountOperationUsecase: UpdateSavingsAccountOperation;
@@ -264,6 +269,7 @@ export type Deps = {
   addMonthlyOutflowDeserializer: AddMonthlyOutflowDeserializer;
   addMonthlyBudgetDeserializer: AddMonthlyBudgetDeserializer;
   getSpendingTrackerDeserializer: GetSpendingTrackerDeserializer;
+  suggestLabelsDeserializer: SuggestLabelsDeserializer;
   updateOutflowDeserializer: UpdateOutflowDeserializer;
   updateMonthlyOutflowDeserializer: UpdateMonthlyOutflowDeserializer;
   updateMonthlyBudgetDeserializer: UpdateMonthlyBudgetDeserializer;
@@ -303,6 +309,7 @@ export default {
   addMonthlyOutflowDeserializer,
   addMonthlyBudgetDeserializer,
   getSpendingTrackerDeserializer,
+  suggestLabelsDeserializer,
   updateOutflowDeserializer,
   updateMonthlyOutflowDeserializer,
   updateMonthlyBudgetDeserializer,

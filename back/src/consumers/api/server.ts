@@ -467,6 +467,13 @@ function buildApi(
   );
 
   api.use(
+    routes.labelSuggestion.suggestLabels(router, {
+      usecase: dependencies.suggestLabelsUsecase,
+      deserializer: dependencies.suggestLabelsDeserializer,
+    })
+  );
+
+  api.use(
     routes.savingsAccount.getSavingsAccounts(router, {
       usecase: dependencies.getSavingsAccountsUsecase,
       dto: dependencies.savingsAccountDto,

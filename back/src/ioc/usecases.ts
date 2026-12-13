@@ -44,6 +44,7 @@ import RemoveYearlyOutflow from "../core/usecases/yearly-saving/RemoveYearlyOutf
 import TrackSpending from "../core/usecases/spending-tracker/TrackSpending.js";
 import UntrackSpending from "../core/usecases/spending-tracker/UntrackSpending.js";
 import GetSpendingTracker from "../core/usecases/spending-tracker/GetSpendingTracker.js";
+import SuggestLabels from "../core/usecases/label-suggestion/SuggestLabels.js";
 import GetSavingsAccounts from "../core/usecases/savings-account/GetSavingsAccounts.js";
 import AddSavingsAccountOperation from "../core/usecases/savings-account/AddSavingsAccountOperation.js";
 import UpdateSavingsAccountOperation from "../core/usecases/savings-account/UpdateSavingsAccountOperation.js";
@@ -63,6 +64,7 @@ import {
   yearlyOutflowRepository,
   projectRepository,
   trackedSpendingRepository,
+  labelUsageRepository,
   savingsAccountRepository,
   overviewSimulationRepository,
 } from "./persistence.js";
@@ -264,6 +266,8 @@ const getSpendingTrackerUsecase = new GetSpendingTracker(
   trackedSpendingRepository
 );
 
+const suggestLabelsUsecase = new SuggestLabels(labelUsageRepository);
+
 const getSavingsAccountsUsecase = new GetSavingsAccounts(
   savingsAccountRepository
 );
@@ -349,6 +353,7 @@ export {
   trackSpendingUsecase,
   untrackSpendingUsecase,
   getSpendingTrackerUsecase,
+  suggestLabelsUsecase,
   getSavingsAccountsUsecase,
   addSavingsAccountOperationUsecase,
   updateSavingsAccountOperationUsecase,

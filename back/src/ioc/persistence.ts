@@ -8,6 +8,7 @@ import MonthRepository from "../providers/persistence/repositories/MonthReposito
 import PendingDebitRepository from "../providers/persistence/repositories/PendingDebitRepository.js";
 import ProjectRepository from "../providers/persistence/repositories/ProjectRepository.js";
 import YearlyOutflowRepository from "../providers/persistence/repositories/YearlyOutflowRepository.js";
+import LabelUsageRepository from "../providers/persistence/repositories/LabelUsageRepository.js";
 import MonthlyOutflowTemplateRepository from "../providers/persistence/repositories/MonthlyOutflowTemplateRepository.js";
 import MonthlyBudgetTemplateRepository from "../providers/persistence/repositories/MonthlyBudgetTemplateRepository.js";
 import UserRepository from "../providers/persistence/repositories/UserRepository.js";
@@ -45,6 +46,8 @@ const projectRepository = new ProjectRepository();
 
 const trackedSpendingRepository = new TrackedSpendingRepository();
 
+const labelUsageRepository = new LabelUsageRepository();
+
 const savingsAccountRepository = new SavingsAccountRepository();
 
 const overviewSimulationRepository = new OverviewSimulationRepository();
@@ -60,6 +63,7 @@ export {
   yearlyOutflowRepository,
   projectRepository,
   trackedSpendingRepository,
+  labelUsageRepository,
   savingsAccountRepository,
   overviewSimulationRepository,
 };
