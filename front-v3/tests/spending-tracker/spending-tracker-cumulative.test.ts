@@ -17,7 +17,7 @@ function bucket(start: string, expensesTotal: number, outflowsTotal: number) {
 }
 
 describe('cumul du suivi des dépenses', () => {
-  it('cumule dépenses et sorties bucket après bucket, sans erreur d’arrondi', () => {
+  it('cumule dépenses et charges bucket après bucket, sans erreur d’arrondi', () => {
     const view: SpendingTrackerView = {
       granularity: 'day',
       from: '2026-11-01',

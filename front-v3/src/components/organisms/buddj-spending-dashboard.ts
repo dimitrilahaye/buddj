@@ -1,6 +1,6 @@
 /**
  * Tableau de bord du suivi des dépenses, en deux encarts qu'on fait défiler (onglets ou balayage) :
- * - « Total » : total de la période, dépenses / sorties, moyennes par jour, semaine, mois ;
+ * - « Total » : total de la période, dépenses / charges, moyennes par jour, semaine, mois ;
  * - « Par catégorie » : total et moyennes de chaque catégorie d'emoji.
  * Des points sous les encarts indiquent qu'on peut balayer de l'un à l'autre.
  * Chaque encart s'ouvre en grand pour l'étudier ; on y balaie aussi d'un encart à l'autre (points en haut et en bas).
@@ -306,7 +306,7 @@ export class BuddjSpendingDashboard extends HTMLElement {
         <p class="spending-tracker-total">${escapeHtml(formatEuros(totals.total))}</p>
         <p class="spending-tracker-split">
           <span class="spending-tracker-split-item spending-tracker-split-item--expense">Dépenses ${escapeHtml(formatEuros(totals.expensesTotal))}</span>
-          <span class="spending-tracker-split-item spending-tracker-split-item--outflow">Sorties ${escapeHtml(formatEuros(totals.outflowsTotal))}</span>
+          <span class="spending-tracker-split-item spending-tracker-split-item--outflow">Charges ${escapeHtml(formatEuros(totals.outflowsTotal))}</span>
         </p>
       </div>
       ${
@@ -366,7 +366,7 @@ export class BuddjSpendingDashboard extends HTMLElement {
   /**
    * Tableau commun au total et à chaque catégorie : montants de la période, part du total de toute la période
    * (et, pour une catégorie, part de chaque colonne sur l'ensemble des catégories), puis moyennes,
-   * en colonnes Total / Dépenses / Sorties.
+   * en colonnes Total / Dépenses / Charges.
    */
   private _amountsTableHtml({
     caption,
@@ -413,7 +413,7 @@ export class BuddjSpendingDashboard extends HTMLElement {
             : ''
         }</caption>
         <thead>
-          <tr><th scope="col"></th><th scope="col">Total</th><th scope="col">Dépenses</th><th scope="col">Sorties</th></tr>
+          <tr><th scope="col"></th><th scope="col">Total</th><th scope="col">Dépenses</th><th scope="col">Charges</th></tr>
         </thead>
         <tbody>
           <tr class="spending-dashboard-table-row--total"><th scope="row">Sur la période</th>${cells(euros(amounts))}</tr>

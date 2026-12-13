@@ -1,5 +1,5 @@
 /**
- * Répartition du suivi des dépenses en anneau : par type (dépenses / sorties) ou par catégorie,
+ * Répartition du suivi des dépenses en anneau : par type (dépenses / charges) ou par catégorie,
  * selon l'encart observé. SVG fait main, sans dépendance.
  *
  * Le centre donne le total ; survoler ou cibler une part (ou sa ligne de légende) y affiche

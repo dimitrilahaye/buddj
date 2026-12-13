@@ -1,5 +1,5 @@
 /**
- * Séries empilées de la courbe cumulée : par type (dépenses / sorties) pour l'encart « Total »,
+ * Séries empilées de la courbe cumulée : par type (dépenses / charges) pour l'encart « Total »,
  * par catégorie pour l'encart « Par catégorie ».
  */
 import { categoryOfLabel } from '../../shared/emoji-categories.js';
@@ -43,10 +43,10 @@ function roundCents(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-/** Sorties en bas, dépenses au-dessus, selon les types affichés. */
+/** Charges en bas, dépenses au-dessus, selon les types affichés. */
 export function kindStack({ points, kinds }: { points: CumulativePoint[]; kinds: SpendingKindsFilter }): ChartStack {
   const series: ChartSeries[] = [];
-  if (kinds.outflow) series.push({ key: 'outflow', label: 'Sorties', color: 'var(--series-outflow)' });
+  if (kinds.outflow) series.push({ key: 'outflow', label: 'Charges', color: 'var(--series-outflow)' });
   if (kinds.expense) series.push({ key: 'expense', label: 'Dépenses', color: 'var(--series-expense)' });
   return {
     series,

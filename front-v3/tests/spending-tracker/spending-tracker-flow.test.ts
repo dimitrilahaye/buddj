@@ -107,7 +107,7 @@ describe('écran suivi des dépenses', () => {
     expect(periodRow!.getAttribute('aria-label')).toBe('Toute la période, novembre 2026 : 893,37 €');
     expect(dayRows).toHaveLength(13);
     expect(totalText()).toContain('Dépenses 58,60 €');
-    expect(totalText()).toContain('Sorties 834,77 €');
+    expect(totalText()).toContain('Charges 834,77 €');
   });
 
   it('le raccourci Aujourd’hui affiche directement le détail du jour, du plus ancien au plus récent', async () => {
@@ -288,18 +288,27 @@ describe('écran suivi des dépenses', () => {
     expect((screen.getByRole('radio', { name: 'Ce mois' }) as HTMLInputElement).checked).toBe(true);
   });
 
+  it('propose les types Charges puis Dépenses', async () => {
+    startOn('/spending-tracker');
+    await waitFor(() => expect(totalText()).toContain('893,37 €'));
+
+    const kinds = within(screen.getByRole('group', { name: 'Types' })).getAllByRole('checkbox');
+
+    expect(kinds.map((c) => c.closest('label')?.textContent?.trim())).toEqual(['Charges', 'Dépenses']);
+  });
+
   it('filtre par type sans recharger et empêche de tout décocher', async () => {
     const service = startOn('/spending-tracker');
     await waitFor(() => expect(totalText()).toContain('893,37 €'));
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Sorties' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Charges' }));
 
     await waitFor(() => expect(totalText()).toContain('58,60 €'));
-    expect(totalText()).toContain('Sorties 0,00 €');
+    expect(totalText()).toContain('Charges 0,00 €');
     expect((screen.getByRole('checkbox', { name: 'Dépenses' }) as HTMLInputElement).disabled).toBe(true);
     expect(service.calls).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Sorties' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Charges' }));
 
     await waitFor(() => expect(totalText()).toContain('893,37 €'));
     expect((screen.getByRole('checkbox', { name: 'Dépenses' }) as HTMLInputElement).disabled).toBe(false);
@@ -317,7 +326,7 @@ describe('écran suivi des dépenses', () => {
       'Énergie Plus : 86,45 €',
       'Courses : 42,10 €',
     ]);
-    expect(within(detail).getByText('Sortie')).toBeTruthy();
+    expect(within(detail).getByText('Charge')).toBeTruthy();
     expect(screen.getByRole('button', { name: /12 nov\. : 128,55 €$/ }).getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.click(screen.getByRole('button', { name: /12 nov\. : 128,55 €$/ }));
@@ -338,7 +347,7 @@ describe('écran suivi des dépenses', () => {
     const sheet = screen.getByRole('dialog', { name: 'Graphiques du total' });
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect(within(curveChart()).getByText('Cumul sur la période')).toBeTruthy();
-    expect(within(pieChart()).getByText('Répartition dépenses / sorties')).toBeTruthy();
+    expect(within(pieChart()).getByText('Répartition dépenses / charges')).toBeTruthy();
     expect(curveChart().compareDocumentPosition(pieChart()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.click(within(sheet).getByRole('button', { name: 'Fermer' }));
@@ -355,7 +364,7 @@ describe('écran suivi des dépenses', () => {
     const chart = curveChart();
     expect(within(chart).getByText('Cumul sur la période')).toBeTruthy();
     expect(within(chart).getByText('Dépenses')).toBeTruthy();
-    expect(within(chart).getByText('Sorties')).toBeTruthy();
+    expect(within(chart).getByText('Charges')).toBeTruthy();
     expect(within(chartsPage()).getByRole('group', { name: /^Cumul de 893,37 € au .*13 nov\./ })).toBeTruthy();
   });
 
@@ -387,11 +396,11 @@ describe('écran suivi des dépenses', () => {
     await waitFor(() => expect(totalText()).toContain('893,37 €'));
     openChart();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Sorties' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Charges' }));
 
     await waitFor(() => expect(within(chartsPage()).getByRole('group', { name: /^Cumul de 58,60 €/ })).toBeTruthy());
     const chart = curveChart();
-    expect(within(chart).queryByText('Sorties')).toBeNull();
+    expect(within(chart).queryByText('Charges')).toBeNull();
     expect(within(chart).queryByText('Dépenses')).toBeNull();
   });
 
@@ -424,6 +433,7 @@ describe('écran suivi des dépenses', () => {
     startOn('/spending-tracker', createSpendingTrackerServiceFromInMemory({ spendings: [] }));
 
     expect(await screen.findByText('Aucune dépense sur cette période.')).toBeTruthy();
+    expect(screen.getByText('Les dépenses et charges que tu ajoutes à un mois apparaissent ici au fil de l’eau.')).toBeTruthy();
     expect(screen.getByText(/apparaissent ici au fil de l’eau/)).toBeTruthy();
     expect(screen.queryByRole('list', { name: 'Dépenses par jour' })).toBeNull();
     const results = screen.getByRole('region', { name: 'Résultats du suivi des dépenses' });
@@ -515,7 +525,7 @@ describe('écran suivi des dépenses', () => {
       expect(rows[2]!.textContent).toContain('2,00 € / jour');
     });
 
-    it('ouvre l’encart Total en grand avec les moyennes des dépenses et des sorties', async () => {
+    it('ouvre l’encart Total en grand avec les moyennes des dépenses et des charges', async () => {
       await startCategorized();
 
       fireEvent.click(within(dashboard()).getByRole('button', { name: 'Ouvrir en grand : Total' }));
@@ -525,6 +535,7 @@ describe('écran suivi des dépenses', () => {
       const rows = within(page)
         .getAllByRole('row')
         .map((row) => within(row).queryAllByRole('cell').map((c) => c.textContent));
+      expect(within(page).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['', 'Total', 'Dépenses', 'Charges']);
       expect(rows).toContainEqual(['839,00 €', '39,00 €', '800,00 €']);
       expect(rows).toContainEqual(['64,54 €', '3,00 €', '61,54 €']);
       expect(within(page).getByRole('rowheader', { name: 'par semaine' })).toBeTruthy();
@@ -621,8 +632,8 @@ describe('écran suivi des dépenses', () => {
           .map((li) => li.getAttribute('aria-label')?.replace(/\s/g, ' ') ?? null);
 
       expect(within(curveChart('total')).getByText('Cumul sur la période')).toBeTruthy();
-      expect(within(curveChart('total')).getByText('Sorties')).toBeTruthy();
-      expect(parts('total')).toEqual(['Sorties : 800,00 €, 95,4 %', 'Dépenses : 39,00 €, 4,6 %']);
+      expect(within(curveChart('total')).getByText('Charges')).toBeTruthy();
+      expect(parts('total')).toEqual(['Charges : 800,00 €, 95,4 %', 'Dépenses : 39,00 €, 4,6 %']);
 
       expect(within(curveChart('categories')).getByText('Cumul par catégorie')).toBeTruthy();
       // Même légende que l'anneau : montant et part de chaque courbe, de la plus grande à la plus petite.
