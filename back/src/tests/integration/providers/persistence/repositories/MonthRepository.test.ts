@@ -517,18 +517,11 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
       month.addOutflow(outflowToCheck);
       month.addOutflow(outflowToUncheck);
       await repository.save(month);
+      outflowToCheck.check(new Date());
+      outflowToUncheck.uncheck();
 
       // when
-      await repository.manageOutflowsChecking([
-        {
-          id: outflowToCheck.id,
-          isChecked: true,
-        },
-        {
-          id: outflowToUncheck.id,
-          isChecked: false,
-        },
-      ]);
+      await repository.manageOutflowsChecking([outflowToCheck, outflowToUncheck]);
 
       // then
       const persistedOutflowToCheck = await OutflowDao.findOneByOrFail({
@@ -539,6 +532,37 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
         id: outflowToUncheck.id,
       });
       expect(persistedOutflowToUncheck.isChecked).to.be.false;
+    });
+  });
+
+  describe("#manageOutflowsChecking (check date)", () => {
+    it("checked-order-01 should store the check date of checked outflows and clear it for unchecked ones", async () => {
+      // given
+      const month = (await insertUnarchivedMonth()).toDomain();
+      const repository = new MonthRepository();
+      const outflowFactory = new AccountOutflowFactory(new IdProvider());
+      const outflowToCheck = outflowFactory.create({ amount: 10, label: "JOW" });
+      const outflowToUncheck = outflowFactory.create({ amount: 20, label: "Box" });
+      outflowToUncheck.check(new Date("2026-12-01T08:00:00.000Z"));
+      month.addOutflow(outflowToCheck);
+      month.addOutflow(outflowToUncheck);
+      await repository.save(month);
+      const checkedAt = new Date("2026-12-13T10:00:00.000Z");
+      outflowToCheck.check(checkedAt);
+      outflowToUncheck.uncheck();
+
+      // when
+      await repository.manageOutflowsChecking([outflowToCheck, outflowToUncheck]);
+
+      // then
+      const persistedOutflowToCheck = await OutflowDao.findOneByOrFail({
+        id: outflowToCheck.id,
+      });
+      expect(persistedOutflowToCheck.checkedAt).to.deep.equal(checkedAt);
+      const persistedOutflowToUncheck = await OutflowDao.findOneByOrFail({
+        id: outflowToUncheck.id,
+      });
+      expect(persistedOutflowToUncheck.checkedAt).to.be.null;
     });
   });
 

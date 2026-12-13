@@ -81,10 +81,34 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
       )
     ).to.be.true;
     expect(
-      monthRepositoryStub.manageOutflowsChecking.calledOnceWithExactly(
-        command.outflows
-      )
+      monthRepositoryStub.manageOutflowsChecking.calledOnceWithExactly([
+        month.findOutflow("to-check"),
+        month.findOutflow("to-uncheck"),
+      ])
     ).to.be.true;
+  });
+
+  it("checked-order-01 should hand the check date over to the repository", async function () {
+    // given
+    const month = buildMonth();
+    const command: ManageOutflowsCheckingCommand = {
+      monthId: "month-id",
+      currentBalance: 1000,
+      outflows: [{ id: "to-check", isChecked: true }],
+    };
+    monthRepositoryStub.getById.withArgs(command.monthId).resolves(month);
+    const usecase = new ManageOutflowsChecking(
+      monthRepositoryStub,
+      eventPublisherStub,
+      dateProviderStub
+    );
+
+    // when
+    await usecase.execute(command);
+
+    // then
+    const [[persistedOutflows]] = monthRepositoryStub.manageOutflowsChecking.args;
+    expect(persistedOutflows[0].checkedAt).to.equal(now);
   });
 
   it("should publish outflowChecked and outflowUnchecked only for outflows whose state changes", async function () {
