@@ -624,6 +624,46 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
     });
   });
 
+  describe("#manageExpensesChecking (check date)", () => {
+    it("checked-order-02 should store the check date of checked expenses and clear it for unchecked ones", async () => {
+      // given
+      const month = (await insertUnarchivedMonth()).toDomain();
+      const repository = new MonthRepository();
+      const expenseFactory = new WeeklyExpenseFactory(new IdProvider());
+      const weeklyId = month.account.weeklyBudgets[0].id;
+      const expenseToCheck = expenseFactory.create({ amount: 10, label: "JOW" }, new Date());
+      const expenseToUncheck = expenseFactory.create({ amount: 20, label: "Resto" }, new Date());
+      expenseToUncheck.check(new Date("2026-12-01T08:00:00.000Z"));
+      month.addExpenseToWeeklyBudget(weeklyId, expenseToCheck);
+      month.addExpenseToWeeklyBudget(weeklyId, expenseToUncheck);
+      await repository.save(month);
+      const checkedAt = new Date("2026-12-13T10:00:00.000Z");
+      month.checkExpense(weeklyId, expenseToCheck.id, checkedAt);
+      month.uncheckExpense(weeklyId, expenseToUncheck.id);
+
+      // when
+      await repository.manageExpensesChecking(month, [
+        {
+          id: weeklyId,
+          expenses: [
+            { id: expenseToCheck.id, isChecked: true },
+            { id: expenseToUncheck.id, isChecked: false },
+          ],
+        },
+      ]);
+
+      // then
+      const persistedExpenseToCheck = await WeeklyExpenseDao.findOneByOrFail({
+        id: expenseToCheck.id,
+      });
+      expect(persistedExpenseToCheck.checkedAt).to.deep.equal(checkedAt);
+      const persistedExpenseToUncheck = await WeeklyExpenseDao.findOneByOrFail({
+        id: expenseToUncheck.id,
+      });
+      expect(persistedExpenseToUncheck.checkedAt).to.be.null;
+    });
+  });
+
   describe("#archive", () => {
     it("should archive the month", async () => {
       // given
