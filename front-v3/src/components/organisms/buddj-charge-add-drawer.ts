@@ -7,6 +7,8 @@ import { getToast } from '../atoms/buddj-toast.js';
 import type { BuddjCalculatorDrawerElement } from './buddj-calculator-drawer.js';
 import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import { attachInputClear } from '../../shared/input-clear.js';
+import type { SuggestLabelsUseCase } from '../../application/label-suggestion/suggest-labels.js';
+import { attachLabelAutocomplete } from '../../shared/label-autocomplete.js';
 
 const DEFAULT_CHARGE_EMOJI = '💰';
 
@@ -19,9 +21,14 @@ export interface ChargeAddDrawerOptions {
   onValidate?: BudgetChargeDrawerOnValidate;
   /** En édition : pas de toast à la validation (l’appelant l’affiche au retour de l’API). */
   silentValidate?: boolean;
+  /** Propose en autocomplétion les libellés déjà saisis (écrans Charges et Budgets). */
+  withLabelSuggestions?: boolean;
 }
 
-export type BuddjChargeAddDrawerElement = HTMLElement & { open: (options?: ChargeAddDrawerOptions) => void };
+export type BuddjChargeAddDrawerElement = HTMLElement & {
+  open: (options?: ChargeAddDrawerOptions) => void;
+  init?: (deps: { suggestLabels: SuggestLabelsUseCase }) => void;
+};
 
 export class BuddjChargeAddDrawer extends HTMLElement {
   static readonly tagName = 'buddj-charge-add-drawer';
@@ -33,6 +40,13 @@ export class BuddjChargeAddDrawer extends HTMLElement {
   private _silentValidate = false;
 
   private _title = 'Ajouter une charge';
+  private _suggestLabels: SuggestLabelsUseCase | null = null;
+  private _withLabelSuggestions = false;
+  private _detachLabelAutocomplete: (() => void) | null = null;
+
+  init({ suggestLabels }: { suggestLabels: SuggestLabelsUseCase }): void {
+    this._suggestLabels = suggestLabels;
+  }
 
   open(options?: ChargeAddDrawerOptions): void {
     this._title = options?.title ?? 'Ajouter une charge';
@@ -42,12 +56,15 @@ export class BuddjChargeAddDrawer extends HTMLElement {
     this._onValidate = options?.onValidate ?? null;
     this._silentValidate = options?.silentValidate ?? false;
     this.render();
+    this._withLabelSuggestions = options?.withLabelSuggestions ?? false;
     this.classList.add('charge-add-drawer--open');
     this.attachListeners();
+    this.attachLabelSuggestions();
   }
 
   close(): void {
     this.classList.remove('charge-add-drawer--open');
+    this.detachLabelSuggestions();
   }
 
   private render(): void {
@@ -117,6 +134,26 @@ export class BuddjChargeAddDrawer extends HTMLElement {
         this.updateEmojiDisplay();
       },
     });
+  }
+
+  private attachLabelSuggestions(): void {
+    this.detachLabelSuggestions();
+    const input = this.querySelector('[data-charge-add-label]');
+    if (!this._withLabelSuggestions || !this._suggestLabels || !(input instanceof HTMLInputElement)) return;
+    this._detachLabelAutocomplete = attachLabelAutocomplete({
+      input,
+      suggestLabels: this._suggestLabels,
+      onPick: ({ emoji }) => {
+        if (!emoji) return;
+        this._emoji = emoji;
+        this.updateEmojiDisplay();
+      },
+    });
+  }
+
+  private detachLabelSuggestions(): void {
+    this._detachLabelAutocomplete?.();
+    this._detachLabelAutocomplete = null;
   }
 
   private updateEmojiDisplay(): void {

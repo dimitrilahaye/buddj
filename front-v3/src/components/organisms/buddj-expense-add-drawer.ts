@@ -9,6 +9,8 @@ import { getToast } from '../atoms/buddj-toast.js';
 import type { BuddjCalculatorDrawerElement } from './buddj-calculator-drawer.js';
 import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import { attachInputClear } from '../../shared/input-clear.js';
+import type { SuggestLabelsUseCase } from '../../application/label-suggestion/suggest-labels.js';
+import { attachLabelAutocomplete } from '../../shared/label-autocomplete.js';
 import { parseEurosToNumber } from '../../shared/goal.js';
 import { formatDay } from '../../shared/format-day.js';
 import { todayIso } from '../../application/spending-tracker/spending-tracker-range.js';
@@ -34,10 +36,13 @@ export type BuddjExpenseAddDrawerOpenOptions = {
   /** Jour de la dépense (YYYY-MM-DD) ; aujourd’hui si absent. */
   initialDay?: string;
   onValidate?: ExpenseDrawerOnValidate;
+  /** Propose en autocomplétion les libellés déjà saisis (écrans Charges et Budgets). */
+  withLabelSuggestions?: boolean;
 };
 
 export type BuddjExpenseAddDrawerElement = HTMLElement & {
   open: (opts?: BuddjExpenseAddDrawerOpenOptions) => void;
+  init?: (deps: { suggestLabels: SuggestLabelsUseCase }) => void;
 };
 
 export class BuddjExpenseAddDrawer extends HTMLElement {
@@ -52,6 +57,13 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
   private _initialDate = '';
   private _date = '';
   private _onValidate: ExpenseDrawerOnValidate | null = null;
+  private _suggestLabels: SuggestLabelsUseCase | null = null;
+  private _withLabelSuggestions = false;
+  private _detachLabelAutocomplete: (() => void) | null = null;
+
+  init({ suggestLabels }: { suggestLabels: SuggestLabelsUseCase }): void {
+    this._suggestLabels = suggestLabels;
+  }
 
   open(opts?: BuddjExpenseAddDrawerOpenOptions): void {
     this._weeklyBudgetId = opts?.weeklyBudgetId ?? '';
@@ -64,12 +76,15 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
     this._date = this._initialDate;
     this._onValidate = opts?.onValidate ?? null;
     this.render();
+    this._withLabelSuggestions = opts?.withLabelSuggestions ?? false;
     this.classList.add('expense-add-drawer--open');
     this.attachListeners();
+    this.attachLabelSuggestions();
   }
 
   close(): void {
     this.classList.remove('expense-add-drawer--open');
+    this.detachLabelSuggestions();
     this._onValidate = null;
   }
 
@@ -147,6 +162,26 @@ export class BuddjExpenseAddDrawer extends HTMLElement {
         this.updateEmojiDisplay();
       },
     });
+  }
+
+  private attachLabelSuggestions(): void {
+    this.detachLabelSuggestions();
+    const input = this.querySelector('[data-expense-add-label]');
+    if (!this._withLabelSuggestions || !this._suggestLabels || !(input instanceof HTMLInputElement)) return;
+    this._detachLabelAutocomplete = attachLabelAutocomplete({
+      input,
+      suggestLabels: this._suggestLabels,
+      onPick: ({ emoji }) => {
+        if (!emoji) return;
+        this._emoji = emoji;
+        this.updateEmojiDisplay();
+      },
+    });
+  }
+
+  private detachLabelSuggestions(): void {
+    this._detachLabelAutocomplete?.();
+    this._detachLabelAutocomplete = null;
   }
 
   private updateEmojiDisplay(): void {
