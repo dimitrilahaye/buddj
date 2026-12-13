@@ -85,8 +85,13 @@ export class BuddjExpenseItem extends HTMLElement {
   private attachToggleListener(): void {
     const checkbox = this.querySelector<HTMLInputElement>('.expense-taken');
     checkbox?.addEventListener('change', () => {
-      if (checkbox.checked) this.setAttribute('taken', '');
-      else this.removeAttribute('taken');
+      if (checkbox.checked) {
+        this.setAttribute('taken', '');
+        this.setAttribute('checked-at', new Date().toISOString());
+      } else {
+        this.removeAttribute('taken');
+        this.removeAttribute('checked-at');
+      }
       const toast = getToast();
       const message = checkbox.checked ? 'La dépense a bien été cochée' : 'La dépense a bien été décochée';
       toast?.show({ message });
