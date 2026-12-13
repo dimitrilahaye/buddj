@@ -19,6 +19,28 @@ function deepCloneMonths(source: MonthView[]): MonthView[] {
   return JSON.parse(JSON.stringify(source)) as MonthView[];
 }
 
+/** Total des charges et dépenses cochées, c'est-à-dire déjà sorties du compte. */
+function checkedTotal(month: MonthView): number {
+  const outflows = month.outflows
+    ? month.outflows.filter((o) => o.isChecked).map((o) => o.amount)
+    : (month.chargeGroups ?? []).flatMap((g) => g.charges).filter((c) => c.taken).map((c) => c.amount);
+  const expenses = month.budgetGroups
+    .flatMap((g) => g.budgets)
+    .flatMap((b) => b.expenses)
+    .filter((e) => e.taken)
+    .map((e) => e.amount);
+  return [...outflows, ...expenses].reduce((sum, amount) => sum + amount, 0);
+}
+
+/**
+ * Simule le solde actuel calculé par le serveur : il bouge de l'écart des lignes cochées entre
+ * avant et après l'opération, ce qui garde une éventuelle correction manuelle.
+ */
+function followCheckedLines(before: MonthView, after: MonthView): MonthView {
+  const currentBalance = before.currentBalance + checkedTotal(before) - checkedTotal(after);
+  return { ...after, currentBalance: Math.round(currentBalance * 100) / 100 };
+}
+
 /**
  * État mutable en closure : les opérations partagent les mêmes mois en mémoire.
  */
@@ -136,7 +158,7 @@ export function createMonthServiceFromInMemory({
       if (waitPut > 0) await new Promise((r) => setTimeout(r, waitPut));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = applyCheckingPayloadToMonthView(months[idx], body);
+      const updated = followCheckedLines(months[idx]!, applyCheckingPayloadToMonthView(months[idx], body));
       // Simule un solde prévisionnel recalculé côté serveur (ex. dashboard.account.forecastBalance)
       updated.projectedBalance = Math.round((updated.projectedBalance + 73.6) * 10) / 10;
       months[idx] = updated;
@@ -146,7 +168,7 @@ export function createMonthServiceFromInMemory({
       if (waitPutOutflows > 0) await new Promise((r) => setTimeout(r, waitPutOutflows));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = applyOutflowsCheckingPayloadToMonthView(months[idx], body);
+      const updated = followCheckedLines(months[idx]!, applyOutflowsCheckingPayloadToMonthView(months[idx], body));
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
@@ -162,7 +184,7 @@ export function createMonthServiceFromInMemory({
       if (waitDelete > 0) await new Promise((r) => setTimeout(r, waitDelete));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = removeExpenseFromMonthView(months[idx], weeklyBudgetId, expenseId);
+      const updated = followCheckedLines(months[idx]!, removeExpenseFromMonthView(months[idx], weeklyBudgetId, expenseId));
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
@@ -170,7 +192,7 @@ export function createMonthServiceFromInMemory({
       if (waitDeleteOutflow > 0) await new Promise((r) => setTimeout(r, waitDeleteOutflow));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = removeOutflowFromMonthView({ month: months[idx], outflowId });
+      const updated = followCheckedLines(months[idx]!, removeOutflowFromMonthView({ month: months[idx], outflowId }));
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
@@ -179,12 +201,12 @@ export function createMonthServiceFromInMemory({
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
       const expenseId = crypto.randomUUID();
-      const updated = addExpenseToMonthView(months[idx], weeklyBudgetId, {
+      const updated = followCheckedLines(months[idx]!, addExpenseToMonthView(months[idx], weeklyBudgetId, {
         id: expenseId,
         apiLabel: label,
         amount,
         day: date ?? todayIso(),
-      });
+      }));
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
@@ -205,7 +227,7 @@ export function createMonthServiceFromInMemory({
       if (waitCreateOutflow > 0) await new Promise((r) => setTimeout(r, waitCreateOutflow));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = addOutflowToMonthView({ month: months[idx], label, amount });
+      const updated = followCheckedLines(months[idx]!, addOutflowToMonthView({ month: months[idx], label, amount }));
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
@@ -233,7 +255,7 @@ export function createMonthServiceFromInMemory({
       if (waitUpdateLine > 0) await new Promise((r) => setTimeout(r, waitUpdateLine));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = updateExpenseInMonthView({ month: months[idx], weeklyBudgetId, expenseId, label, amount, day: date });
+      const updated = followCheckedLines(months[idx]!, updateExpenseInMonthView({ month: months[idx], weeklyBudgetId, expenseId, label, amount, day: date }));
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
@@ -241,7 +263,7 @@ export function createMonthServiceFromInMemory({
       if (waitUpdateLine > 0) await new Promise((r) => setTimeout(r, waitUpdateLine));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = updateOutflowInMonthView({ month: months[idx], outflowId, label, amount });
+      const updated = followCheckedLines(months[idx]!, updateOutflowInMonthView({ month: months[idx], outflowId, label, amount }));
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
@@ -249,13 +271,13 @@ export function createMonthServiceFromInMemory({
       if (waitTransfer > 0) await new Promise((r) => setTimeout(r, waitTransfer));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = transferFromWeeklyBudgetInMonthView({
+      const updated = followCheckedLines(months[idx]!, transferFromWeeklyBudgetInMonthView({
         month: months[idx],
         fromWeeklyBudgetId,
         destinationType,
         destinationId,
         amount,
-      });
+      }));
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
@@ -263,12 +285,12 @@ export function createMonthServiceFromInMemory({
       if (waitTransfer > 0) await new Promise((r) => setTimeout(r, waitTransfer));
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
-      const updated = transferFromAccountInMonthView({
+      const updated = followCheckedLines(months[idx]!, transferFromAccountInMonthView({
         month: months[idx],
         fromAccountId,
         toWeeklyBudgetId,
         amount,
-      });
+      }));
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },
