@@ -17,7 +17,7 @@ describe('navigation : onglet Épargnes', () => {
     const nav = screen
       .getAllByRole('navigation')
       .find((n) => within(n).queryByRole('link', { name: 'Charges' })) as HTMLElement;
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Charges', 'Budgets', 'Épargnes']);
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Budgets', 'Charges', 'Épargnes']);
 
     fireEvent.click(within(nav).getByRole('link', { name: 'Épargnes' }));
 
