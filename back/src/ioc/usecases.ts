@@ -217,7 +217,10 @@ const removeYearlyOutflowUsecase = new RemoveYearlyOutflow(
   yearlyOutflowRepository
 );
 
-const addAmountProjectUsecase = new AddAmountProject(projectRepository);
+const addAmountProjectUsecase = new AddAmountProject(
+  projectRepository,
+  dateProvider
+);
 
 const createProjectUsecase = new CreateProject(
   projectRepository,
