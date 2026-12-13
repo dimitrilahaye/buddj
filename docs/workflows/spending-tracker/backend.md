@@ -80,8 +80,9 @@ sequenceDiagram
 
     Front->>Route: PUT { currentBalance, outflows: [{ id, isChecked }] }
     Route->>UC: execute(ManageOutflowsCheckingCommand)
+    UC->>UC: now = dateProvider.getNow(), coche les sorties avec now
     UC->>MonthRepo: getById, updateAccountCurrentBalance, manageOutflowsChecking
-    MonthRepo->>DB: accounts, outflows
+    MonthRepo->>DB: accounts, outflows (is_checked, checked_at)
     UC->>Bus: publish("outflowChecked", { outflowId, label, amount, occurredAt: now }) pour chaque sortie qui passe à cochée
     UC->>Bus: publish("outflowUnchecked", { outflowId }) pour chaque sortie qui passe à non cochée
     Bus-->>UC: retour immédiat
@@ -95,7 +96,7 @@ sequenceDiagram
     Repo->>DB: INSERT ... ON CONFLICT DO NOTHING, ou DELETE
 ```
 
-Seules les transitions d'état publient : une sortie renvoyée avec le même état ne change rien au journal. La table `outflows` n'a pas de date de cochage, l'horodatage du journal est donc pris dans le use-case, au moment du cochage. Une sortie cochée dès la création du mois n'entre jamais dans le journal.
+Seules les transitions d'état publient : une sortie renvoyée avec le même état ne change rien au journal. Le use-case lit l'heure une seule fois via le `DateProvider` : elle date la coche des sorties (`outflows.checked_at`, remis à `null` au décochage, conservé si la sortie était déjà cochée) et l'événement `outflowChecked`. Les écrans s'appuient sur `checked_at` pour lister les sorties cochées de la plus récente à la plus ancienne. Une sortie cochée dès la création du mois n'entre jamais dans le journal.
 
 ## Modification d'une dépense ou d'une sortie
 
