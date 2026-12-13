@@ -1,5 +1,5 @@
 /**
- * Écran « Suivi des dépenses » : dépenses hebdo et sorties ajoutées au fil de l'eau,
+ * Écran « Suivi des dépenses » : dépenses hebdo et charges ajoutées au fil de l'eau,
  * regroupées par jour, semaine ou mois (GET /spending-tracker).
  * Raccourcis (aujourd'hui, cette semaine, ce mois) ou plage libre via un calendrier unique ;
  * filtre par type côté front, sans rechargement.
@@ -65,7 +65,7 @@ const SHORTCUTS: Array<{ value: SpendingRangeShortcut; label: string }> = [
 
 const KIND_LABELS: Record<TrackedSpendingKind, string> = {
   expense: 'Dépense',
-  outflow: 'Sortie',
+  outflow: 'Charge',
 };
 
 const GRANULARITY_LIST_LABELS: Record<SpendingGranularity, string> = {
@@ -183,12 +183,12 @@ export class BuddjScreenSpendingTracker extends HTMLElement {
           <fieldset class="spending-tracker-fieldset spending-tracker-kinds">
             <legend class="spending-tracker-legend">Types</legend>
             <label class="spending-tracker-chip">
-              <input type="checkbox" name="spending-kind" value="expense">
-              <span>Dépenses</span>
+              <input type="checkbox" name="spending-kind" value="outflow">
+              <span>Charges</span>
             </label>
             <label class="spending-tracker-chip">
-              <input type="checkbox" name="spending-kind" value="outflow">
-              <span>Sorties</span>
+              <input type="checkbox" name="spending-kind" value="expense">
+              <span>Dépenses</span>
             </label>
           </fieldset>
         </form>
@@ -202,7 +202,7 @@ export class BuddjScreenSpendingTracker extends HTMLElement {
           <ol class="spending-tracker-bars"></ol>
           <div class="spending-tracker-empty" hidden>
             <p class="spending-tracker-empty-title">Aucune dépense sur cette période.</p>
-            <p class="spending-tracker-empty-hint">Les dépenses et sorties que tu ajoutes à un mois apparaissent ici au fil de l’eau.</p>
+            <p class="spending-tracker-empty-hint">Les dépenses et charges que tu ajoutes à un mois apparaissent ici au fil de l’eau.</p>
           </div>
         </section>
       </div>
@@ -443,7 +443,7 @@ export class BuddjScreenSpendingTracker extends HTMLElement {
         isRefreshing,
       });
       pie.render({
-        title: byCategory ? 'Répartition par catégorie' : 'Répartition dépenses / sorties',
+        title: byCategory ? 'Répartition par catégorie' : 'Répartition dépenses / charges',
         slices: pieSlices(stack),
         isRefreshing,
       });

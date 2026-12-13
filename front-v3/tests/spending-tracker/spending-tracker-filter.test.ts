@@ -37,7 +37,7 @@ describe('filtre par type du suivi des dépenses', () => {
     expect(filtered.buckets[0]!.entries.map((e) => e.id)).toEqual(['courses']);
   });
 
-  it('ne garde que les sorties et recalcule les totaux', () => {
+  it('ne garde que les charges et recalcule les totaux', () => {
     const filtered = filterSpendingTrackerView({ view, kinds: { expense: false, outflow: true } });
 
     expect(filtered).toMatchObject({ total: 86.45, expensesTotal: 0, outflowsTotal: 86.45 });

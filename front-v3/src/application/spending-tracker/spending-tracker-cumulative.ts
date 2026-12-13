@@ -19,7 +19,7 @@ function roundCents(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-/** Cumul des dépenses et sorties bucket après bucket : la courbe qui monte. */
+/** Cumul des dépenses et charges bucket après bucket : la courbe qui monte. */
 export function cumulativeSpending({ view }: { view: SpendingTrackerView }): CumulativePoint[] {
   let expenses = 0;
   let outflows = 0;
