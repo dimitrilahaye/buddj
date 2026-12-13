@@ -12,7 +12,8 @@ export default class MonthlyTemplate {
   isDefault: boolean;
   budgets: MonthlyBudgetTemplate[] = [];
   outflows: MonthlyOutflowTemplate[] = [];
-  month: Date;
+  /** Mois de référence, null tant qu'un use-case ne l'a pas fourni via `assignMonth`. */
+  month: Date | null = null;
   startingBalance: number;
 
   constructor(props: {
@@ -23,7 +24,6 @@ export default class MonthlyTemplate {
     name: string;
   }) {
     this.id = props.id;
-    this.month = new Date();
     this.startingBalance = 0;
     this.isDefault = props.isDefault;
     this.name = props.name;
