@@ -30,8 +30,8 @@ describe('payload checking outflows', () => {
     const toggled = applyOutflowToggleToMonthView(month, { outflowId: 'o-1', isChecked: true });
     const payload = buildOutflowsCheckingPayload(toggled);
 
+    // Le solde actuel est calculé par le serveur : il ne voyage plus avec les coches
     expect(payload).toEqual({
-      currentBalance: 4000,
       outflows: [
         { id: 'o-1', pendingFrom: null, label: '🏠 Loyer 2', amount: 100, isChecked: true },
         { id: 'o-2', pendingFrom: null, label: 'Logiciel Pro', amount: 26.21, isChecked: false },

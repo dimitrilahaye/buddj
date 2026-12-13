@@ -28,6 +28,7 @@ export function createMonthServiceFromInMemory({
   delayMs = 0,
   putDelayMs,
   putOutflowsDelayMs,
+  correctCurrentBalanceDelayMs,
   deleteDelayMs,
   deleteOutflowDelayMs,
   deleteBudgetDelayMs,
@@ -50,6 +51,8 @@ export function createMonthServiceFromInMemory({
   putDelayMs?: number;
   /** Délai simulé pour `putOutflowsChecking` (défaut : `delayMs`). */
   putOutflowsDelayMs?: number;
+  /** Délai simulé pour `correctCurrentBalance` (défaut : `delayMs`). */
+  correctCurrentBalanceDelayMs?: number;
   /** Délai simulé pour `deleteExpense` (défaut : `delayMs`). */
   deleteDelayMs?: number;
   /** Délai simulé pour `deleteOutflow` (défaut : `delayMs`). */
@@ -79,6 +82,7 @@ export function createMonthServiceFromInMemory({
   const archivedMonths = deepCloneMonths(initialArchivedMonths ?? []);
   const waitPut = putDelayMs ?? delayMs;
   const waitPutOutflows = putOutflowsDelayMs ?? delayMs;
+  const waitCorrectCurrentBalance = correctCurrentBalanceDelayMs ?? delayMs;
   const waitDelete = deleteDelayMs ?? delayMs;
   const waitDeleteOutflow = deleteOutflowDelayMs ?? delayMs;
   const waitDeleteBudget = deleteBudgetDelayMs ?? delayMs;
@@ -143,6 +147,14 @@ export function createMonthServiceFromInMemory({
       const idx = months.findIndex((m) => m.id === monthId);
       if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
       const updated = applyOutflowsCheckingPayloadToMonthView(months[idx], body);
+      months[idx] = updated;
+      return deepCloneMonths([updated])[0]!;
+    },
+    async correctCurrentBalance({ monthId, currentBalance }) {
+      if (waitCorrectCurrentBalance > 0) await new Promise((r) => setTimeout(r, waitCorrectCurrentBalance));
+      const idx = months.findIndex((m) => m.id === monthId);
+      if (idx < 0) throw new Error(`Mois introuvable : ${monthId}`);
+      const updated = { ...deepCloneMonths([months[idx]!])[0]!, currentBalance };
       months[idx] = updated;
       return deepCloneMonths([updated])[0]!;
     },

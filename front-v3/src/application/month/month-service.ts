@@ -12,6 +12,8 @@ export interface MonthService {
   deleteArchivedMonth(input: { monthId: string }): Promise<MonthView[]>;
   putExpensesChecking(monthId: string, body: ExpensesCheckingPayload): Promise<MonthView>;
   putOutflowsChecking(input: { monthId: string; body: OutflowsCheckingPayload }): Promise<MonthView>;
+  /** Recale le solde actuel sur celui de la banque ; le serveur garde l'écart et continue de suivre les coches. */
+  correctCurrentBalance(input: { monthId: string; currentBalance: number }): Promise<MonthView>;
   deleteExpense(input: {
     monthId: string;
     weeklyBudgetId: string;

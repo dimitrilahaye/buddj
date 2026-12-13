@@ -16,6 +16,7 @@ import type { LoadUnarchivedMonthsUseCase } from './load-unarchived-months.js';
 import type { CreateMonthApiBody } from '../new-month/default-new-month-bundle.js';
 import type { PutExpensesCheckingUseCase } from './put-expenses-checking.js';
 import type { PutOutflowsCheckingUseCase } from './put-outflows-checking.js';
+import type { CorrectCurrentBalanceUseCase } from './correct-current-balance.js';
 import type { UpdateBudgetUseCase } from './update-budget.js';
 import type { UpdateExpenseUseCase } from './update-expense.js';
 import type { UpdateOutflowUseCase } from './update-outflow.js';
@@ -170,6 +171,7 @@ export class MonthStore extends Store<MonthState> {
     archiveMonth,
     putExpensesChecking,
     putOutflowsChecking,
+    correctCurrentBalance,
     deleteExpense,
     deleteOutflow,
     deleteBudget,
@@ -187,6 +189,7 @@ export class MonthStore extends Store<MonthState> {
     createMonth: CreateMonthUseCase;
     putExpensesChecking: PutExpensesCheckingUseCase;
     putOutflowsChecking: PutOutflowsCheckingUseCase;
+    correctCurrentBalance: CorrectCurrentBalanceUseCase;
     deleteExpense: DeleteExpenseUseCase;
     deleteOutflow: DeleteOutflowUseCase;
     deleteBudget: DeleteBudgetUseCase;
@@ -206,6 +209,7 @@ export class MonthStore extends Store<MonthState> {
     this._archiveMonth = archiveMonth;
     this._putExpensesChecking = putExpensesChecking;
     this._putOutflowsChecking = putOutflowsChecking;
+    this._correctCurrentBalance = correctCurrentBalance;
     this._deleteExpense = deleteExpense;
     this._deleteOutflow = deleteOutflow;
     this._deleteBudget = deleteBudget;
@@ -303,6 +307,7 @@ export class MonthStore extends Store<MonthState> {
   private _archiveMonth: ArchiveMonthUseCase;
   private _putExpensesChecking: PutExpensesCheckingUseCase;
   private _putOutflowsChecking: PutOutflowsCheckingUseCase;
+  private _correctCurrentBalance: CorrectCurrentBalanceUseCase;
   private _deleteExpense: DeleteExpenseUseCase;
   private _deleteOutflow: DeleteOutflowUseCase;
   private _deleteBudget: DeleteBudgetUseCase;
@@ -497,19 +502,12 @@ export class MonthStore extends Store<MonthState> {
     if (state.months === null) return;
     const month = getCurrentMonth({ state });
     if (!month) return;
-    const body = {
-      currentBalance: detail.currentBalance,
-      outflows: (month.outflows ?? []).map((o) => ({
-        id: o.id,
-        pendingFrom: o.pendingFrom,
-        label: o.label,
-        amount: o.amount,
-        isChecked: o.isChecked,
-      })),
-    };
     this.emitStateChange('currentBalanceUpdateLoading');
     try {
-      const updated = await this._putOutflowsChecking({ monthId: month.id, body });
+      const updated = await this._correctCurrentBalance({
+        monthId: month.id,
+        currentBalance: detail.currentBalance,
+      });
       const months = state.months.map((m) => (m.id === updated.id ? updated : m));
       this.setState({ months });
       this.emitStateChange('currentBalanceUpdateLoaded');
