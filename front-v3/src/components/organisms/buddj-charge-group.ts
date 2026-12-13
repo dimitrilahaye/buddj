@@ -6,15 +6,7 @@
 import type { BuddjChargeAddDrawerElement } from './buddj-charge-add-drawer.js';
 import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import { formatEuros } from '../../shared/goal.js';
-import { compareByCheckOrder, type CheckOrderEntry } from '../../shared/checked-order.js';
-
-function toCheckOrderEntry(el: Element, isChargeChecked: (el: Element) => boolean): CheckOrderEntry {
-  return {
-    checked: isChargeChecked(el),
-    checkedAt: el.getAttribute('checked-at'),
-    label: el.getAttribute('label') ?? '',
-  };
-}
+import { sortByCheckOrder } from '../../shared/checked-order.js';
 
 export class BuddjChargeGroup extends HTMLElement {
   static readonly tagName = 'buddj-charge-group';
@@ -92,7 +84,7 @@ export class BuddjChargeGroup extends HTMLElement {
     const ul = div.querySelector('ul')!;
     const isChargeChecked = (el: Element) =>
       (el.querySelector('.charge-taken') as HTMLInputElement | null)?.checked ?? (el.hasAttribute('taken') && el.getAttribute('taken') !== 'false');
-    chargeItems.sort((a, b) => compareByCheckOrder(toCheckOrderEntry(a, isChargeChecked), toCheckOrderEntry(b, isChargeChecked)));
+    sortByCheckOrder(chargeItems, { isChecked: isChargeChecked, labelAttribute: 'label' });
     for (const item of chargeItems) {
       ul.appendChild(item);
     }
@@ -129,7 +121,7 @@ export class BuddjChargeGroup extends HTMLElement {
       const ul = this.querySelector('ul.charge-list');
       if (!ul) return;
       const items = Array.from(ul.querySelectorAll('buddj-charge-item'));
-      items.sort((a, b) => compareByCheckOrder(toCheckOrderEntry(a, isChargeChecked), toCheckOrderEntry(b, isChargeChecked)));
+      sortByCheckOrder(items, { isChecked: isChargeChecked, labelAttribute: 'label' });
       items.forEach((el) => ul.appendChild(el));
     });
   }
