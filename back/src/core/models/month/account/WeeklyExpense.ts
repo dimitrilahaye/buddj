@@ -6,9 +6,10 @@ export default class WeeklyExpense {
     amount: number;
     label: string;
     isChecked: boolean;
+    checkedAt: Date | null;
     date: Date;
 
-    constructor(props: {id: string, label: string, amount: number, date: Date, isChecked?: boolean}) {
+    constructor(props: {id: string, label: string, amount: number, date: Date, isChecked?: boolean, checkedAt?: Date | null}) {
         if (props.amount <= 0) {
             throw new WeeklyExpenseAmountError();
         }
@@ -16,15 +17,21 @@ export default class WeeklyExpense {
         this.label = props.label;
         this.amount = props.amount;
         this.isChecked = props.isChecked ?? false;
+        this.checkedAt = props.checkedAt ?? null;
         this.date = props.date;
     }
 
+    /** Date la coche à sa première transition : recocher une dépense déjà cochée garde la date d'origine */
     check() {
+        if (!this.isChecked) {
+            this.checkedAt = new Date();
+        }
         this.isChecked = true;
     }
 
     uncheck() {
         this.isChecked = false;
+        this.checkedAt = null;
     }
 
     updateAmount(amount: number) {

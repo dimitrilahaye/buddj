@@ -32,6 +32,7 @@ describe("Unit | Core | Factories | WeeklyExpenseFactory", function () {
                 label: 'JOW',
                 amount: 10,
                 isChecked: false,
+                checkedAt: null,
                 date: expenseDate,
             });
             clock.restore();
