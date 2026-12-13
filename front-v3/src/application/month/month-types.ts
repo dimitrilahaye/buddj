@@ -6,6 +6,8 @@ export interface BudgetExpense {
   desc: string;
   amount: number;
   taken?: boolean;
+  /** Date de coche (ISO), absente pour les dépenses cochées avant son suivi. */
+  checkedAt?: string;
   /** Jour de la dépense (YYYY-MM-DD, calendrier local). */
   day?: string;
 }

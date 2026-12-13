@@ -11,6 +11,15 @@ import type { BuddjExpenseAddDrawerElement } from './buddj-expense-add-drawer.js
 import { getToast } from '../atoms/buddj-toast.js';
 import { escapeAttr, escapeHtml } from '../../shared/escape.js';
 import { formatEuros, parseEurosToNumber } from '../../shared/goal.js';
+import { compareByCheckOrder, type CheckOrderEntry } from '../../shared/checked-order.js';
+
+function toCheckOrderEntry(el: Element, isExpenseChecked: (el: Element) => boolean): CheckOrderEntry {
+  return {
+    checked: isExpenseChecked(el),
+    checkedAt: el.getAttribute('checked-at'),
+    label: el.getAttribute('desc') ?? '',
+  };
+}
 
 export class BuddjBudgetCard extends HTMLElement {
   static readonly tagName = 'buddj-budget-card';
@@ -29,12 +38,7 @@ export class BuddjBudgetCard extends HTMLElement {
       .reduce((sum, el) => sum + (parseFloat(el.getAttribute('amount') ?? '0') || 0), 0);
     const remaining = String(Math.round((parseFloat(allocated) - sumExpenses) * 100) / 100);
     const pendingCount = expenseItems.filter((el) => !(el as HTMLElement).hasAttribute('empty') && !isExpenseChecked(el)).length;
-    expenseItems.sort((a, b) => {
-      const aChecked = isExpenseChecked(a);
-      const bChecked = isExpenseChecked(b);
-      if (aChecked !== bChecked) return aChecked ? 1 : -1;
-      return (a.getAttribute('desc') ?? '').localeCompare(b.getAttribute('desc') ?? '', undefined, { sensitivity: 'base' });
-    });
+    expenseItems.sort((a, b) => compareByCheckOrder(toCheckOrderEntry(a, isExpenseChecked), toCheckOrderEntry(b, isExpenseChecked)));
     const details = document.createElement('details');
     details.className = 'budget-details';
     details.innerHTML = `
@@ -146,12 +150,7 @@ export class BuddjBudgetCard extends HTMLElement {
       const ul = details.querySelector('ul.expense-list');
       if (!ul) return;
       const items = Array.from(ul.querySelectorAll('buddj-expense-item'));
-      items.sort((a, b) => {
-        const aChecked = isExpenseChecked(a);
-        const bChecked = isExpenseChecked(b);
-        if (aChecked !== bChecked) return aChecked ? 1 : -1;
-        return (a.getAttribute('desc') ?? '').localeCompare(b.getAttribute('desc') ?? '', undefined, { sensitivity: 'base' });
-      });
+      items.sort((a, b) => compareByCheckOrder(toCheckOrderEntry(a, isExpenseChecked), toCheckOrderEntry(b, isExpenseChecked)));
       items.forEach((el) => ul.appendChild(el));
       const pendingCount = items.filter((el) => !(el as HTMLElement).hasAttribute('empty') && !isExpenseChecked(el)).length;
       const pendingEl = this.querySelector('buddj-budget-pending');
