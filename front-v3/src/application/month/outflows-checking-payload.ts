@@ -1,7 +1,6 @@
 import type { MonthView } from './month-view.js';
 
 export type OutflowsCheckingPayload = {
-  currentBalance: number;
   outflows: Array<{
     id: string;
     pendingFrom: string | null;
@@ -41,26 +40,31 @@ export function buildOutflowsCheckingPayload(month: MonthView): OutflowsChecking
     amount: o.amount,
     isChecked: o.isChecked,
   }));
-  return {
-    currentBalance: month.currentBalance,
-    outflows,
-  };
+  return { outflows };
 }
 
-/** Simule le serveur : une charge qui passe à cochée prend la date du moment, une charge décochée la perd. */
+/**
+ * Simule le serveur : une charge qui passe à cochée prend la date du moment et sort du solde actuel,
+ * une charge décochée perd sa date et y revient.
+ */
 export function applyOutflowsCheckingPayloadToMonthView(
   month: MonthView,
   body: OutflowsCheckingPayload
 ): MonthView {
   const now = new Date();
   const next = cloneMonthView(month);
-  next.currentBalance = body.currentBalance;
   const checkedAtOf = (o: OutflowsCheckingPayload['outflows'][number]): string | null => {
     if (!o.isChecked) return null;
     const before = month.outflows?.find((prev) => prev.id === o.id);
     return before?.isChecked ? (before.checkedAt ?? null) : now.toISOString();
   };
   next.outflows = body.outflows.map((o) => ({ ...o, checkedAt: checkedAtOf(o) }));
+  for (const o of body.outflows) {
+    const wasChecked = month.outflows?.find((prev) => prev.id === o.id)?.isChecked ?? false;
+    if (o.isChecked && !wasChecked) next.currentBalance -= o.amount;
+    if (!o.isChecked && wasChecked) next.currentBalance += o.amount;
+  }
+  next.currentBalance = Math.round(next.currentBalance * 100) / 100;
   if (next.chargeGroups) {
     for (const group of next.chargeGroups) {
       for (const charge of group.charges) {

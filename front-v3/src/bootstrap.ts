@@ -28,6 +28,7 @@ import { createDeleteExpense } from './application/month/delete-expense.js';
 import { createDeleteOutflow } from './application/month/delete-outflow.js';
 import { createPutExpensesChecking } from './application/month/put-expenses-checking.js';
 import { createPutOutflowsChecking } from './application/month/put-outflows-checking.js';
+import { createCorrectCurrentBalance } from './application/month/correct-current-balance.js';
 import { createTransferFromWeeklyBudget } from './application/month/transfer-from-weekly-budget.js';
 import { createTransferFromAccount } from './application/month/transfer-from-account.js';
 import { createArchiveMonth } from './application/month/archive-month.js';
@@ -204,6 +205,7 @@ export function bootstrap(options: BootstrapOptions): void {
   const loadUnarchivedMonths = createLoadUnarchivedMonths({ monthService: options.monthService });
   const putExpensesChecking = createPutExpensesChecking({ monthService: options.monthService });
   const putOutflowsChecking = createPutOutflowsChecking({ monthService: options.monthService });
+  const correctCurrentBalance = createCorrectCurrentBalance({ monthService: options.monthService });
   const deleteExpense = createDeleteExpense({ monthService: options.monthService });
   const deleteOutflow = createDeleteOutflow({ monthService: options.monthService });
   const deleteBudget = createDeleteBudget({ monthService: options.monthService });
@@ -226,6 +228,7 @@ export function bootstrap(options: BootstrapOptions): void {
     archiveMonth,
     putExpensesChecking,
     putOutflowsChecking,
+    correctCurrentBalance,
     deleteExpense,
     deleteOutflow,
     deleteBudget,
