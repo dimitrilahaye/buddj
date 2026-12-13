@@ -29,7 +29,7 @@ flowchart LR
         errors["errors/"]
         subgraph ports["ports"]
             repoPorts["repositories/<br/>MonthRepository, ProjectRepository,<br/>TrackedSpendingRepository..."]
-            providerPorts["providers/<br/>IdProvider"]
+            providerPorts["providers/<br/>IdProvider, DateProvider"]
         end
     end
 
@@ -42,6 +42,7 @@ flowchart LR
             db["db.ts<br/>client pg"]
         end
         idProvider["IdProvider.ts<br/>uuid v4"]
+        dateProvider["DateProvider.ts<br/>heure courante, lue par les use-cases"]
         passport["auth/passport-provider.ts"]
     end
 
@@ -72,6 +73,7 @@ flowchart LR
     %% Adapters vers ports (inversion de dépendance)
     repos -. "implémente" .-> repoPorts
     idProvider -. "implémente" .-> providerPorts
+    dateProvider -. "implémente" .-> providerPorts
     repos --> entities --> models
     repos --> typeorm --> pg
     repos --> db --> pg
@@ -84,7 +86,7 @@ flowchart LR
     iocIndex --> iocUsecases & iocPersistence & iocProviders
     iocUsecases -. "injecte" .-> usecases
     iocPersistence -. "instancie" .-> repos
-    iocProviders -. "instancie" .-> factories & idProvider
+    iocProviders -. "instancie" .-> factories & idProvider & dateProvider
 
     %% Événements de domaine (spending-tracker)
     subgraph events["Événements de domaine (voir docs/workflows/spending-tracker)"]
