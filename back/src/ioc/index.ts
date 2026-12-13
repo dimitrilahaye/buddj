@@ -162,6 +162,8 @@ import overviewSimulationDto, {
   OverviewSimulationDtoBuilder,
 } from "../consumers/api/dtos/overviewSimulationDto.js";
 import { client, userRepository } from "./persistence.js";
+import { dateProvider } from "./providers.js";
+import DateProvider from "../core/ports/providers/DateProvider.js";
 import * as usecases from "./usecases.js";
 import { eventBus } from "./events.js";
 import { registerSubscriptions } from "./subscriptions.js";
@@ -170,6 +172,7 @@ registerSubscriptions(eventBus, usecases);
 
 export type Deps = {
   userRepository: UserRepository;
+  dateProvider: DateProvider;
   projectDto: ProjectDtoBuilder;
   monthDto: MonthDtoBuilder;
   spendingTrackerDto: SpendingTrackerDtoBuilder;
@@ -265,6 +268,7 @@ export default {
   ...usecases,
   dbClient: client,
   userRepository,
+  dateProvider,
   monthDto,
   spendingTrackerDto,
   yearlyOutflowsDto,

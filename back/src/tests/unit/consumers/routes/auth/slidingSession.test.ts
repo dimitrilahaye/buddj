@@ -2,7 +2,6 @@ import http from "node:http";
 import request from "supertest";
 import { afterEach } from "mocha";
 import deps from "../../../../../ioc/index.js";
-import { Clock } from "../../../../test-helpers.js";
 import {
   authenticate,
   expect,
@@ -28,51 +27,48 @@ const visit = async (server: http.Server, cookie: SetCookie) => {
   return asList(response.headers["set-cookie"]);
 };
 
+/** Serveur dont la date du jour est pilotée par le test ; l'expiration du cookie reste calculée par cookie-session. */
+const serverOn = (day: { now: Date }) =>
+  mockedServer({ isAuthenticated: true }, { ...deps, dateProvider: { getNow: () => day.now } });
+
 describe("Unit | Consumers | Routes | session glissante", function () {
   let server: http.Server;
-  const clock = new Clock();
 
   afterEach(function () {
     server.close();
-    clock.restore();
   });
 
   describe("ses-02 : le cookie expire un an après la dernière visite", function () {
     it("should give the session cookie a one-year lifetime at sign-in", async function () {
       // given
-      const now = new Date("2026-03-10T09:00:00Z");
-      clock.start(now);
-      server = mockedServer({ isAuthenticated: true }, deps);
+      server = serverOn({ now: new Date("2026-03-10T09:00:00Z") });
 
       // when
       const cookie = await authenticate(server);
 
       // then
-      expect(expiryOf(sessionCookie(cookie))).to.be.closeTo(now.getTime() + ONE_YEAR_MS, 5000);
+      expect(expiryOf(sessionCookie(cookie))).to.be.closeTo(Date.now() + ONE_YEAR_MS, 5000);
     });
   });
 
   describe("ses-01 : renouvellement au plus une fois par jour", function () {
     it("should renew the cookie for a year on the first visit of a new day", async function () {
       // given
-      clock.start(new Date("2026-03-10T09:00:00Z"));
-      server = mockedServer({ isAuthenticated: true }, deps);
+      const day = { now: new Date("2026-03-10T09:00:00Z") };
+      server = serverOn(day);
       const cookie = await authenticate(server);
-      clock.restore();
-      const nextDay = new Date("2026-03-11T08:00:00Z");
-      clock.start(nextDay);
+      day.now = new Date("2026-03-11T08:00:00Z");
 
       // when
       const renewed = sessionCookie(await visit(server, cookie));
 
       // then
-      expect(expiryOf(renewed)).to.be.closeTo(nextDay.getTime() + ONE_YEAR_MS, 5000);
+      expect(expiryOf(renewed)).to.be.closeTo(Date.now() + ONE_YEAR_MS, 5000);
     });
 
     it("should not send the cookie again on a second visit the same day", async function () {
       // given
-      clock.start(new Date("2026-03-10T09:00:00Z"));
-      server = mockedServer({ isAuthenticated: true }, deps);
+      server = serverOn({ now: new Date("2026-03-10T09:00:00Z") });
       const signInCookie = await authenticate(server);
       const firstVisitCookie = (await visit(server, signInCookie)) ?? signInCookie;
 
