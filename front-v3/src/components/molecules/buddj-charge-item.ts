@@ -133,8 +133,13 @@ export class BuddjChargeItem extends HTMLElement {
   private attachToggleListener(): void {
     const checkbox = this.querySelector<HTMLInputElement>('.charge-taken');
     checkbox?.addEventListener('change', () => {
-      if (checkbox.checked) this.setAttribute('taken', '');
-      else this.removeAttribute('taken');
+      if (checkbox.checked) {
+        this.setAttribute('taken', '');
+        this.setAttribute('checked-at', new Date().toISOString());
+      } else {
+        this.removeAttribute('taken');
+        this.removeAttribute('checked-at');
+      }
       this.dispatchEvent(
         new CustomEvent('buddj-charge-taken-change', {
           bubbles: true,
