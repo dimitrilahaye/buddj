@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { screen, waitFor, fireEvent } from '@testing-library/dom';
+import { screen, waitFor, fireEvent, within } from '@testing-library/dom';
 import { createAuthServiceFromInMemory } from '../../src/adapters/auth-service-from-in-memory.js';
 import { createMonthServiceFromInMemory } from '../../src/adapters/month-service-from-in-memory.js';
 import { mapApiMonthPayloadToView, type ApiMonthPayload } from '../../src/adapters/map-api-month-to-view.js';
@@ -70,5 +70,37 @@ describe('ordre des charges cochées', () => {
     });
 
     expect(chargeLabels()).toEqual(['Assurance', 'Gym', 'Loyer', 'Box', 'Cantine', 'Eau']);
+  });
+
+  it('checked-order-06 place une charge tout juste cochée en tête des cochées, avant et après la réponse du serveur', async () => {
+    shellDocument();
+    await openOutflowsOf({
+      id: '52bd55a5-9fb6-4f49-a56e-9a965985cf2e',
+      date: '2026-03-01T00:00:00.000Z',
+      dashboard: {
+        account: { currentBalance: 4000, forecastBalance: 150.3 },
+        weeks: { weeklyBudgets: [] },
+      },
+      account: {
+        id: 'a66640a1-ab8e-472e-bdf9-5ba8207a8f2b',
+        currentBalance: 4000,
+        outflows: [
+          { id: 'o-1', amount: 30, label: 'Gym', isChecked: false, checkedAt: null, pendingFrom: null },
+          { id: 'o-2', amount: 15, label: 'Box', isChecked: true, checkedAt: '2026-03-10T08:00:00.000Z', pendingFrom: null },
+          { id: 'o-3', amount: 800, label: 'Loyer', isChecked: true, checkedAt: '2026-03-12T08:00:00.000Z', pendingFrom: null },
+          { id: 'o-4', amount: 40, label: 'Assurance', isChecked: false, checkedAt: null, pendingFrom: null },
+        ],
+        weeklyBudgets: [],
+      },
+    });
+    const gym = Array.from(document.getElementsByTagName('buddj-charge-item')).find((el) => el.getAttribute('label') === 'Gym');
+
+    fireEvent.click(within(gym as HTMLElement).getByRole('checkbox'));
+
+    expect(chargeLabels()).toEqual(['Assurance', 'Gym', 'Loyer', 'Box']);
+    await waitFor(() => {
+      expect(screen.getByRole('status', { name: 'La charge a bien été mise à jour' })).toBeTruthy();
+    });
+    expect(chargeLabels()).toEqual(['Assurance', 'Gym', 'Loyer', 'Box']);
   });
 });

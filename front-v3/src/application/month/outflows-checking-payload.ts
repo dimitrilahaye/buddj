@@ -47,18 +47,28 @@ export function buildOutflowsCheckingPayload(month: MonthView): OutflowsChecking
   };
 }
 
+/** Simule le serveur : une charge qui passe à cochée prend la date du moment, une charge décochée la perd. */
 export function applyOutflowsCheckingPayloadToMonthView(
   month: MonthView,
   body: OutflowsCheckingPayload
 ): MonthView {
+  const now = new Date();
   const next = cloneMonthView(month);
   next.currentBalance = body.currentBalance;
-  next.outflows = body.outflows.map((o) => ({ ...o }));
+  const checkedAtOf = (o: OutflowsCheckingPayload['outflows'][number]): string | null => {
+    if (!o.isChecked) return null;
+    const before = month.outflows?.find((prev) => prev.id === o.id);
+    return before?.isChecked ? (before.checkedAt ?? null) : now.toISOString();
+  };
+  next.outflows = body.outflows.map((o) => ({ ...o, checkedAt: checkedAtOf(o) }));
   if (next.chargeGroups) {
     for (const group of next.chargeGroups) {
       for (const charge of group.charges) {
-        const matching = body.outflows.find((o) => o.id === charge.id);
-        if (matching) charge.taken = matching.isChecked;
+        const matching = next.outflows.find((o) => o.id === charge.id);
+        if (!matching) continue;
+        charge.taken = matching.isChecked;
+        if (matching.checkedAt) charge.checkedAt = matching.checkedAt;
+        else delete charge.checkedAt;
       }
     }
   }
