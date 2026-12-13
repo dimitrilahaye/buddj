@@ -103,4 +103,36 @@ describe('ordre des charges cochées', () => {
     });
     expect(chargeLabels()).toEqual(['Assurance', 'Gym', 'Loyer', 'Box']);
   });
+
+  it('checked-order-07 remet une charge décochée parmi les non cochées, par ordre alphabétique', async () => {
+    shellDocument();
+    await openOutflowsOf({
+      id: '52bd55a5-9fb6-4f49-a56e-9a965985cf2e',
+      date: '2026-03-01T00:00:00.000Z',
+      dashboard: {
+        account: { currentBalance: 4000, forecastBalance: 150.3 },
+        weeks: { weeklyBudgets: [] },
+      },
+      account: {
+        id: 'a66640a1-ab8e-472e-bdf9-5ba8207a8f2b',
+        currentBalance: 4000,
+        outflows: [
+          { id: 'o-1', amount: 30, label: 'Gym', isChecked: false, checkedAt: null, pendingFrom: null },
+          { id: 'o-2', amount: 15, label: 'Box', isChecked: true, checkedAt: '2026-03-10T08:00:00.000Z', pendingFrom: null },
+          { id: 'o-3', amount: 800, label: 'Loyer', isChecked: true, checkedAt: '2026-03-12T08:00:00.000Z', pendingFrom: null },
+          { id: 'o-4', amount: 40, label: 'Assurance', isChecked: false, checkedAt: null, pendingFrom: null },
+        ],
+        weeklyBudgets: [],
+      },
+    });
+    const box = Array.from(document.getElementsByTagName('buddj-charge-item')).find((el) => el.getAttribute('label') === 'Box');
+
+    fireEvent.click(within(box as HTMLElement).getByRole('checkbox'));
+
+    expect(chargeLabels()).toEqual(['Assurance', 'Box', 'Gym', 'Loyer']);
+    await waitFor(() => {
+      expect(screen.getByRole('status', { name: 'La charge a bien été mise à jour' })).toBeTruthy();
+    });
+    expect(chargeLabels()).toEqual(['Assurance', 'Box', 'Gym', 'Loyer']);
+  });
 });
