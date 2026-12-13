@@ -21,7 +21,7 @@ export default interface MonthRepository {
 
   updateOutflow(outflow: AccountOutflow): Promise<void>;
 
-  updateAccountCurrentBalance(month: Month): Promise<void>;
+  updateAccountBalanceAdjustment(month: Month): Promise<void>;
 
   updateWeeklyBudgetCurrentBalance(
     month: Month,

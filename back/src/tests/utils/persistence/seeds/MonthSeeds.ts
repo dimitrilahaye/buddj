@@ -13,7 +13,7 @@ const props = () => {
     date: new Date(),
     account: new Account({
       id: idProvider.get(),
-      currentBalance: 2000,
+      startingBalance: 2000,
       outflows: [
         new AccountOutflow({
           id: idProvider.get(),

@@ -43,7 +43,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow#update", funct
     it("should update and return the outflow", function () {
       const account = new Account({
         id: "account-id",
-        currentBalance: 1000,
+        startingBalance: 1000,
         outflows: [outflow()],
         weeklyBudgets: [],
       });
@@ -57,7 +57,7 @@ describe("Unit | Core | Models | Month | Account | AccountOutflow#update", funct
     it("should throw if the outflow does not exist", function () {
       const account = new Account({
         id: "account-id",
-        currentBalance: 1000,
+        startingBalance: 1000,
         outflows: [],
         weeklyBudgets: [],
       });

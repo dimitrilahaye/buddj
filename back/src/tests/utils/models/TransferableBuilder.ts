@@ -16,12 +16,12 @@ export default class TransferableBuilder {
         this.accountProps = {
           id,
           outflows: [],
-          currentBalance: 2000,
+          startingBalance: 2000,
           weeklyBudgets: [],
         };
         return {
           currentBalance: (currentBalance: number) => {
-            this.accountProps.currentBalance = currentBalance;
+            this.accountProps.startingBalance = currentBalance;
             return this;
           },
         };
@@ -65,7 +65,7 @@ export default class TransferableBuilder {
       this.accountProps = {
         id: "id",
         outflows: [],
-        currentBalance: 2000,
+        startingBalance: 2000,
         weeklyBudgets: [],
       };
     }

@@ -80,7 +80,7 @@ describe("Integration | Providers | Persistence | Repositories | PendingDebitRep
         isArchived: true,
         account: new Account({
           id: "e6fd73cb-a385-489e-8e75-fbdb9a9d9414",
-          currentBalance: 1000,
+          startingBalance: 1000,
           outflows: [
             checkedOutflowFromArchivedMonth,
             uncheckedOutflowFromArchivedMonth,
@@ -153,7 +153,7 @@ describe("Integration | Providers | Persistence | Repositories | PendingDebitRep
         isArchived: false,
         account: new Account({
           id: "16e186a0-c834-4e00-8c10-8ebd424e4285",
-          currentBalance: 1000,
+          startingBalance: 1000,
           outflows: [
             checkedOutflowFromUnarchivedMonth,
             uncheckedOutflowFromUnarchivedMonth,
@@ -204,7 +204,7 @@ describe("Integration | Providers | Persistence | Repositories | PendingDebitRep
         isArchived: true,
         account: new Account({
           id: "0b9c7b0e-6a39-4d3c-9f0f-5a8f3a2a1c06",
-          currentBalance: 1000,
+          startingBalance: 1000,
           outflows: [],
           weeklyBudgets: [budgetWithMoneyLeft, emptiedBudget],
         }),

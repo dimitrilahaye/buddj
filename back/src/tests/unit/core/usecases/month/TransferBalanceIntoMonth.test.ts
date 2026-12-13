@@ -103,7 +103,6 @@ describe("Unit | Core | Usecases | TransferBalanceIntoMonth", function () {
         .getTransferable();
 
       monthRepositoryStub.getTransferableById.resolves(transferableMonth);
-      monthRepositoryStub.updateAccountCurrentBalance.resolves();
       monthRepositoryStub.updateWeeklyBudgetInitialBalance.resolves();
 
       // when
@@ -125,9 +124,7 @@ describe("Unit | Core | Usecases | TransferBalanceIntoMonth", function () {
       expect(weeklyBudget.initialBalance).to.be.equal(220);
       expect(weeklyBudget.currentBalance).to.be.equal(40);
 
-      expect(
-        monthRepositoryStub.updateAccountCurrentBalance
-      ).calledOnceWithExactly(transferableMonth.month);
+      expect(monthRepositoryStub.updateAccountBalanceAdjustment).not.to.have.been.called;
       expect(
         monthRepositoryStub.updateWeeklyBudgetInitialBalance
       ).calledOnceWithExactly(transferableMonth.month, "semaine-1-uuid");
@@ -147,7 +144,6 @@ describe("Unit | Core | Usecases | TransferBalanceIntoMonth", function () {
         .getTransferable();
 
       monthRepositoryStub.getTransferableById.resolves(transferableMonth);
-      monthRepositoryStub.updateAccountCurrentBalance.resolves();
       monthRepositoryStub.updateWeeklyBudgetInitialBalance.resolves();
 
       // when
@@ -169,9 +165,7 @@ describe("Unit | Core | Usecases | TransferBalanceIntoMonth", function () {
       expect(weeklyBudget.initialBalance).to.be.equal(180);
       expect(weeklyBudget.currentBalance).to.be.equal(0);
 
-      expect(
-        monthRepositoryStub.updateAccountCurrentBalance
-      ).calledOnceWithExactly(transferableMonth.month);
+      expect(monthRepositoryStub.updateAccountBalanceAdjustment).not.to.have.been.called;
       expect(
         monthRepositoryStub.updateWeeklyBudgetInitialBalance
       ).calledOnceWithExactly(transferableMonth.month, "semaine-1-uuid");

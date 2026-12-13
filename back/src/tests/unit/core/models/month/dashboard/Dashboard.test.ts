@@ -13,7 +13,7 @@ describe('Unit | Core | Models | Dashboard | Dashboard', () => {
             const props = {
                 account: new Account({
                     id: 'uuid',
-                    currentBalance: 2000,
+                    startingBalance: 2000,
                     outflows: [
                         new AccountOutflow({
                             id: 'uuid',

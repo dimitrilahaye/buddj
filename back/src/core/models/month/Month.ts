@@ -130,8 +130,8 @@ export default class Month {
     return this.account.updateOutflow(outflowId, label, amount);
   }
 
-  updateAccountCurrentBalance(currentBalance: number) {
-    this.account.updateCurrentBalance(currentBalance);
+  correctAccountCurrentBalance(currentBalance: number) {
+    this.account.correctCurrentBalance(currentBalance);
   }
 
   removeBudget(budgetId: string) {

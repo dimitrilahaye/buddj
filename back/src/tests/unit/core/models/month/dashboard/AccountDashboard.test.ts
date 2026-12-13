@@ -10,7 +10,7 @@ describe('Unit | Core | Models | Dashboard | AccountDashboard', () => {
             // given
             const accountProps = new Account({
                 id: 'uuid',
-                currentBalance: 2000,
+                startingBalance: 2000,
                 outflows: [
                     new AccountOutflow({
                         id: 'uuid',
@@ -65,8 +65,9 @@ describe('Unit | Core | Models | Dashboard | AccountDashboard', () => {
 
             // then
             expect(account).to.deep.equal({
-                currentBalance: 2000,
-                forecastBalance: 360,
+                // 2000 de départ − 111 cochés
+                currentBalance: 1889,
+                forecastBalance: 249,
             });
         });
     });

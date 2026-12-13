@@ -16,7 +16,7 @@ describe("Unit | Core | Models | Month | Month", function () {
         date: new Date(),
         account: new Account({
           id: "uuid",
-          currentBalance: 2000,
+          startingBalance: 2000,
           outflows: [
             new AccountOutflow({
               id: "uuid",
@@ -82,7 +82,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const targetedWeeklyBudget = "right-uuid";
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -154,7 +154,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const targetedWeeklyBudgetId = "right-uuid";
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -230,7 +230,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const targetedWeeklyBudgetId = "weekly-budget-id";
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -304,7 +304,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const targetedWeeklyBudgetId = "weekly-budget-id";
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -363,13 +363,13 @@ describe("Unit | Core | Models | Month | Month", function () {
     });
   });
 
-  describe("#updateAccountCurrentBalance", function () {
-    it("should call its account update its current balance", function () {
+  describe("#correctAccountCurrentBalance", function () {
+    it("should ask its account to correct its current balance", function () {
       // given
       const givenNewCurrentBalance = 1000;
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -406,7 +406,7 @@ describe("Unit | Core | Models | Month | Month", function () {
           }),
         ],
       });
-      accountStub.updateCurrentBalance = sinon.stub();
+      accountStub.correctCurrentBalance = sinon.stub();
       const props = {
         id: "uuid",
         date: new Date(),
@@ -415,10 +415,10 @@ describe("Unit | Core | Models | Month | Month", function () {
       const month = new Month(props);
 
       // when
-      month.updateAccountCurrentBalance(givenNewCurrentBalance);
+      month.correctAccountCurrentBalance(givenNewCurrentBalance);
 
       // then
-      expect(accountStub.updateCurrentBalance).to.have.been.calledOnceWith(
+      expect(accountStub.correctCurrentBalance).to.have.been.calledOnceWith(
         givenNewCurrentBalance
       );
     });
@@ -436,7 +436,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       });
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [targetedOutflow],
         weeklyBudgets: [
           new WeeklyBudget({
@@ -496,7 +496,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       });
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [targetedOutflow],
         weeklyBudgets: [
           new WeeklyBudget({
@@ -558,7 +558,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const targetedWeeklyBudgetId = "weekly-budget-id";
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -636,7 +636,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const targetedWeeklyBudgetId = "weekly-budget-id";
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -715,7 +715,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const newWeeklyBudgetId = "new-weekly-budget-id";
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -789,7 +789,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       const targetedOutflowId = "outflow-id";
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: targetedOutflowId,
@@ -860,7 +860,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       });
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -922,7 +922,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       });
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
       });
       accountStub.addBudget = sinon.stub();
       const props = {
@@ -945,7 +945,7 @@ describe("Unit | Core | Models | Month | Month", function () {
       // given
       const accountStub = new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
       });
       accountStub.updateBudget = sinon.spy();
       const props = {
@@ -974,7 +974,7 @@ describe("Unit | Core | Models | Month | Month", function () {
         date: new Date(),
         account: new Account({
           id: "uuid",
-          currentBalance: 2000,
+          startingBalance: 2000,
           outflows: [
             new AccountOutflow({
               id: "uuid",
@@ -1029,7 +1029,7 @@ describe("Unit | Core | Models | Month | Month", function () {
         date: new Date(),
         account: new Account({
           id: "uuid",
-          currentBalance: 2000,
+          startingBalance: 2000,
           outflows: [
             new AccountOutflow({
               id: "uuid",
@@ -1139,8 +1139,9 @@ describe("Unit | Core | Models | Month | Month", function () {
 
       // then
       expect(dashboard).to.be.instanceof(Dashboard);
-      expect(dashboard.account.forecastBalance).to.be.equal(1060);
-      expect(dashboard.account.currentBalance).to.be.equal(2000);
+      // 2000 de départ − 100,05 de charges et dépenses cochées
+      expect(dashboard.account.forecastBalance).to.be.equal(959.95);
+      expect(dashboard.account.currentBalance).to.be.equal(1899.95);
       expect(dashboard.weeks.forecastBalance).to.be.equal(730);
       const [s1, s2, s3, s4, s5] = dashboard.weeks.weeklyBudgets;
       expect(s1.currentBalance).to.be.equal(-10);
@@ -1160,7 +1161,7 @@ describe("Unit | Core | Models | Month | Month", function () {
         isArchived: true,
         account: new Account({
           id: "uuid",
-          currentBalance: 2000,
+          startingBalance: 2000,
           outflows: [
             new AccountOutflow({
               id: "uuid",
@@ -1217,7 +1218,7 @@ describe("Unit | Core | Models | Month | Month", function () {
           isArchived: true,
           account: new Account({
             id: "uuid",
-            currentBalance: 2000,
+            startingBalance: 2000,
             outflows: [
               new AccountOutflow({
                 id: "uuid",
@@ -1254,7 +1255,7 @@ describe("Unit | Core | Models | Month | Month", function () {
           isArchived: true,
           account: new Account({
             id: "uuid",
-            currentBalance: 2000,
+            startingBalance: 2000,
             outflows: [
               new AccountOutflow({
                 id: "uuid",

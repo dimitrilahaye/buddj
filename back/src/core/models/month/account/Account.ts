@@ -9,20 +9,58 @@ import { AccountOutflowNotFoundError } from "../../../errors/AccountOuflowErrors
 
 export default class Account {
   id: string;
-  currentBalance: number;
+  startingBalance: number;
+  /** Écart saisi à la main pour recaler le solde actuel sur celui de la banque */
+  balanceAdjustment: number;
   outflows: AccountOutflow[] = [];
   weeklyBudgets: WeeklyBudget[] = [];
+  /** Budgets masqués : leurs dépenses cochées restent sorties du compte */
+  removedWeeklyBudgets: WeeklyBudget[] = [];
 
   constructor(props: {
     id: string;
-    currentBalance: number;
+    startingBalance: number;
+    balanceAdjustment?: number;
     outflows?: AccountOutflow[];
     weeklyBudgets?: WeeklyBudget[];
+    removedWeeklyBudgets?: WeeklyBudget[];
   }) {
     this.id = props.id;
-    this.currentBalance = Number(props.currentBalance.toFixed(2));
+    this.startingBalance = Number(props.startingBalance.toFixed(2));
+    this.balanceAdjustment = Number((props.balanceAdjustment ?? 0).toFixed(2));
     this.outflows = props.outflows;
     this.weeklyBudgets = props.weeklyBudgets;
+    this.removedWeeklyBudgets = props.removedWeeklyBudgets ?? [];
+  }
+
+  /** Solde de départ + ajustement − charges cochées − dépenses cochées, budgets masqués compris */
+  get currentBalance(): number {
+    const checkedOutflows = (this.outflows ?? [])
+      .filter((outflow) => outflow.isChecked)
+      .reduce((sum, outflow) => sum + outflow.amount, 0);
+    const checkedExpenses = [
+      ...(this.weeklyBudgets ?? []),
+      ...this.removedWeeklyBudgets,
+    ]
+      .flatMap((budget) => budget.expenses)
+      .filter((expense) => expense.isChecked)
+      .reduce((sum, expense) => sum + expense.amount, 0);
+
+    return Number(
+      (
+        this.startingBalance +
+        this.balanceAdjustment -
+        checkedOutflows -
+        checkedExpenses
+      ).toFixed(2)
+    );
+  }
+
+  /** Recale le solde actuel sur la valeur saisie ; les coches suivantes continuent de s'y appliquer */
+  correctCurrentBalance(currentBalance: number) {
+    this.balanceAdjustment = Number(
+      (this.balanceAdjustment + currentBalance - this.currentBalance).toFixed(2)
+    );
   }
 
   addExpenseToWeeklyBudget(weeklyId: string, expense: WeeklyExpense) {
@@ -55,6 +93,7 @@ export default class Account {
     this.weeklyBudgets = this.weeklyBudgets.filter(
       (budget) => budget.id !== budgetId
     );
+    this.removedWeeklyBudgets.push(budget);
   }
 
   updateExpenseAmountFromWeeklyBudget(
@@ -131,10 +170,6 @@ export default class Account {
     // Ajout d'abord : s'il est refusé, la dépense reste dans son budget d'origine.
     this.addExpenseToWeeklyBudget(newWeeklyId, expense);
     this.deleteExpenseFromWeeklyBudget(originalWeeklyId, expenseId);
-  }
-
-  updateCurrentBalance(currentBalance: number) {
-    this.currentBalance = Number(currentBalance.toFixed(2));
   }
 
   updateBudget(budgetId: string, name: string) {

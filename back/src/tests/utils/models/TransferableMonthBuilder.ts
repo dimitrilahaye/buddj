@@ -24,7 +24,7 @@ export default class TransferableMonthBuilder {
     return {
       account: {
         currentBalance: (currentBalance: number) => {
-          this.month.updateAccountCurrentBalance(currentBalance);
+          this.month.correctAccountCurrentBalance(currentBalance);
           return this;
         },
       },
