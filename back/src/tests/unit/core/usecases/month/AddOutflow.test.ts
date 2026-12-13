@@ -3,25 +3,16 @@ import expect from "../../../../test-helpers.js";
 import AddOutflow from "../../../../../core/usecases/month/AddOutflow.js";
 import AddOutflowCommand from "../../../../../core/commands/AddOutflowCommand.js";
 import { MonthNotFoundError } from "../../../../../core/errors/MonthErrors.js";
-import { afterEach, beforeEach } from "mocha";
+import { beforeEach } from "mocha";
 import {
   eventPublisherStub,
   monthRepositoryStub,
   resetStubs,
 } from "../test-helpers.js";
-import { Clock } from "../../../../test-helpers.js";
 
 describe("Unit | Core | Usecases | AddOutflow", function () {
-  const clock = new Clock();
-  const now = new Date("2026-11-13T08:30:00.000Z");
-
   beforeEach(() => {
     resetStubs();
-    clock.start(now);
-  });
-
-  afterEach(() => {
-    clock.restore();
   });
 
   it("should return a new added outflow without tracking it", async function () {
