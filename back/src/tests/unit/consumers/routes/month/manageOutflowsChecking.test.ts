@@ -23,7 +23,6 @@ describe("Integration | Consumers | Routes | PUT /months/{monthId}/outflows/chec
       // given
       const command: ManageOutflowsCheckingCommand = {
         monthId: "60164d6e-3c17-43ed-bf3e-24e44e68d857",
-        currentBalance: 2000,
         outflows: [
           {
             id: "60164d6e-3c17-43ed-bf3e-24e44e68d857",
@@ -66,7 +65,6 @@ describe("Integration | Consumers | Routes | PUT /months/{monthId}/outflows/chec
       // given
       const command: ManageOutflowsCheckingCommand = {
         monthId: "not-an-id",
-        currentBalance: 2000,
         outflows: [
           {
             id: "60164d6e-3c17-43ed-bf3e-24e44e68d857",
@@ -98,7 +96,6 @@ describe("Integration | Consumers | Routes | PUT /months/{monthId}/outflows/chec
       // given
       const command: ManageOutflowsCheckingCommand = {
         monthId: "60164d6e-3c17-43ed-bf3e-24e44e68d857",
-        currentBalance: 2000,
         outflows: [
           {
             id: "60164d6e-3c17-43ed-bf3e-24e44e68d857",

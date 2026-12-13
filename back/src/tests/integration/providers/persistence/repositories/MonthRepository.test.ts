@@ -365,20 +365,23 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
     });
   });
 
-  describe("#updateAccountCurrentBalance", () => {
-    it("should update the current balance", async () => {
+  describe("#updateAccountBalanceAdjustment", () => {
+    it("balance-db-01 should persist the adjustment so that the reloaded month gives the corrected balance", async () => {
       // given
       const monthDao = await insertUnarchivedMonth();
       const month = monthDao.toDomain();
       const repository = new MonthRepository();
-      month.updateAccountCurrentBalance(9999);
+      month.correctAccountCurrentBalance(9999);
 
       // when
-      await repository.updateAccountCurrentBalance(month);
+      await repository.updateAccountBalanceAdjustment(month);
 
       // then
-      const updatedMonth = await MonthDao.findOneByOrFail({ id: month.id });
-      expect(updatedMonth.account.currentBalance).to.be.equal("9999");
+      const reloaded = await repository.getById(month.id);
+      expect(reloaded?.account.currentBalance).to.be.equal(9999);
+      expect(reloaded?.account.balanceAdjustment).to.be.equal(
+        month.account.balanceAdjustment
+      );
     });
   });
 
@@ -816,36 +819,59 @@ describe("Integration | Providers | Persistence | Repositories | MonthRepository
   });
 
   describe("#removeBudget", () => {
-    it("should remove the budget and its expenses", async () => {
+    it("balance-db-02 should hide the budget and keep its checked expenses in the current balance", async () => {
       // given
-      await insertUnarchivedMonth();
+      const monthDao = await insertUnarchivedMonth();
       const repository = new MonthRepository();
-      const idProvider = new IdProvider();
-      const budgetFactory = new AccountBudgetFactory(idProvider);
-      const budget = budgetFactory.create({
-        initialBalance: 100,
-        name: "Vacances",
-      });
-      const expenseFactory = new WeeklyExpenseFactory(idProvider);
-      const expense = expenseFactory.create({
-        amount: 10,
-        label: "JOW",
-      }, new Date());
-      budget.addExpense(expense);
-      await WeeklyBudgetDao.save(WeeklyBudgetDao.fromDomain(budget));
+      const month = monthDao.toDomain();
+      const budget = month.account.weeklyBudgets[0];
+      const expense = new WeeklyExpenseFactory(new IdProvider()).create(
+        { amount: 10, label: "JOW" },
+        new Date()
+      );
+      month.addExpenseToWeeklyBudget(budget.id, expense);
+      month.checkExpense(budget.id, expense.id, new Date());
+      await repository.save(month);
+      const balanceBeforeRemoval = month.account.currentBalance;
 
       // when
       await repository.removeBudget(budget.id);
 
       // then
-      const persistedBudget = await WeeklyBudgetDao.findOneBy({
-        id: budget.id,
-      });
-      expect(persistedBudget).to.be.null;
+      const reloaded = await repository.getById(month.id);
+      expect(reloaded?.account.weeklyBudgets.map((b) => b.id)).not.to.include(
+        budget.id
+      );
+      expect(
+        reloaded?.account.removedWeeklyBudgets.map((b) => b.id)
+      ).to.deep.equal([budget.id]);
+      expect(reloaded?.account.currentBalance).to.equal(balanceBeforeRemoval);
       const persistedExpense = await WeeklyExpenseDao.findOneBy({
         id: expense.id,
       });
-      expect(persistedExpense).to.be.null;
+      expect(persistedExpense).not.to.be.null;
+    });
+
+    it("balance-db-03 should keep a hidden budget hidden when the month gets saved again", async () => {
+      // given
+      const monthDao = await insertUnarchivedMonth();
+      const repository = new MonthRepository();
+      const month = monthDao.toDomain();
+      const budgetId = month.account.weeklyBudgets[0].id;
+      month.removeBudget(budgetId);
+      await repository.removeBudget(budgetId);
+
+      // when
+      await repository.save(month);
+
+      // then
+      const reloaded = await repository.getById(month.id);
+      expect(
+        reloaded?.account.removedWeeklyBudgets.map((b) => b.id)
+      ).to.deep.equal([budgetId]);
+      expect(reloaded?.account.weeklyBudgets.map((b) => b.id)).not.to.include(
+        budgetId
+      );
     });
   });
 });

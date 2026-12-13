@@ -16,7 +16,7 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
       date: monthDate,
       account: new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "uuid",
@@ -77,8 +77,9 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
       date: new Date("2024-01-01"),
       dashboard: {
         account: {
-          currentBalance: 2000,
-          forecastBalance: 1010,
+          // 2000 de départ − 10,05 de charge et 10 de dépense cochées
+          currentBalance: 1979.95,
+          forecastBalance: 989.95,
         },
         weeks: {
           forecastBalance: 970,
@@ -118,7 +119,7 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
       },
       account: {
         id: "uuid",
-        currentBalance: 2000,
+        currentBalance: 1979.95,
         outflows: [
           {
             id: "uuid",
@@ -201,7 +202,7 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
       date: monthDate,
       account: new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({ id: "base", label: "base", amount: 10 }),
           new AccountOutflow({
@@ -246,7 +247,7 @@ describe("Unit | Consumers | Dtos | monthDto", function () {
       date: monthDate,
       account: new Account({
         id: "uuid",
-        currentBalance: 2000,
+        startingBalance: 2000,
         outflows: [
           new AccountOutflow({
             id: "checked",

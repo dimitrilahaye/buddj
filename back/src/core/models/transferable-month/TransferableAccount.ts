@@ -21,11 +21,9 @@ export default class TransferableAccount implements Transferable {
 
   transferBalanceTo(to: Transferable, amount: number) {
     to.processTransfer(amount);
-    //this.account.updateCurrentBalance(this.account.currentBalance - amount);
   }
 
   processTransfer(_amount: number) {
-    //this.account.updateCurrentBalance(this.account.currentBalance + amount);
     return;
   }
 }

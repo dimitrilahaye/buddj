@@ -94,7 +94,7 @@ export default class MonthBuilder {
       isArchived: false,
       account: new Account({
         id: this.fakeId ? "account-uuid" : idProvider.get(),
-        currentBalance: this.builtAccountCurrentBalance,
+        startingBalance: this.builtAccountCurrentBalance,
         outflows: this.builtOutflows,
         weeklyBudgets: this.builtWeeklyBudgets,
       }),

@@ -52,6 +52,10 @@ export class WeeklyBudgetDao extends BaseEntity {
   @Column({ type: "boolean", name: "is_yearly", default: false })
   isYearly: boolean;
 
+  /** Budget masqué : ses dépenses cochées restent dans le solde actuel du compte */
+  @Column({ type: "boolean", name: "is_removed", default: false })
+  isRemoved: boolean;
+
   @ManyToOne(() => AccountDao, (account) => account.weeklyBudgets, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
@@ -65,7 +69,7 @@ export class WeeklyBudgetDao extends BaseEntity {
   })
   expenses: WeeklyExpenseDao[];
 
-  static fromDomain(model: WeeklyBudget) {
+  static fromDomain(model: WeeklyBudget, isRemoved = false) {
     return WeeklyBudgetDao.create({
       id: model.id,
       name: model.name,
@@ -78,6 +82,7 @@ export class WeeklyBudgetDao extends BaseEntity {
       ),
       pendingFrom: model.pendingFrom ? new Date(model.pendingFrom) : null,
       isYearly: model.isYearly,
+      isRemoved,
     });
   }
 

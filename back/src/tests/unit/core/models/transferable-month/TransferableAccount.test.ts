@@ -12,7 +12,7 @@ describe("Unit | Core | Models | Transferable Month | TransferableAccount", func
       // given
       const account = new Account({
         id: "id",
-        currentBalance: 200,
+        startingBalance: 200,
         outflows: [
           new AccountOutflow({
             id: "id",

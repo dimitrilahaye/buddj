@@ -28,7 +28,7 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
       date: new Date("2026-11-01"),
       account: new Account({
         id: "account-id",
-        currentBalance: 1000,
+        startingBalance: 1000,
         weeklyBudgets: [],
         outflows: [
           new AccountOutflow({ id: "to-check", label: "Énergie Plus", amount: 86.45 }),
@@ -50,12 +50,11 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
     });
   }
 
-  it("should return an up to date Month", async function () {
+  it("balance-19 should return an up to date Month whose current balance follows the checks", async function () {
     // given
     const month = buildMonth();
     const command: ManageOutflowsCheckingCommand = {
       monthId: "month-id",
-      currentBalance: 2000,
       outflows: [
         { id: "to-check", isChecked: true },
         { id: "to-uncheck", isChecked: false },
@@ -72,14 +71,12 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
     const updatedMonth = await usecase.execute(command);
 
     // then
-    expect(updatedMonth.account.currentBalance).to.equal(2000);
+    // 1000 de départ − 86,45 tout juste cochés − 30 restés cochés ; les 800 décochés reviennent
+    expect(updatedMonth.account.currentBalance).to.equal(883.55);
     expect(updatedMonth.findOutflow("to-check").isChecked).to.be.true;
     expect(updatedMonth.findOutflow("to-uncheck").isChecked).to.be.false;
-    expect(
-      monthRepositoryStub.updateAccountCurrentBalance.calledOnceWithExactly(
-        month
-      )
-    ).to.be.true;
+    expect(monthRepositoryStub.updateAccountBalanceAdjustment).not.to.have.been
+      .called;
     expect(
       monthRepositoryStub.manageOutflowsChecking.calledOnceWithExactly([
         month.findOutflow("to-check"),
@@ -93,7 +90,6 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
     const month = buildMonth();
     const command: ManageOutflowsCheckingCommand = {
       monthId: "month-id",
-      currentBalance: 1000,
       outflows: [{ id: "to-check", isChecked: true }],
     };
     monthRepositoryStub.getById.withArgs(command.monthId).resolves(month);
@@ -116,7 +112,6 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
     const month = buildMonth();
     const command: ManageOutflowsCheckingCommand = {
       monthId: "month-id",
-      currentBalance: 1000,
       outflows: [
         { id: "to-check", isChecked: true },
         { id: "to-uncheck", isChecked: false },
@@ -158,7 +153,6 @@ describe("Unit | Core | Usecases | ManageOutflowsChecking", function () {
     // given
     const command: ManageOutflowsCheckingCommand = {
       monthId: "month-id",
-      currentBalance: 2000,
       outflows: [{ id: "uuid", isChecked: true }],
     };
     monthRepositoryStub.getById.withArgs(command.monthId).resolves(null);

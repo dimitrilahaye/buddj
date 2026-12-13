@@ -47,7 +47,7 @@ const monthRepositoryStub = {
   deleteOutflow: sinon.stub(),
   manageExpensesChecking: sinon.stub(),
   manageOutflowsChecking: sinon.stub(),
-  updateAccountCurrentBalance: sinon.stub(),
+  updateAccountBalanceAdjustment: sinon.stub(),
   save: sinon.stub(),
   findAllUnarchived: sinon.stub(),
   findAllArchived: sinon.stub(),
@@ -112,7 +112,7 @@ function resetStubs() {
   monthRepositoryStub.deleteOutflow.reset();
   monthRepositoryStub.manageExpensesChecking.reset();
   monthRepositoryStub.manageOutflowsChecking.reset();
-  monthRepositoryStub.updateAccountCurrentBalance.reset();
+  monthRepositoryStub.updateAccountBalanceAdjustment.reset();
   monthRepositoryStub.save.reset();
   monthRepositoryStub.findAllUnarchived.reset();
   monthRepositoryStub.findAllArchived.reset();

@@ -3,7 +3,6 @@ import deserializer from "../../../../../consumers/api/deserializers/month/manag
 
 describe("Unit | Consumers | deserializers | manageOutflowsChecking", function () {
   const body = {
-    currentBalance: 2000,
     outflows: [
       {
         id: "0aca11a5-7870-48e0-a438-78a47e876829",
@@ -26,7 +25,6 @@ describe("Unit | Consumers | deserializers | manageOutflowsChecking", function (
     // then
     expect(command).to.deep.equal({
       monthId: params.monthId,
-      currentBalance: body.currentBalance,
       outflows: body.outflows,
     });
   });

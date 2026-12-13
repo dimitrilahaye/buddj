@@ -53,7 +53,7 @@ describe("Integration | Consumers | Routes | PUT /months/{monthId}/expenses/chec
         date: new Date(),
         account: new Account({
           id: "id",
-          currentBalance: 2000,
+          startingBalance: 2000,
           outflows: [
             new AccountOutflow({
               id: "id",

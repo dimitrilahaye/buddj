@@ -71,9 +71,9 @@ export default class TypeOrmMonthRepository implements MonthRepository {
     });
   }
 
-  async updateAccountCurrentBalance(month: Month): Promise<void> {
+  async updateAccountBalanceAdjustment(month: Month): Promise<void> {
     await AccountDao.update(month.account.id, {
-      currentBalance: month.account.currentBalance,
+      balanceAdjustment: month.account.balanceAdjustment,
     });
   }
 
@@ -244,7 +244,8 @@ export default class TypeOrmMonthRepository implements MonthRepository {
     }
   }
 
+  /** Masque le budget au lieu de l'effacer : ses dépenses cochées restent sorties du compte */
   async removeBudget(budgetId: string): Promise<void> {
-    await WeeklyBudgetDao.delete(budgetId);
+    await WeeklyBudgetDao.update(budgetId, { isRemoved: true });
   }
 }

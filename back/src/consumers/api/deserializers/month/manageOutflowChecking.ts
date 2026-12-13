@@ -13,7 +13,6 @@ const deserializer: ManageOutflowsCheckingDeserializer = (
 ) => {
   try {
     Koi.validate(params.monthId).uuid();
-    Koi.validate(body.currentBalance).number();
     Koi.validate(body.outflows).array();
     body.outflows.forEach((outflow: { id: string; isChecked: boolean }) => {
       Koi.validate(outflow.id).uuid();
@@ -25,7 +24,6 @@ const deserializer: ManageOutflowsCheckingDeserializer = (
 
   return {
     monthId: params.monthId,
-    currentBalance: body.currentBalance,
     outflows: body.outflows,
   };
 };

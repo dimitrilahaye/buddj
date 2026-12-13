@@ -19,8 +19,6 @@ export default class ManageOutflowsChecking {
       throw new MonthNotFoundError();
     }
 
-    month.updateAccountCurrentBalance(command.currentBalance);
-
     const now = this.dateProvider.getNow();
 
     /** Seules les transitions d'état sont suivies : une sortie renvoyée telle quelle ne publie rien */
@@ -42,8 +40,6 @@ export default class ManageOutflowsChecking {
         }
       }
     });
-
-    await this.monthRepository.updateAccountCurrentBalance(month);
 
     await this.monthRepository.manageOutflowsChecking(
       command.outflows.map((outflow) => month.findOutflow(outflow.id))

@@ -42,7 +42,6 @@ export default class TransferBalanceIntoMonth {
         month.month,
         toWeeklyBudgetId
       );
-      await this.monthRepository.updateAccountCurrentBalance(month.month);
     } else if (fromWeeklyBudgetId && toAccountId) {
       month
         .transferBalance(amount)
@@ -55,7 +54,6 @@ export default class TransferBalanceIntoMonth {
         month.month,
         fromWeeklyBudgetId
       );
-      await this.monthRepository.updateAccountCurrentBalance(month.month);
     } else if (fromWeeklyBudgetId && toWeeklyBudgetId) {
       month
         .transferBalance(amount)
